@@ -1,0 +1,17 @@
+ALTER TABLE allocations DROP CONSTRAINT allocations_finite;
+ALTER TABLE capacity_weeks DROP CONSTRAINT capacity_weeks_finite;
+ALTER TABLE expenses DROP CONSTRAINT expenses_finite;
+ALTER TABLE cost_rates DROP CONSTRAINT cost_rates_finite;
+ALTER TABLE allocations DROP CONSTRAINT allocations_override_by_id_scope;
+ALTER TABLE allocations DROP CONSTRAINT allocations_project_id_scope;
+ALTER TABLE allocations DROP CONSTRAINT allocations_member_id_scope;
+ALTER TABLE capacity_weeks DROP CONSTRAINT capacity_weeks_member_id_scope;
+ALTER TABLE expenses DROP CONSTRAINT expenses_approved_by_scope;
+ALTER TABLE expenses DROP CONSTRAINT expenses_project_id_scope;
+ALTER TABLE time_entries DROP CONSTRAINT time_entries_approved_by_scope;
+ALTER TABLE time_entries DROP CONSTRAINT time_entries_project_id_scope;
+ALTER TABLE time_entries DROP CONSTRAINT time_entries_member_id_scope;
+ALTER TABLE cost_rates DROP CONSTRAINT cost_rates_member_id_scope;
+ALTER TABLE cost_rates DROP CONSTRAINT rate_member_period_excl;
+ALTER TABLE time_entries DROP CONSTRAINT time_task_project_fk;
+ALTER TABLE tasks DROP CONSTRAINT task_costing_scope_uq;

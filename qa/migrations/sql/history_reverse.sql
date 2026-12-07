@@ -1,0 +1,12 @@
+DROP TRIGGER rd_keep_history ON builds;
+DROP TRIGGER rd_keep_history ON releases;
+DROP TRIGGER rd_keep_history ON release_checks;
+DROP TRIGGER rd_keep_history ON test_sessions;
+DROP TRIGGER rd_keep_history ON test_participants;
+DROP TRIGGER rd_keep_history ON questions;
+DROP TRIGGER rd_keep_history ON responses;
+DROP TRIGGER rd_keep_history ON bugs;
+DROP TRIGGER rd_owner ON release_checks;
+DROP TRIGGER rd_owner ON bugs;
+DROP FUNCTION rd_owner();
+DROP FUNCTION rd_project_assignee(uuid,uuid);

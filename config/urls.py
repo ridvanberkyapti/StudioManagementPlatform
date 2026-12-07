@@ -1,0 +1,11 @@
+from django.contrib.auth.views import LogoutView
+from django.urls import path
+
+from core import views
+
+urlpatterns = [
+    path("", views.StudioLogin.as_view(), name="home"),
+    path("panel/", views.dashboard, name="dashboard"),
+    path("organizasyon/<uuid:org>/", views.switch_org, name="switch_org"),
+    path("cikis/", LogoutView.as_view(next_page="home"), name="logout"),
+]

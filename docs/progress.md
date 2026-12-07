@@ -1,0 +1,143 @@
+# İlerleme kaydı · 7 Aralık 2026
+
+## Faz 2D · Build, yayın ve QA
+
+PostgreSQL 17.12 üzerinde altı migration uygulandı. Kalıcı `studio_management` kataloğunda 37 iş tablosu doğrulandı. Sekiz yeni tabloda 8 PK, 76 FK, 12 CHECK, 19 UNIQUE kısıtı ve 65 indeks var. Özel SQL'in 34 etkin trigger'ı bulunuyor. Bekleyen migration ve model farkı sıfır. Kalıcı veritabanına playtest demosu yüklenmedi.
+
+Son kod değişikliklerinden sonra ayrı `test_studio_management` üzerinde **79/79 test geçti** (7,492 saniye). Önceki 61 teste 16 iş akışı ve 2 bağımsız bağlantılı yarış testi eklendi. Django sistem kontrolü sorun bildirmedi. Özel SQL'in ters ve ileri kurulumunda trigger sayısı 34 → 0 → 34 oldu.
+
+AQ-03 son demo durumunda hazırlığı engelleyen bir kritik hata gösterdi. AQ-04 iki puan için ortalama 4, iki katılımcı için bir tamamlanmış test ve bir eksik zorunlu cevap gösterdi. DR-18 dosya, build ve karma kanıtlarla doğrulandı. İlk koşularda yeni nullable dosya alanı beklentisi ve iki testin demo istek kimlikleriyle çakışması düzeltildi.
+
+Paylaşılan hesaplar, ortak kanıtlar ve harici kopyalar için NFR-10 kısmen açık. Rıza metni ve saklama politikası V3.0 kararına, kullanıcı ekranları arayüz fazına bağlı. [Yayın teknik raporu](releases-technical-report.md) · [QA teknik raporu](qa-technical-report.md) · [Gereksinim ve test tablosu](requirements-traceability.md)
+
+## Faz 2C · Sözleşme, teslimat, ek iş ve tahsilat
+
+Kalıcı `studio_management` üzerinde `contracts.0001_commercial_schema`, `core.0005_commercial_schema` ve `contracts.0002_commercial_rules` uygulandı. PostgreSQL 17.12 kataloğunda 29 mantıksal iş tablosu doğrulandı. Bekleyen migration, Django sistem kontrolü hatası ve model farkı sıfır. Kalıcı veritabanındaki yeni sözleşme tablosu boş.
+
+Ayrı `test_studio_management` üzerinde 61 test geçti. Önceki 39 test korunuyor. Faz 2A şema testi iki yeni nullable görev FK'sini de bekliyor. Yeni testler müşteri rolü ve paylaşımı, sürüm kilidi, kabul kararı, kalem toplamı, iki taraflı tahsis tavanı, ters işlem, rollback ve eşzamanlı yazmayı kapsıyor. Özel SQL migration'ı test veritabanında geri alınıp tekrar uygulandı.
+
+Sentetik demoda 240 EUR brüt alacağa 100 EUR tahsis edildi. Aynı istek ve aynı demo ikinci kez mali etki üretmedi. Build kanıtı DR-26'yı, ticari ekranlar arayüz fazını bekliyor. İlk SQL sözdizimi ve test temizliği hataları, çözümleri ve katalog sayımları teknik rapordadır. [Faz 2C teknik raporu](contracts-technical-report.md)
+
+## Stüdyo arayüzü
+
+Giriş sayfası `/`, oturum gerektiren çalışma alanı `/panel/` adresindedir. Organizasyon seçimi ve çıkış CSRF korumalı POST kullanır. Panel her istekte etkin üyelikleri yeniden okur. Proje ve görev sorguları mevcut erişim yardımcılarından, maliyet ve haftalık kapasite verileri AQ-01 ve AQ-02 servislerinden gelir. Üye yalnız kendi kapasitesini görür. Proje yöneticisinin mali satırları finans yetkisine bağlıdır. Uyarılar erişilebilir gecikmiş görevlerden, kapasite aşımlarından, eksik tarifelerden ve üyeye ait okunmamış bildirimlerden hesaplanır.
+
+Ortak şablon ve yerel Bootstrap 5.3.3 yardımcı sınıfları giriş ve panelde kullanılır. Açık, koyu ve sistem temaları desteklenir. Giriş ekranındaki izometrik sahne tarayıcıda Canvas ile çizilir. Yan menü masaüstünde daraltılır, telefonda düğmeyle açılır. Bu fazda şema değişikliği yapılmadı.
+
+PostgreSQL test veritabanında 39/39 test geçti. Dört yeni test anonim erişimi, başarısız girişi, finans görünürlüğünü, müşteri kapsamını ve yetkisiz organizasyon geçişini kapsar. Chrome ile giriş ekranında tema seçiminin yenilemeden sonra korunması, parola görünürlüğü ve 390 piksel genişlikte yatay taşma kontrol edildi. Yerel sunucu 127.0.0.1:8000 adresinde PostgreSQL 17.12 bağlantısıyla başlatıldı. Statik dosyalar yerel geliştirme için `runserver --insecure` ile sunulur.
+
+## Faz 2B · Maliyet ve ekip kapasitesi
+
+**Kalıcı hedef:** PostgreSQL 17.12, `studio_management`, `studio_app`, 127.0.0.1:5432. Beş yeni tabloyla 18 mantıksal iş tablosuna ulaşıldı. Teknik tablolarla birlikte public şemasında 26 fiziksel tablo var. Uygulanan yeni migration'lar `core.0004_costing_foundation`, `costing.0001_costing_foundation`, `costing.0002_costing_rules` ve `costing.0003_decision_fields`.
+
+| Doğrulama | Sonuç |
+| --- | --- |
+| Eklenti ve yetki | Başlangıçta iki veritabanında btree_gist yoktu. Uygulama rolünde veritabanı CREATE yetkisi yoktu. Yönetici iki hedefte eklentiyi kurdu. Katalogda sürüm 1.7 görüldü. Uygulama rolünde SUPERUSER, CREATEDB ve CREATEROLE kapalı kaldı. |
+| Kalıcı şema | Beş costing tablosu, doğrulanmış 11 bileşik FK, GiST exclusion, etkin dokuz trigger ve PL/pgSQL `costing_approve_time` procedure'ü görüldü. Bekleyen migration ve model farkı yok. |
+| Ayrı test veritabanı | `test_studio_management` üzerinde 35/35 geçti. Önceki 16 test, 14 yeni servis/bütünlük/rapor testi ve beş yeni yarış testi. Her yarış iki ayrı PostgreSQL backend PID'sinde çalıştı. |
+| Özel SQL'in geri yolu | Yalnız test veritabanında costing.0002 geri alındı. İleri migration tekrar uygulanıp testler çalıştırıldı. |
+| Demo | Ayrı bir test transaction'ında demo iki kez çağrıldı, rapor çıktıları alındı, transaction geri alındı. Kalıcı geliştirme veritabanına sentetik kayıt yüklenmedi. |
+
+**Karşılaşılan engel.** Önceki oturumda otomatik onay incelemesi kullanım sınırına takıldığı için migration üretimi çalışmamıştı. Devam oturumunda dosyalar üretildi. Sandbox içindeki ilk üretim, PostgreSQL migration geçmişini okuyamadığını bildirdi. Ana sistemden bağlantı ve migration durumu ayrıca doğrulandı.
+
+**Sonraki bağımlılıklar.** Sözleşme ve ödeme kayıtları eklendiğinde döviz kilidi genişletilecek. Diğer beş iş modülü, görevlerin sözleşme FK'leri ve web arayüzleri sonraki aşamalardadır. Tasarım kararları, SQL kodları ve ölçülen sonuçlar [ara raporda](costing-technical-report.md).
+
+## Teslim edilen dosyalar
+
+Başlangıçta çalışma alanında yalnızca referanslar vardı. Git deposu `main` dalıyla başlatıldı. Bu aşamadaki dosyalar yerel çalışma ağacında bulunur.
+
+| Dosya veya dizin | Yapılan iş |
+| --- | --- |
+| `manage.py`, `config/` | Django komutları, PostgreSQL ayarları, uygulama kaydı, URL, ASGI ve WSGI |
+| `core/models.py`, `core/migrations/0001_initial.py` | UUID tabanlı organizasyon ve e-posta ile giriş yapan özel kullanıcı |
+| `common/models.py` | Soyut ortak zaman ve organizasyon modelleri |
+| `core/management/commands/check_db.py` | Gerçek PostgreSQL bağlantısı için salt okunur sorgu |
+| `core/tests.py` | Ana sayfa, kimlik doğrulama, e-posta kısıtı ve zaman damgaları için dört test |
+| `core/`, `common/`, `costing/`, `contracts/`, `releases/`, `qa/`, `assets/`, `crm/` | Sekiz Django uygulamasının başlangıç paketleri ve migration dizinleri |
+| `templates/base.html`, `templates/home.html` | Türkçe başlangıç sayfası ve Bootstrap 5 temel şablonu |
+| `.env.example`, `.gitignore`, `requirements.txt`, [README](../README.md) | Ortam şablonu, Git dışlamaları, doğrudan bağımlılık sürümleri ve kurulum |
+| [Mimari](architecture.md), [izlenebilirlik](requirements-traceability.md), bu kayıt | Mimari kararlar, V1.1/V2.0/sunum/ER farkları, ders teslimleri ve doğrulama sonuçları |
+
+Yerel `.venv` Python 3.14.6 ile oluşturuldu. Django 5.2.20, psycopg 3.3.9 ve python-dotenv 1.2.4 kuruldu. Git sürümü 2.51.0.windows.2. Yerel `.env` için rastgele Django anahtarı üretildi. `.env.example` içindeki parola ve anahtar alanları boştur.
+
+## Django sistem kontrolü ve Git
+
+| Kontrol | Gözlenen sonuç |
+| --- | --- |
+| `python -m pip check` | Bağımlılık çakışması bulunmadı. |
+| `python manage.py check` | 0 sorun. Bu komut tek başına veritabanı erişimini doğrulamaz. |
+| `git check-ignore` | `.env` ve `.venv/` dışlanıyor, `.env.example` sürümlemeye açık. |
+
+## Gerçek PostgreSQL bağlantısı ve migration
+
+Kalıcı geliştirme veritabanı için bağlantı bilgisi sağlanmadı. PATH üzerinde `psql` veya `pg_isready` bulunamadı. Standart kurulum dizini görülmedi. Varsayılan `127.0.0.1:5432` adresine sandbox dışından yapılan `check_db` denemesi **zaman aşımına uğradı**. Bu adrese migration uygulanmadı.
+
+Bağımsız doğrulama için Windows hizmeti kurmadan geçici bir PostgreSQL 17.6 kümesi başlatıldı. Sunucu yalnızca loopback arayüzünde ayrı bir port dinledi ve SCRAM parolası kullandı. Aşağıdaki sonuçlar bu kümeye aittir.
+
+| Kontrol | Gözlenen sonuç |
+| --- | --- |
+| `check_db` | Gerçek SQL sorgusu PostgreSQL 17.6 ve `postgres` veritabanını döndürdü. |
+| `migrate --noinput` | Boş veritabanında `core.0001_initial` dahil tüm migration'lar uygulandı. |
+| `check --database default` | 0 sorun. |
+| `makemigrations --check --dry-run` ve `migrate --check` | Model farkı ve bekleyen migration yok. |
+| `manage.py test` | 4/4 geçti. Ayrı PostgreSQL test veritabanı oluşturuldu ve kaldırıldı. |
+| Kapanış | Geçici PostgreSQL sunucusu durduruldu. |
+
+Testler, UUID kullanıcının karma harfli e-posta ile girişini, parolanın özetlenmesini, doğrudan toplu eklemede ikinci e-postanın PostgreSQL tarafından reddini, organizasyon zaman damgalarının yeniden okumada korunmasını ve ana sayfanın sorgu yapmadan açılmasını kapsar.
+
+## Faz 1 sonunda kalan işler
+
+1. Kalıcı geliştirme veritabanının bağlantı değerlerini yerel ortama girip `check_db` ve `migrate` çalıştırmak. Adımlar [README](../README.md) içinde.
+2. Sunumdaki FR-126–129 ve alan düzeyindeki uyuşmazlıkları ekiple netleştirmek. Yönergenin istediği V3.x, final ER ve değerlendirme çalışma kitabı için bu kararları izlemek.
+3. Sonraki çekirdek adımında üyelik, firma ve proje ilişkilerini oluşturmak. Organizasyon filtresi, rol kontrolü, bileşik FK ve iki organizasyonla negatif testleri birlikte geliştirmek.
+4. İş modüllerini sırayla ele almak. Mali kayıtla temel para birimini kilitlemek, gerekli karmaşık sorgular ve PL/pgSQL yordamları için iş akışlarını seçmek. Sonraki testleri PostgreSQL üzerinde sürdürmek.
+
+## Kalıcı Windows geliştirme ortamı · 6 Aralık 2026
+
+Faz 1 listesindeki ilk iş tamamlandı. Bu aşamada değişen proje dosyaları `.env` (yerel), `README.md` ve `docs/progress.md` oldu.
+
+### İlk tanıda başarısız olan işlemler
+
+| İşlem | Gözlenen sonuç |
+| --- | --- |
+| Kısıtlı oturumdan hizmet ve port sorgusu | Windows hizmet yöneticisi ve CIM erişimi reddetti. Denetim ana sistemde tekrarlandı. |
+| Kurulum öncesi TCP bağlantısı | Ana sistemde 127.0.0.1:5432 için Winsock 10061 (bağlantı reddedildi). İlgili kurulum kaydı, hizmet, süreç ve port dinleyicisi bulunmadı. Standart sistem ve kullanıcı kurulum yollarında PostgreSQL/pgAdmin görülmedi. |
+| İlk EDB indirmesi | curl bağlantısı aktarım sırasında sıfırlandı. Aynı kaynaktan Windows HTTP istemcisiyle indirme ve SHA-256 doğrulaması tamamlandı. |
+
+Faz 1'deki zaman aşımı bu ölçümde tekrarlanmadı. O anda neden zaman aşımı kodu döndüğünü gösteren kayıt yok. Kurulum öncesinde doğrulanan engel, hedef portta bağlantıyı kabul edecek bir sunucunun bulunmamasıydı. Parola doğrulaması TCP bağlantısından sonra gerçekleşir.
+
+### Tamamlanan kurulum ve kontroller
+
+| İşlem | Doğrulanan sonuç |
+| --- | --- |
+| Kalıcı PostgreSQL | EDB Windows x64 sürümü 17.12 kuruldu. Yönetici yetkisi gerektirmeyen kullanıcı profili kurulumu seçildi. Veri dizini ve başlatma adımları [README](../README.md) içinde. |
+| Ağ | Son kontrolde tek 5432 dinleyicisi 127.0.0.1 üzerindeydi. Sunucu çalışır durumda bırakıldı. |
+| Rol ve kimlik bilgileri | SCRAM-SHA-256 kullanılıyor. Yerel uygulama parolası Git dışındaki `.env` dosyasında, yönetici kimlik bilgisi kullanıcı profilinde DPAPI korumasında. |
+| Yetki denetimi | `pg_roles` üzerinde `rolsuper`, `rolcreatedb`, `rolcreaterole`, `rolreplication`, `rolbypassrls` değerlerinin beşi de false. SQL ile uygulama rolünün veritabanına bağlanabildiği, veritabanı düzeyinde CREATE yetkisi olmadığı ve public şemasında CREATE yetkisi bulunduğu görüldü. Her iki proje veritabanının sahibi postgres. |
+| Django bağlantısı | `check_db` PostgreSQL 17.12 ve studio_management döndürdü. SQL oturumunda kullanıcı studio_app, sunucu 127.0.0.1, port 5432. `check --database default` sıfır sorun bildirdi. |
+| Migration ve tablo denetimi | 16 migration uygulandı, `migrate --check` başarılı. `pg_tables` 10 tablo döndürdü. users ve organizations kimlik sütunlarının türü uuid. `django_migrations` içinde core.0001_initial mevcut. |
+| Dört otomatik test | `manage.py test --keepdb --noinput --verbosity 2`, önceden ayrılmış test_studio_management üzerinde 4/4 geçti. Testler aynı sınırlı studio_app rolüyle çalıştı. |
+| Kalıcılık | Aynı veri dizinindeki sunucu kontrollü biçimde durdurulup başlatıldı. Yeni sunucu oturumunda 10 tablo ve 16 migration yeniden okundu. Django bağlantısı başarılı, `makemigrations --check --dry-run` model farkı bulmadı. |
+
+Doğrulanan tablolar: `organizations`, `users`, `users_groups`, `users_user_permissions`, `auth_group`, `auth_group_permissions`, `auth_permission`, `django_content_type`, `django_migrations`, `django_session`.
+
+Windows hizmeti ve oturum açılışında otomatik başlatma tanımlanmadı. Sonraki oturumda PostgreSQL'i başlatmak için README'deki `pg_ctl` komutu kullanılabilir. Ürün gereksinimleri ve iş modülleriyle ilgili sonraki adımlar Faz 1 listesindeki 2–4. maddelerdir.
+
+## Faz 2A · Core ve Common
+
+### Tamamlanan işler
+
+- Kalıcı PostgreSQL 17.12 üzerindeki `studio_management` veritabanına sırasıyla `core.0002_phase_2a`, `core.0003_scoped_relations`, `common.0001_phase_2a` ve `common.0002_scoped_relations_and_audit` uygulandı. Mevcut iki alan tablosu korundu.
+- `pg_tables` içinde 21 public tablo görüldü. Eklenen 11 tablo memberships, parties, contacts, projects, project_platforms, project_members, tasks, files, audit_events, notifications ve idempotency_records. Migration kayıtlarının toplamı 20 oldu.
+- `pg_constraint` içinde doğrulanmış 13 organizasyon FK'si ve 1 müşteri rolü FK'si, `pg_trigger` içinde etkin audit trigger'ı, `pg_indexes` içinde `audit_entity_history_idx` görüldü. Proje tutarlarının türü NUMERIC(18,2), zorunlu zaman alanlarının türü timestamptz. `check --database default` sıfır sorun, `migrate --check` başarı ve `makemigrations --check --dry-run` sıfır model farkı bildirdi.
+- Ayrı `test_studio_management` üzerinde **16/16 test geçti**. Bunların dördü önceki fazdan. Yeni kontroller kısıt adlarını, nullable alanları, yetki kapsamlarını, audit dokunulmazlığını, işlemin geri alınmasını ve iki eşzamanlı isteğin tek iş etkisi üretmesini doğruladı. Sentetik demo iki çalıştırmada aynı kayıt sayılarını verdi. Kalıcı geliştirme veritabanına demo verisi yüklenmedi.
+- Özel SQL migration'larının geri ve ileri SQL'i ayrı test veritabanında tek transaction içinde çalıştırıldı ve işlem sonunda geri alındı.
+- Modeller `core/models.py` ve `common/models.py` içinde. Rol ve durumlar `core/choices.py`, erişim `core/access.py`, denetim ve işlem tekrarı `common/services.py`, demo `core/management/commands/seed_demo.py` içinde. [Kısıt ve test eşleştirmesi](requirements-traceability.md) alan bazındaki kabul kanıtlarını içerir.
+ 
+### Karşılaşılan sorun
+
+İlk test çalıştırmasında TRUNCATE denemesi, TestCase transaction'ındaki bekleyen ertelenmiş FK kontrollerine takıldı. Bu hata audit trigger'ının çalıştığını kanıtlamıyordu. Testte SQL denemesinden önce ertelenmiş kısıtlar doğrulandı. Son koşuda UPDATE, DELETE ve TRUNCATE için trigger'ın ürettiği SQLSTATE 23514 ayrı ayrı doğrulandı.
+
+### Sonraki bağımlılıklar
+
+Sözleşme modülünde iki görev bağlantısı, mali kayıtlarda temel döviz kilidi, dosya tüketicilerinde silme koruması ve iş olaylarında audit/bildirim entegrasyonu açık. Proje geçişleri, modül ekranları ve müşteri/testçi nesne erişimi ilgili iş akışlarıyla tamamlanacak. Kaynaklardaki açık maddeler [izlenebilirlik kaydında](requirements-traceability.md) izlenir.

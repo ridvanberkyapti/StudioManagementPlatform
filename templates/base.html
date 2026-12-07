@@ -1,0 +1,9 @@
+{% load static %}<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Giriş{% endblock %} · Piksel — Oyun Stüdyosu Yönetim Platformu</title>
+<script>try{let t=localStorage.getItem('piksel-theme');document.documentElement.dataset.bsTheme=t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="{% static 'bootstrap-utilities.min.css' %}">
+<link rel="stylesheet" href="{% static 'studio.css' %}">
+
+<script defer src="{% static 'studio.js' %}"></script></head>
+<body>{% include "symbols.html" %}{% block content %}{% endblock %}</body></html>

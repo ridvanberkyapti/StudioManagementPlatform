@@ -1,0 +1,17 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+staticfiles/
+.vscode/
+.idea/
+
+# Personal identifiers in the original course documents
+/docs/reference/grp_B_7ReqAnalyV1.1.pdf
+/docs/reference/grp_B_7ReqAnalyV2.0.pdf
+/docs/reference/grp_B_7sun1 (1).pdf
+/docs/reference/VTYS_ProjeIsleyis_v1.0_2026.09.21 (1).docx

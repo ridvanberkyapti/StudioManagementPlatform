@@ -1,0 +1,14 @@
+DROP TRIGGER guard_capacity ON capacity_weeks;
+DROP TRIGGER guard_allocation ON allocations;
+DROP FUNCTION costing_guard_plan();
+DROP TRIGGER protect_expense ON expenses;
+DROP FUNCTION costing_guard_expense();
+DROP TRIGGER protect_time ON time_entries;
+DROP FUNCTION costing_guard_time();
+DROP FUNCTION costing_lock_member(uuid);
+DROP TRIGGER expense_currency ON expenses;
+DROP TRIGGER time_currency ON time_entries;
+DROP TRIGGER rate_currency ON cost_rates;
+DROP TRIGGER protect_currency ON organizations;
+DROP FUNCTION costing_guard_currency();
+DROP FUNCTION costing_mark_currency();
