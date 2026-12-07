@@ -4,15 +4,15 @@
 
 Tek Django dağıtımı, tek PostgreSQL veritabanı ve uygulama başına migration geçmişi kullanılır. Django Templates HTML üretir. Bootstrap 5 ortak temel şablonda yüklenir. Başlangıç sayfası herkese açık, salt okunur ve veritabanından bağımsızdır.
 
-| Uygulama | Sahip olduğu alan | Faz 2D durumu |
+| Uygulama | Sahip olduğu alan | Faz 2E durumu |
 | --- | --- | --- |
 | core | Organizasyon, kimlik, üyelik, firma/kişi, proje ve görev | Dokuz somut model, üyelik ve proje erişim sorguları |
 | costing | Zaman, tarife, gider ve kapasite | Beş tablo, karar procedure'ü, bütünlük trigger'ları ve iki SQL raporu |
 | contracts | Sözleşme, teslimat, karar ve tahsilat | 11 model, müşteri kararları, sürüm ve tahsis servisleri, proje kapsamlı okuma |
 | releases | Build, release ve kontrol listesi | Üç tablo, hazır olma denetimi ve AQ-03 |
 | qa | Playtest, yanıt ve hata bildirimi | Beş tablo, testçi rızası, hata yaşam döngüsü ve AQ-04 |
-| assets | Varlık, sürüm, lisans ve etiket | Paket |
-| crm | Fırsat, görüşme ve gönderilen materyal | Paket |
+| assets | Varlık, sürüm, lisans ve etiket | Altı tablo, lisans kontrolü ve AQ-05 |
+| crm | Fırsat, görüşme ve gönderilen materyal | Üç tablo, dönüşüm, takip ve AQ-06 |
 | common | Ortak alanlar, dosya, denetim, bildirim ve işlem tekrarı | İki soyut model, dört somut model, denetim sorgusu ve işlem tekrarı servisi |
 
 ## Kimlik ve zaman
@@ -23,7 +23,7 @@ Tek Django dağıtımı, tek PostgreSQL veritabanı ve uygulama başına migrati
 
 ## Organizasyon sınırı
 
-`OrganizationScopedModel` soyuttur. 35 somut tabloda UUID ve zaman alanlarına zorunlu organizasyon FK'si ekler. ORM ilişkilerinde PROTECT, PostgreSQL tarafında FOREIGN KEY ilişkili kayıtların korunmasını sağlar.
+`OrganizationScopedModel` soyuttur. 44 somut tabloda UUID ve zaman alanlarına zorunlu organizasyon FK'si ekler. ORM ilişkilerinde PROTECT, PostgreSQL tarafında FOREIGN KEY ilişkili kayıtların korunmasını sağlar.
 
 Kullanıcı birden fazla organizasyonda farklı rollere sahip olabilir. Her organizasyon/kullanıcı çiftinin tek üyeliği vardır. `core.access.require_membership` kimliği doğrulanmış kullanıcıyı, hesabın ve üyeliğin güncel aktifliğini ve istendiğinde rolü denetler. Bu kontrolden geçen sorgular da hedef organizasyona göre filtrelenir. Yeni ekranların liste, detay, yazma ve dışa aktarma girişlerinde bu kapsamlar uygulanmalıdır.
 
@@ -62,3 +62,9 @@ Basit kayıt işlemleri Django ORM üzerinden yürür. Organizasyon FK'leri ve P
 ## Yayın hazırlığı ve QA
 
 Her test oturumu tek bir build üzerinde çalışır. Soru ve katılımcı aynı oturumun çocuklarıdır. Ticari teslimat ise aynı projenin build’ini kanıt olarak gösterebilir. Hazırlık denetimi ve AQ-03 ortak rd_gate işlevini kullanır. AQ-04 katılım, yanıt ve hataları ayrı sorgularla toplar. Dosyanın opsiyonel proje alanı eski kanıt kayıtlarını korurken yeni build ve QA kanıtlarında proje eşleşmesini sağlar. [Yayın mimarisi](releases-technical-report.md) · [QA ve veri erişimi](qa-technical-report.md)
+
+## Assets ve Publisher CRM
+
+Dokuz yeni iş tablosu ortak UUID/organizasyon/zaman tabanını kullanır. İki yeni servis giriş noktası yetkili kullanıcıdan etkin üyeliği her çağrıda çözer. Kritik komutlarda Common istek kaydı, iş etkisi ve AuditEvent aynı işlemde yazılır. İstek anahtarı aynı yükte sonucu yeniden verir, farklı yükü reddeder. Bildirim veya harici gönderim bu fazın parçası değildir. Veritabanı sahibi rolünü kullanan ham SQL oturumu uygulama kullanıcı yetkilendirmesinin dışında kalır.
+
+Lisans incelemesi tek lisans satırında FOR UPDATE, proje kullanımı aynı lisans üzerinde FOR SHARE alır. İki kaynak yazması çakıştığında başarısız transaction bütünüyle geri alınır. CRM dönüşümünde kilit sırası istek kaydı → fırsat → proje oluşturma/bağlama → audit şeklindedir. Görüşmelerde aynı fırsat satırı takip tarihini sıralar. Etiket ve proje/sürüm çiftleri PostgreSQL benzersiz indeksleriyle yarışları çözer. Ayrıntılar ve SQL envanteri için [Assets teknik raporu](assets-technical-report.md) ve [CRM teknik raporu](crm-technical-report.md).

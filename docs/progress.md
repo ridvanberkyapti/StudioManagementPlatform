@@ -1,5 +1,15 @@
 # İlerleme kaydı · 7 Aralık 2026
 
+## Faz 2E · Assets ve Publisher CRM
+
+Kalıcı PostgreSQL 17.12 üzerinde assets ve crm için 0001_initial ve 0002_rules uygulandı. Toplam 22 proje migration’ı, 46 mantıksal ve public şemasında 54 fiziksel tablo var. Dokuz yeni tabloda 9 PK, 59 FK, 10 UNIQUE, 7 CHECK, 2 ertelenebilir constraint trigger ve 54 indeks sayıldı. Yeni tablolarla parties üzerindeki sahiplik koruması dahil 20 yeni trigger etkin. costing_approve_time, btree_gist ve önceki 34 rd_ trigger’ı mevcut.
+
+Önce yalnız test_studio_management üzerinde iki uygulama sıfıra alınıp dört migration yeniden uygulandı. Kalıcı şema değişikliğinden önce pg_dump -Fc arşivi bellekte alındı ve Windows kullanıcı DPAPI’si ile profil altındaki StudioManagementPlatform/backups dizinine şifreli yazıldı. Şifre çözümü özgün arşivle birebir kıyaslandı, pg_restore tüm girdileri çıktı cihazına okuyabildi. Canlı geri yükleme yapılmadı. Önceki 37 iş tablosunun UUID sıralı satır içeriklerinden türetilen özet kalıcı migration öncesi/sonrası aynı, dokuz yeni tabloda satır sayıları sıfır. Mevcut eski faz verileri korundu. Bekleyen migration ve model farkı yok, sistem kontrolü başarılı.
+
+Ayrı test_studio_management üzerinde tam koşu `manage.py test --keepdb --noinput` ile **96/96, 9,783 saniye**. Önceki 79 teste 5 Assets, 8 CRM ve 4 bağımsız bağlantılı yarış testi eklendi. İlk doğrulamalarda AQ-05 JSONB dönüşümü düzeltildi, demo için build dosyasından ayrı sunum dosyası kullanıldı. Hata sonrası rollback testi mevcut trigger fonksiyonuyla çalıştırıldı; uygulama rolü için ek yetki gerekmedi.
+
+Demo ayrıca test hedefinde dış transaction içinde iki kez çalıştırıldı, iki sonuç aynı ve dış işlem geri alındı. AQ-05 iki sürüm, bir güncel risk. AQ-06 bir bugünkü, bir gecikmiş takip, bir dönüşüm. Kalıcı veritabanına 2E demosu yüklenmedi. [Assets](assets-technical-report.md) · [CRM](crm-technical-report.md) · [İzlenebilirlik](requirements-traceability.md)
+
 ## Faz 2D · Build, yayın ve QA
 
 PostgreSQL 17.12 üzerinde altı migration uygulandı. Kalıcı `studio_management` kataloğunda 37 iş tablosu doğrulandı. Sekiz yeni tabloda 8 PK, 76 FK, 12 CHECK, 19 UNIQUE kısıtı ve 65 indeks var. Özel SQL'in 34 etkin trigger'ı bulunuyor. Bekleyen migration ve model farkı sıfır. Kalıcı veritabanına playtest demosu yüklenmedi.

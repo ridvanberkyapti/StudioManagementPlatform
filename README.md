@@ -1,6 +1,17 @@
 # Oyun Stüdyosu Yönetim Platformu
 
-ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Core, Common, Costing, Contracts, Releases ve QA toplam 37 iş tablosu içerir. [Mimari](docs/architecture.md) · [Gereksinim ve test eşleştirmesi](docs/requirements-traceability.md) · [Doğrulama sonuçları](docs/progress.md)
+ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Sekiz Django uygulaması toplam 46 iş tablosu içerir. [Mimari](docs/architecture.md) · [Gereksinim ve test eşleştirmesi](docs/requirements-traceability.md) · [Doğrulama sonuçları](docs/progress.md)
+
+## Faz 2E · Varlık kütüphanesi ve Publisher CRM
+
+`assets.services.AssetLibrary` varlık, sürüm, lisans ve proje kullanımını yönetir. `crm.services.PublisherCRM` firma/kişi, fırsat, takip ve dönüşüm işlemlerini sunar. İki servis de doğrulanmış kullanıcı ve organizasyon kimliği alır. AQ-05 ve AQ-06 sunucu tarafında yetkilendirilir. Modül ekranları Faz 4 kapsamındadır. [Assets raporu](docs/assets-technical-report.md) · [CRM raporu](docs/crm-technical-report.md)
+
+Aşağıdaki ilk komut tekrar çalıştırılabilir demoyu iki kez çağıran entegrasyon testini çalıştırır. İkinci komut tam paketi ayrı PostgreSQL test veritabanında çalıştırır.
+
+```powershell
+.\.venv\Scripts\python.exe manage.py test crm.tests.CRMTests.test_synthetic_demo_and_evidence_snapshots --keepdb --noinput
+.\.venv\Scripts\python.exe manage.py test --keepdb --noinput
+```
 
 ## Faz 2D · Build, yayın ve playtest
 

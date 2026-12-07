@@ -62,8 +62,8 @@ DR aralıklarında her tablo, aşağıdaki satırda yazılan sırayla bir numara
 | contracts | DR-15–25, Şekil 5.4, 5.4a/b | contracts, contract_versions, deliverables, deliverable_submissions, change_requests, change_quotes, quote_items, decisions, billing_items, payments, payment_allocations | 11 tablo ve ticari servisler. DR-18 build bağlantısı Faz 2D ile etkin. |
 | releases | DR-26–28, Şekil 5.5 | builds, releases, release_checks | Üç tablo, hazırlık denetimi ve AQ-03 |
 | qa | DR-29–33, Şekil 5.6 | test_sessions, test_participants, questions, responses, bugs | Beş tablo, rıza ve AQ-04 |
-| assets | DR-34–39, Şekil 5.7 | assets, asset_versions, asset_licenses, project_assets, tags, asset_tags | Paket |
-| crm | DR-40–42, Şekil 5.8 | opportunities, activities, opportunity_materials | Paket |
+| assets | DR-34–39, Şekil 5.7 | assets, asset_versions, asset_licenses, project_assets, tags, asset_tags | Altı tablo ve AQ-05, backend doğrulandı |
+| crm | DR-40–42, Şekil 5.8 | opportunities, activities, opportunity_materials | Üç tablo ve AQ-06, backend doğrulandı |
 | common | DR-43–46, Şekil 5.9 | files, audit_events, notifications, idempotency_records | Dört tablo, denetim trigger'ı ve atomik işlem tekrarı servisi mevcut. |
 
 ## Faz 2A gereksinim, kısıt ve test eşleştirmesi
@@ -178,3 +178,29 @@ Aşağıdaki yöntemler son PostgreSQL tam paketinde çalıştırıldı. FR ve D
 | NFR-10 | Rızalı başlangıç ve tek organizasyondaki testçi kimliğinin yerel olarak maskelenmesi | `test_tester_privacy_consent_and_invites`, `test_personal_data_masking_preserves_history` | Kısmen tamamlandı |
 
 NFR-10'un paylaşılan hesap ve ortak video kanıtı bölümü organizasyonlar arası erişim ve saklama politikası kararına bağlıdır. Harici kopyaların imhası sağlayıcı entegrasyonu gerektirir. Rıza metni sürümü, saklama süresi ve eşdeğer soru tanımları V3.0 ürün değerlendirmesinde ele alınacaktır. Arayüz fazında oturum, rıza ve yayın ekranları servislerle birleştirilecektir. [QA kararları](qa-technical-report.md) · [Yayın ve kanıt kararları](releases-technical-report.md)
+
+## Faz 2E · Gereksinim → uygulama → kanıt
+
+Aşağıdaki satırlar backend ve PostgreSQL kabulüdür. Kullanıcı ekranları Faz 4 teslimidir. [Assets testleri](../assets/tests.py) · [CRM testleri](../crm/tests.py) · [İki bağlantılı yarışlar](../assets/test_concurrency.py)
+
+| V2.0 gereksinimi | Model ve kural/servis | Doğrulama |
+| --- | --- | --- |
+| FR-92, DR-34/39 | Asset ve AssetTag, kategori/erişim ve çift tekilliği, arşiv | test_scoped_catalog_archive_and_history |
+| FR-93, DR-38 | Tag, asset_tag_key, DB trigger ve organizasyon/normalize ad UNIQUE | test_unicode_and_normalized_unique_in_sql, test_normalized_tag |
+| FR-94/100, DR-35 | AssetVersion, değişmez sürüm/dosya snapshot’ı, yeni kayıt eski bağlantıyı korur | test_version_license_cardinality_and_immutable_snapshot, test_scoped_catalog_archive_and_history |
+| FR-95/96, DR-36 | Sürüm başına tek lisans ve commit’te zorunlu lisans, başlangıç unknown | test_version_license_cardinality_and_immutable_snapshot |
+| FR-97, DR-36 | Müşteri izni notu veya belge, sahip firma kontrolü, önce/sonra audit | test_permission_audit_and_idempotency |
+| FR-98/99, DR-37 | ProjectAsset, yetkili kontrol, istisna gerekçesi, proje/sürüm UNIQUE, güncel ve tarihsel risk | test_access_scopes, test_unique_project_link, test_permission_withdrawn_during_link |
+| FR-101/102 | Kapsamlı katalog, sekiz filtre, alt sorgular ve sayfalama, AQ-05 | test_access_scopes, test_scoped_catalog_archive_and_history |
+| FR-103/104, DR-04/05 | Core Party/Contact, CRM yetkili oluşturma; NULL e-posta, otomatik birleştirme yok | test_party_and_contact_commands, test_contact_and_access |
+| FR-105/109, DR-40 | Mevcut firma ile tek dönüşüm, FOR UPDATE, proje ve audit tek işlemde, gelir kaydı yok | test_conversion_existing_new_replay_atomicity, test_conversion_rolls_back_project_if_link_fails, test_conversion |
+| FR-106/107, DR-40/41 | Firma/kişi ve organizasyon bileşik FK; aynı firmada bağımsız fırsatlar ve görüşmeler | test_contact_and_access, test_followups_currency_and_activity_scope |
+| FR-108, DR-40 | crm_opportunity_guard, previous_stage ve zorunlu kayıp gerekçesi | test_all_stage_pairs_at_database_boundary, test_state_machine_history_owner_and_lost |
+| FR-110/114 | Organizasyon günü, aktif fırsat kuyrukları ve ayrı döviz grupları, AQ-06 | test_followups_currency_and_activity_scope |
+| FR-111, DR-41 | Activity, aynı firma ve fırsat, son görüşme tarihinden takip | test_followups_currency_and_activity_scope, test_contact_and_access |
+| FR-112/113, DR-42 | OpportunityMaterial, en az bir kaynak, build/proje FK, sürüm snapshot’ı | test_synthetic_demo_and_evidence_snapshots |
+| FR-115/116/125, NFR-05–09 | Aktör üyeliği, nesne kapsamı, Common audit/execute_once, eşzamanlılık ve rollback | test_permission_audit_and_idempotency, test_access_scopes, test_conversion_rolls_back_project_if_link_fails |
+
+V3.0 karar adayları: Şekil 5.7–5.8 ve DR ile aynı tablolara FR-94 genel sürüm notu, bağlantı anındaki lisans durumu, önceki satış aşaması ve sürüm snapshot’ları eklendi. FR-114 için sorumlu NULL olabilir. DR-37’de isteğe bağlı görünen kontrol eden/tarih denetlenebilir kullanım için zorunlu. Yayıncı için yeni müşteri projesi oluşturmadan önce firma statüsü için ürün kararı gerekiyor. Müşteri izni, yönetici istisnasından ayrı tutuluyor. [Assets kararları](assets-technical-report.md) · [CRM kararları](crm-technical-report.md)
+
+NFR-10 saklama süresi, rıza ve harici kopyalar açık. Bu fazın ayrı veritabanı testleri performans yük testi, tam geri yükleme tatbikatı veya genel NFR kabulü sağlamaz. FR-126–129 için yeni madde tanımlanmadı.

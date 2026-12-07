@@ -1,8 +1,25 @@
 # StudioManagementPlatform · Proje devri
 
-**7 Aralık 2026 · Kabul edilen son sürüm Faz 2D · Sıradaki geliştirme Faz 2E.** ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Bu belge yeni Codex oturumunun sohbet geçmişine ihtiyaç duymadan kaynak kodu açması, doğru veritabanını tanıması ve bir sonraki fazı planlaması için hazırlanmıştır.
+**7 Aralık 2026 · Kabul edilen son sürüm Faz 2E · Sıradaki çalışma Faz 3 denetimi.** ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Bu belge yeni Codex oturumunun sohbet geçmişine ihtiyaç duymadan kaynak kodu açması, doğru veritabanını tanıması ve bir sonraki fazı planlaması için hazırlanmıştır.
 
-## İlk oturum ve aktarım durumu
+## Faz 2E kapanışı ve yeni başlangıç noktası
+
+Yerel Git etiketi `phase-2e-complete` bu teslimi, `phase-2d-complete` önceki 37 tabloluk başlangıcı gösterir. Yeni oturumda `git rev-parse HEAD phase-2e-complete` ve `git status --short --branch` ile konumu kontrol edin. Sekiz uygulamada 46 iş tablosu, PostgreSQL public şemasında 54 fiziksel tablo ve 22 proje migration’ı vardır. İki yeni uygulamanın her birinde 0001_initial ve 0002_rules bulunur. Dokuz yeni tabloda kalıcı veri sayısı sıfırdır. Ayrı test veritabanında 96/96 geçti. Sonraki faz tüm FR/DR/NFR ve veri mimarisi denetimidir; Faz 3 henüz başlatılmadı.
+
+| Yeni uygulama | DR | Şema | Giriş noktası |
+| --- | --- | --- | --- |
+| assets | 34–39 | assets, asset_versions, asset_licenses, project_assets, tags, asset_tags | AssetLibrary, license_risks (AQ-05) |
+| crm | 40–42 | opportunities, activities, opportunity_materials | PublisherCRM, pipeline (AQ-06) |
+
+Faz 2E yetki matrisi, ek alanlar ve V3.0 kararları, eşzamanlılık kanıtları ve test komutları [Assets raporu](assets-technical-report.md), [CRM raporu](crm-technical-report.md) ve [kabul kaydında](progress.md). Kapsamlı ekranlar, NFR-10’un açık bölümleri ve yedekten ayrı bir ortama gerçek geri yükleme tatbikatı ileriki fazlara kalır. Aşağıdaki Faz 2D envanteri, test sayıları ve plan o teslimin tarihsel kaydıdır.
+
+### Şema geri dönüşü ve yedek
+
+Kapanış yedeği Windows kullanıcı profilinde `%LOCALAPPDATA%\StudioManagementPlatform\backups\pre-phase-2e-20261207-204713.dump.dpapi` içindedir. Aynı Windows kullanıcısının DPAPI anahtarına bağlıdır. Git etiketi uygulama kaynaklarını taşır. Veriyi yeni makineye aktarmak ayrı bir işletim işlemidir.
+
+Geri dönüş gerekirse önce yazmaları durdurup dokuz yeni tablonun doluluğunu ve sonraki migration bağımlılıklarını kontrol edin. Faz 2E verisi oluşmuşsa kopyasını almadan uygulamaları zero hedefine döndürmek veri kaybettirir. Test veritabanında denenmiş sıra CRM zero, Assets zero ve ardından tüm grafiğe migrate şeklindedir. Kalıcı veritabanında geri alma denenmedi. Faz 2D yedeğini kullanırken şifreyi aynı kullanıcı bağlamında DPAPI CurrentUser ile bellekte çözün. Custom-format arşivi pg_restore ile btree_gist hazırlanmış ayrı bir hedefe geri yükleyip şema ve veri kontrolleri tamamlandıktan sonra hedef değişimini planlayın. Arşivin tamamen okunabildiği doğrulandı; ayrı sunucuya gerçek geri yükleme tatbikatı Faz 6 kapsamındadır.
+
+## Faz 2D’de ilk oturum ve aktarım durumu
 
 1. Proje kökünü açın. Bu bilgisayardaki konum `C:\Users\pc\Desktop\StudioManagementPlatform`. [AGENTS.md](../AGENTS.md), [kaynak ve test eşleştirmesi](requirements-traceability.md), ardından çalışacağınız modülün teknik raporunu okuyun.
 2. Yerel Git deposunda Faz 2D başlangıç noktası `phase-2d-complete` etiketidir. `git show --stat phase-2d-complete` ile kapsanan dosyaları, `git status --short --branch` ile güncel çalışma durumunu inceleyin.
@@ -137,7 +154,7 @@ Yeni/eksik şemaya migration **uygulamak** gerektiğinde hedef adı doğrulandı
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --insecure
 ```
 
-## Sonraki fazlar ve kabul ölçütleri
+## Yol haritası ve kabul ölçütleri (2E kapandı, 3–7 bekliyor)
 
 | Faz | Yapılacak iş ve bağımlılıklar | Fazın kabul kanıtı |
 | --- | --- | --- |
@@ -149,4 +166,4 @@ Yeni/eksik şemaya migration **uygulamak** gerektiğinde hedef adı doğrulandı
 | **6 · Sistem doğrulama ve işletim** | Tarayıcıdan uçtan uca rol testleri; tenant ve mahremiyet denetimi; sentetik yükte query planları, indeksler, kilit beklemeleri. NFR-10 kararları, düzenli PostgreSQL yedeği, erişim ve saklama politikası. | Ölçülmüş performans ve yarış sonuçları, güvenlik bulguları, ayrı ortamda geri yükleme ve veri bütünlüğü kontrolü, ölçülmüş kurtarma süresi ve veri kaybı aralığı. |
 | **7 · Kurulum ve teslim** | Tekrarlanabilir kurulum, üretim ayarları, statik dosyalar, TLS, sınırlı roller, migration dağıtımı/geri dönüş ve izleme. Kullanıcı/yönetici kılavuzları, profesyonel teknik rapor ve dersin final teslimleri. | Temiz ortamdan doğrulanmış kurulum, smoke test, sürümlenmiş teslim paketi, işletim ve geri kurtarma kılavuzu. |
 
-**Devralma ölçütü:** Yeni oturumda bu kök, sekiz uygulama, docs/reference, özel SQL'ler ve iki devir belgesi görünüyorsa; PostgreSQL hedefi ve migration listesi eşleşiyorsa Faz 2E kaynak analizi başlayabilir. Farklı makinede önce dosya aktarımını ve bağımsız ortam kurulumunu doğrulayın.
+**Faz 2D devrinde kullanılan ölçüt:** Yeni oturumda bu kök, sekiz uygulama, docs/reference, özel SQL'ler ve iki devir belgesi görünüyorsa; PostgreSQL hedefi ve migration listesi eşleşiyorsa Faz 2E kaynak analizi başlayabilir. Farklı makinede önce dosya aktarımını ve bağımsız ortam kurulumunu doğrulayın.
