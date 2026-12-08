@@ -1,0 +1,21 @@
+# V3.0 karar kaydı
+
+8 Aralık 2026. Bu tablo yürürlükteki uygulamayla ekip onayı bekleyen değişikliği ayırır. Kaynak sırası ders teslimi için yönerge, ürün davranışı için V2.0 ve ilgili ER, tarihçe için V1.1/sunumdur. Karar sahibi ürün ekibidir; saklama ve lisans konularında yetkili veri/hak sahibi de katılmalıdır.
+
+| Kaynak / öncelik | Bugünkü davranış | Seçenek, etkisi ve karar kapısı |
+| --- | --- | --- |
+| FR-15/23, DR-06, Şekil 5.2 · P1 | Yönetici NOT NULL. Gecikmiş blocked ve tarife uyarıları var. | “Sahipsiz” pasif yönetici mi, geçici atamasızlık mı? İlki mevcut şemaya uyar, ikincisi FK/iş akışı değiştirir. Faz 4 öncesi. |
+| FR-18/24/32/62 · P1 | Arşiv yeni proje işi ve silmeyi engeller. Gerekçeli yeniden açma completed → active için uygulanır. QA’da dar kişisel veri maskesi istisnası var. | Arşiv sonrası mali zorunlu düzeltmede bağımsız ters kayıt mı, sınırlı yetkili süreç mi? Ürün ve finans onayı olmadan arşivden açma yolu tanımlanmadı. |
+| FR-35, DR-11, Şekil 5.3 · P1 | Onay anında çalışma gününün tarifesi sabitlenir. Saatlik rate_snapshot_base, toplam cost_base, iade gerekçesi return_reason. | Onay gününü seçmek ücret değişiminde geçmiş dönem maliyetini değiştirir. Sözlük ve yürürlük tarihini onayla. Onaylı tarihin/projenin düzeltilmesi ayrıca karara bağlı. |
+| FR-39, DR-12, Şekil 5.3 · P2 | expense_type, incurred_on ve void_reason mevcut. Üretilen amount_base zorunlu. | Dış gider sınıfları ve yazılı veri sözlüğünü birleştir. İç işçilik dış gider olarak kaydedilemez. |
+| FR-49/58/59/119, DR-15/16, Şekil 5.4/5.4a/5.4b · P1 | Net, vergi, brüt ayrı; tavan onaylı kaynak sürümünde. Alacak raporu son kabul edilmiş sözleşme sürümünü ve onaylı teklifleri ayrı gösterir. | Revizyonlar arası kümülatif tavan, teklif tutarının vergi niteliği ve bağımsız teslimat değerlemesi netleşmeli. Bedelsiz/değerlenmemiş teslimat sayısı ayrıca gösterilir. Dövizler birleştirilemez. |
+| FR-71/72/91, Şekil 5.5/5.6 · P2 | Hazırlık engelleri, eski kanıt ve örneklem raporu var. Build karşılaştırması soru, yönerge, amaç, platform ve cihaz eşleşmesinde yapılır. | Semantik eşdeğerlik sözlüğü ve örneklem sunumunu QA ekibi onaylasın. Faz 4 ekranı genel başarı tahmini yapmamalı. |
+| FR-95/97/98, DR-36/37, Şekil 5.7 · P1 | Lisans varsayılan unknown. İzin belgesi/notu ile yetkili gerekçeli kullanım bağı ayrıdır. Kontrol eden ve zaman zorunlu. | Belge yeterliliği ve lisans istisnasının hukuki etkisi hak sahibine bağlı. DR-37 opsiyonelliğiyle uzlaştır; onaysız otomatik uygunluk verme. |
+| FR-106/109/114, DR-40, Şekil 5.8 · P1 | Atanmamış fırsat kuyruğu için owner nullable. Kazanılan fırsat gelir üretmez. | Hangi aşamada sahip zorunlu? Publisher için yeni client_codev dönüşümünde firma statüsü nasıl onaylanacak? Varsayılan firma türünü sessiz değiştirme. |
+| FR-115/121/122, Şekil 5.9 · P2 | Append-only audit ve commit sonrası bildirim. CRM takip günü için periyodik çağrılabilir komut var. | Teslim garantisi istenirse kalıcı olay kuyruğu, tekrar deneme ve gözlemleme gerekir. Önce gereken hizmet düzeyini tanımla. |
+| NFR-07/09 · P1 | Tenant FK ve servis sınırı, tek DB sahibi rolü, uygulamada dosya paylaşım iptali. | Migration sahibi/çalışma rolü ayrımı, güvenilir tenant bağlamı, sağlayıcıda süreli erişim. Karar sonrası izole deneme. Faz 5/6. |
+| NFR-10 · P1 | Tekil harici testçide rızalı katılım ve kapsamlı yerel maskeleme. Ortak kayıt otomatik silinmez. | Sürümlü rıza, çoklu üyelik, ortak kanıt ve harici kopyalarda inceleme; mali/audit ve yedek için ayrı saklama süresi, erişim, kurtarma sonrası silme. Veri sorumlusu onayı beklenir. |
+| NFR-04/16/17 · P1/P2 | Sentetik plan ve şifreli arşiv doğrulaması var. | Hedef p95, RPO/RTO, saklama, sahiplik ve felaket halinde DPAPI kurtarma usulü belirlensin. Otomatik günlük yedek ve tam restore Faz 6. |
+| Yönerge, ilk sunum, Şekil 5.1 · P2 | 46 tablo, V2.0’da 13 FR başlığı ve 125 FR. V1.1 120 FR/45 DR/16 NFR, sunum 129 FR ve 14 başlık bildirir. | FR-126–129 yayımlanmadı. Yeni metin/nihai ER ve sosyal giriş, e-posta ve veri alışverişi kapsamı ekipçe onaylanmalı. Faz 5/7. |
+
+[Kaynak belgeler arasındaki tarihsel karşılaştırma](requirements-traceability.md) · [Kişisel veri incelemesi](security-audit-report.md) · [Açık maddeler](requirements-gap-analysis.md)

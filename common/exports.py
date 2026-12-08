@@ -1,0 +1,98 @@
+"""Export only datasets selected through an authenticated report service."""
+import csv
+import json
+import os
+from datetime import date
+from io import BytesIO
+from pathlib import Path
+from uuid import UUID
+from xml.sax.saxutils import escape
+
+from django.contrib.auth.decorators import login_required
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.views.decorators.http import require_GET
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+from assets.reports import license_risks
+from contracts.reports import receivables
+from core.access import require_membership
+from costing.reports import project_costs, weekly_capacity
+from crm.reports import pipeline
+from qa.reports import playtest_analysis
+from releases.reports import readiness
+
+
+def report_rows(user, org, report, params):
+    if report in ("capacity","costs","receivables","qa","readiness","licenses"):
+        require_membership(user, org, roles=("admin","finance","project_manager"))
+    if report in ("costs","receivables","qa","readiness"):
+        project = UUID(params["project"])
+        if report == "qa":
+            section = params["section"]
+            if section not in ("sessions","bugs","questions"):
+                raise ValueError
+            return playtest_analysis(user,org,project)[section]
+        return {"costs":project_costs,"receivables":receivables,"readiness":readiness}[report](user,org,project)
+    if report == "capacity":
+        return weekly_capacity(user,org,date.fromisoformat(params["week"]))
+    if report == "licenses":
+        return license_risks(user,org)
+    if report == "pipeline":
+        return pipeline(user,org)
+    raise Http404
+
+
+def display(value):
+    if isinstance(value,(list,dict)):
+        return json.dumps(value,ensure_ascii=False,cls=DjangoJSONEncoder)
+    return "" if value is None else str(value)
+
+
+@login_required(login_url="home")
+@require_GET
+def export_report(request, org, report, fmt):
+    if fmt not in ("csv","pdf"):
+        raise Http404
+    try:
+        rows = report_rows(request.user,org,report,request.GET)
+    except (KeyError,ValueError):
+        return HttpResponseBadRequest("Rapor parametrelerini kontrol edin.")
+    if fmt == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        if rows:
+            writer.writerow(rows[0].keys())
+        for row in rows:
+            values = []
+            for value in row.values():
+                text = display(value)
+                if isinstance(value,str) and text.lstrip().startswith(("=","+","-","@")):
+                    text = "'" + text
+                values.append(text)
+            writer.writerow(values)
+    else:
+        buffer = BytesIO()
+        styles = getSampleStyleSheet()
+        paths = [Path(os.getenv("WINDIR","C:/Windows"))/"Fonts"/"arial.ttf",
+                 Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")]
+        font = next((p for p in paths if p.exists()),None)
+        if font:
+            pdfmetrics.registerFont(TTFont("StudioReport",str(font)))
+            styles["BodyText"].fontName = "StudioReport"
+        story = [Paragraph("StudioManagementPlatform / "+report,styles["Heading2"])]
+        for row in rows:
+            for key,value in row.items():
+                story.append(Paragraph(escape(key)+" · "+escape(display(value)),styles["BodyText"]))
+            story.append(Spacer(1,10))
+        if not rows:
+            story.append(Paragraph("Bu kapsamda kayıt yok.",styles["BodyText"]))
+        SimpleDocTemplate(buffer).build(story)
+        response = HttpResponse(buffer.getvalue(),content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{report}.{fmt}"'
+    response["Cache-Control"] = "private, no-store"
+    return response

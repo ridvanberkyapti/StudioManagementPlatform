@@ -1,0 +1,77 @@
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
+from common.models import AuditEvent, Notification
+from core.access import client_project_ids, require_membership
+from costing.models import TimeEntry
+from costing.services import own_time_entries
+from contracts.models import Decision, DeliverableSubmission
+from contracts.queries import client_visible_evidence
+from crm.models import Opportunity
+from qa.models import TestParticipant
+from releases.models import Release
+
+
+def recipient(user,org,pk):
+    member = require_membership(user,org)
+    return member,get_object_or_404(Notification, organization_id=org,recipient_member=member,pk=pk)
+
+
+@login_required(login_url="home")
+@require_POST
+def mark_read(request,org,pk):
+    _,notice = recipient(request.user,org,pk)
+    if notice.read_at is None:
+        Notification.objects.filter(pk=pk,read_at=None).update(read_at=timezone.now(),updated_at=timezone.now())
+    return JsonResponse({"read":True})
+
+
+@login_required(login_url="home")
+@require_GET
+def detail(request,org,pk):
+    member,notice = recipient(request.user,org,pk)
+    key = notice.event_key
+    if key.startswith("crm.followup:"):
+        if member.role not in ("admin","sales"):
+            raise PermissionDenied
+        row = get_object_or_404(Opportunity,pk=key.split(":")[1],organization_id=org,owner_member=member)
+        data = {"opportunity":row.pk,"title":row.title,"stage":row.stage}
+    else:
+        from uuid import UUID
+        try:
+            event_id = UUID(key.removeprefix("costing:"))
+        except ValueError:
+            raise Http404 from None
+        event = get_object_or_404(AuditEvent,pk=event_id,organization_id=org)
+        scope = {"pk":event.entity_id,"organization_id":org}
+        if event.action in ("time.approve","time.return"):
+            item = get_object_or_404(TimeEntry,member=member,**scope)
+            visible = get_object_or_404(own_time_entries(user=request.user, org=org, project_id=item.project_id), pk=item.pk)
+            data = {"entry":visible["id"],"minutes":visible["minutes"],"status":visible["status"]}
+        elif event.action=="qa.invite" and member.role=="tester":
+            item = get_object_or_404(TestParticipant,tester_member=member,contact__linked_user=request.user,**scope)
+            data = {"participant":item.pk,"session":item.session_id,"status":item.status}
+        elif event.action=="contracts.submit" and member.role=="client":
+            item = get_object_or_404(client_visible_evidence(DeliverableSubmission.objects.all()),deliverable__client_visible=True,
+                deliverable__project_id__in=client_project_ids(request.user,org,for_approval=True),**scope)
+            data = {"deliverable":item.deliverable_id,"submission":item.submission_no}
+        elif event.action=="contracts.decide" and member.role in ("admin","project_manager"):
+            item = get_object_or_404(Decision,**scope)
+            target = item.deliverable or (item.change_quote.change_request if item.change_quote_id else item.contract_version.contract)
+            if member.role!="admin" and target.project.manager_member_id!=member.pk:
+                raise PermissionDenied
+            data = {"decision":item.pk,"project":target.project_id,"choice":item.choice}
+        elif event.action=="release.preparing" and member.role in ("admin","project_manager"):
+            items = Release.objects.filter(**scope)
+            if member.role!="admin":
+                items=items.filter(project__manager_member=member)
+            item=get_object_or_404(items)
+            data={"release":item.pk,"project":item.project_id,"state":item.state}
+        else:
+            raise Http404
+    response = JsonResponse(data)
+    response["Cache-Control"] = "private, no-store"
+    return response

@@ -1,5 +1,11 @@
 # Gereksinim izlenebilirliği
 
+## Güncel ana matris · Faz 3
+
+8 Aralık 2026 itibarıyla geçerli envanter V2.0’daki 125 FR, 46 DR ve 17 NFR için 188 tekil kayıt içerir. Her satırın kaynak metni, model/tablo, servis, PostgreSQL veya uygulama denetimi, test, üç katman durumu, açık ve hedef fazı birlikte verilmiştir. Aşağıdaki Faz 2 bölümleri o tarihteki kabul ve kaynak karşılaştırmalarıdır.
+
+[Ana matris (Markdown)](requirements-matrix.md) · [Ana matris (CSV)](requirements-matrix.csv) · [Sayım yöntemi ve açıklar](requirements-gap-analysis.md) · [V3 kararları](v3-decision-register.md)
+
 ## Faz 2B eşleştirmesi ve V3.0 karar kaydı
 
 Kaynaklar V2.0 s.13–14, 24, 30 ve Şekil 5.3'tür. Aşağıdaki uygulama kararları V3.0 metnine aktarılacak önerilerdir. FR numaraları V2.0'daki anlamlarıyla kullanılmıştır.

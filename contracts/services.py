@@ -10,7 +10,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from common.models import AuditEvent, File, Notification
-from common.services import execute_once
+from common.services import execute_once, notification_target
 from core.access import client_project_ids, project_summaries, require_membership
 from core.models import Organization, Party, Project, ProjectMember
 from contracts.models import (
@@ -74,13 +74,13 @@ def command(*roles):
                         row = method(self, *args, **kwargs)
                         row.refresh_from_db()
                         state = getattr(row, "status", None)
-                        reason = payload.get("reason") or payload.get("comment")
-                        snapshot = {f.attname: getattr(row, f.attname) for f in row._meta.concrete_fields}
+                        reason = payload.get("reason")
+                        snapshot = audit_values(row)
                         audit = AuditEvent.objects.create(
                             organization_id=self.org, actor_member=self.actor, action=action,
                             entity_type=row._meta.db_table, entity_id=row.pk, request_id=request_id,
                             reason=reason, before_json=self._before,
-                            after_json={"record": json.loads(json.dumps(snapshot, cls=DjangoJSONEncoder)), "input": data},
+                            after_json={"record": json.loads(json.dumps(snapshot, cls=DjangoJSONEncoder))},
                         )
                         recipients = {self.actor.pk}
                         if self.project is not None:
@@ -97,11 +97,17 @@ def command(*roles):
                         if isinstance(row, Decision):
                             message = {"accept": "Müşteri kabul kararı verdi.", "reject": "Müşteri ret kararı verdi.",
                                        "revision_required": "Müşteri teslimat için revizyon istedi."}[row.choice]
+                        manager_id = self.project.manager_member_id if self.project else None
+                        linked = set()
+                        if method.__name__ == "submit" and row.deliverable.client_visible:
+                            linked = recipients - {self.actor.pk, manager_id}
+                        elif isinstance(row, Decision):
+                            linked = {manager_id}
                         def notify():
                             for recipient in recipients:
                                 Notification.objects.get_or_create(
                                     organization_id=org, recipient_member_id=recipient, event_key=str(audit.pk),
-                                    defaults={"message": message, "target_path": "/panel/"},
+                                    defaults={"message": message, **(notification_target(org) if recipient in linked else {"target_path":"/panel/"})},
                                 )
                         transaction.on_commit(notify, robust=True)
                         return {"id": str(row.pk), "status": state}
@@ -131,6 +137,16 @@ def command(*roles):
     return decorate
 
 
+def audit_values(row, changed=None):
+    # Free-form negotiations, external references and contact details stay on the source object.
+    keys = {"id","status","choice","currency","fx_rate","fx_date","net_original","tax_original",
+            "gross_original","amount_original","allocated_original","total_original","total_base",
+            "net_base","tax_base","amount_base","quantity","unit_price","version_no","submission_no",
+            "current_submission_no","effort_minutes","delivery_effect_days","client_visible"}
+    return {f.attname:getattr(row,f.attname) for f in row._meta.concrete_fields
+            if (changed is None or f.name in changed) and (f.is_relation or f.name in keys)}
+
+
 class CustomerPayments:
     """Finance may post a customer advance before the first project exists."""
 
@@ -156,7 +172,7 @@ class CustomerPayments:
         return model.objects.create(organization_id=self.org, **fields)
 
     def _update(self, row, **fields):
-        previous = {f.attname: getattr(row, f.attname) for f in row._meta.concrete_fields if f.name in fields}
+        previous = audit_values(row,fields)
         self._before = json.loads(json.dumps(previous, cls=DjangoJSONEncoder))
         for name, value in fields.items():
             setattr(row, name, value)

@@ -1,5 +1,13 @@
 # Mimari
 
+## Faz 3 servis ve PostgreSQL sınırları
+
+Proje yaşam döngüsü ve görev sorumlusu `core/services.py`, organizasyon kapsamı `core/access.py` içindedir. Aktör, istek anahtarı tekrar kullanıldığında da yetkilendirilir. Yeni migration’lar core.0006, costing.0004 ve core.0007’dir. İlki proje durumunu ve doğrudan/dolaylı iş kayıtlarını kilitler; ikincisi üretilen gider sütununu zorunlu kılar. Sonuncusu arşiv geçmişinin fiziksel silinmesini önler. Kalıcı satır içerikleri korundu.
+
+FR-119 için contracts/sql/receivables.sql proje ve döviz başına defter hareketlerini toplar. common/exports.py kendi rol ve proje kontrolünü yapan rapor servislerine yönlendirir. common/inbox.py oturumdaki alıcının hâlâ görebildiği nesneyi çözer. CRM takip komutu organizasyonun yerel günü ve etkin fırsat sahibi üzerinden tekilleştirir. Son kullanıcı eylemleriyle audit aynı transaction’da, bildirim commit sonrasındadır. Sürekli teslim garantisi için işletim kararı açıktır.
+
+[Katalog ve migration’lar](database-integrity-report.md) · [Yetki ve mahremiyet sınırları](security-audit-report.md) · [Değerleme ve ürün kararları](v3-decision-register.md)
+
 ## Uygulama sınırları
 
 Tek Django dağıtımı, tek PostgreSQL veritabanı ve uygulama başına migration geçmişi kullanılır. Django Templates HTML üretir. Bootstrap 5 ortak temel şablonda yüklenir. Başlangıç sayfası herkese açık, salt okunur ve veritabanından bağımsızdır.

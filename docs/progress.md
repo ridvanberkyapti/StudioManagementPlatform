@@ -1,4 +1,16 @@
-# İlerleme kaydı · 7 Aralık 2026
+# İlerleme kaydı · 8 Aralık 2026
+
+## Faz 3 · Sistem denetimi ve entegrasyon
+
+phase-2e-complete tabanındaki 96 test ve 46 iş tablosu korundu. Üç yeni migration sonrası 25 proje + 15 Django migration’ı uygulanmış, bekleyen 0. İki şema uygulaması öncesinde şifreli yedek alındı. Her uygulamada 46 iş tablosunun içeriği öncesi/sonrası aynıydı. Üç migration geri/ileri kontrolü yalnız test veritabanında yapıldı.
+
+Proje durum makinesi, arşivlenmiş projelerde INSERT/UPDATE/DELETE koruması, yetkili dizin/görev, döviz bazlı açık alacak, yedi rapor ailesinin CSV/PDF çıktısı, takip bildirimleri ve güncel kapsamlı hedefler tamamlandı. Üretilen giderin nullability farkı ve ortak video referanslarının maskeleme riski giderildi.
+
+106 testlik ara koşu 18,203 sn sürdü. 107 testli ilk denemede yarış fixture temizliği hata verdi. Düzeltme ve paylaşım iptali regresyonu sonrası **107/107, 17,809 sn**. A–D iş akışları geçti. Normal Django check temiz, check --deploy yerel HTTP yapılandırmasında dört uyarı verdi. Yük ve tam kurtarma henüz doğrulanmadı.
+
+188 madde tekil olarak değerlendirildi. Tam doğrulama FR 64/125, DR 40/46, NFR 2/17. 22 ekranlık envanter Faz 4 için hazır. Kaynak çelişkileri ve ürün onayı bekleyen kurallar açık tutuldu. Aşağıdaki faz kayıtları kendi tarihlerindeki sonuçları gösterir.
+
+[Sistem denetimi](system-audit-report.md) · [Test günlüğü](integration-test-report.md) · [Gereksinim açıkları](requirements-gap-analysis.md) · [Ekranlar](frontend-readiness.md)
 
 ## Faz 2E · Assets ve Publisher CRM
 

@@ -1,5 +1,19 @@
 # Oyun Stüdyosu Yönetim Platformu
 
+## Faz 3 · Güncel başlangıç noktası
+
+8 Aralık 2026 itibarıyla sekiz uygulama ve 46 iş tablosu PostgreSQL 17.12 üzerinde çalışır. Kalıcı public şemasında 54 tablo ve uygulanmış 25 proje migration’ı var. Ayrı test veritabanında son koşu 107/107 geçti. Proje arşivi, ticari alacaklar, rapor çıktıları ve CRM bildirimleri bu sürüme dahildir. Kapsamlı modül ekranları Faz 4 planındadır.
+
+| İşlem | Giriş noktası |
+| --- | --- |
+| Yerel uygulama | `.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000` ardından [giriş ekranı](http://127.0.0.1:8000/) |
+| Veritabanı durumunu kontrol | `.\.venv\Scripts\python.exe manage.py migrate --check` ve `.\.venv\Scripts\python.exe manage.py check` |
+| Test | `.\.venv\Scripts\python.exe manage.py test --keepdb --noinput` (test_studio_management) |
+| CRM vadesi gelen bildirimleri işle | `.\.venv\Scripts\python.exe manage.py notify_followups` seçili veritabanına yazar. Otomatik zamanlayıcı ayrı işletim işidir. |
+| Rapor indir | Oturum ve rapor yetkisiyle `/rapor/<org>/<rapor>.csv` veya `.pdf`. costs, receivables, readiness için project; capacity için pazartesi week; qa için project ve section (bugs/sessions/questions); licenses ve pipeline için organizasyon kapsamı. |
+
+[Denetim ve ölçümler](docs/system-audit-report.md) · [Gereksinim matrisi](docs/requirements-matrix.md) · [Güncel devir](docs/HANDOVER.md) · [Frontend ekranları](docs/frontend-readiness.md)
+
 ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Sekiz Django uygulaması toplam 46 iş tablosu içerir. [Mimari](docs/architecture.md) · [Gereksinim ve test eşleştirmesi](docs/requirements-traceability.md) · [Doğrulama sonuçları](docs/progress.md)
 
 ## Faz 2E · Varlık kütüphanesi ve Publisher CRM

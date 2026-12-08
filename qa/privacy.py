@@ -4,6 +4,8 @@ from django.db.models import Case, F, Q, Value, When
 from django.utils import timezone
 
 from common.models import AuditEvent, File
+from assets.models import AssetVersion, AssetLicense
+from crm.models import OpportunityMaterial
 from contracts.models import DeliverableSubmission
 from core.access import require_membership
 from core.models import Contact, Membership, Organization, User
@@ -28,7 +30,11 @@ def anonymize_external_tester(user, organization_id, *, confirmed, request_id):
         raise WorkflowError("Katılımcı ve kişi bağlantıları incelenmelidir.")
     videos = File.objects.filter(organization_id=organization_id).filter(
         Q(pk__in=participants.values("video_file_id")) | Q(owner_member=actor,kind="video"))
-    for ids in (Build.objects.values("file_id"), ReleaseCheck.objects.values("evidence_file_id"),
+    # Serialize with evidence snapshot writers before deciding a file is private.
+    list(videos.select_for_update().order_by("pk").values_list("pk", flat=True))
+    for ids in (AssetVersion.objects.values("file_id"), AssetLicense.objects.values("license_file_id"),
+                AssetLicense.objects.values("client_permission_file_id"), OpportunityMaterial.objects.values("file_id"),
+                Build.objects.values("file_id"), ReleaseCheck.objects.values("evidence_file_id"),
                 Bug.objects.values("evidence_file_id"), DeliverableSubmission.objects.values("evidence_file_id"),
                 TestParticipant.objects.exclude(tester_member=actor).values("video_file_id")):
         if videos.filter(pk__in=ids).exists():

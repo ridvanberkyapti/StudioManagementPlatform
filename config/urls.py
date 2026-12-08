@@ -2,8 +2,12 @@ from django.contrib.auth.views import LogoutView
 from django.urls import path
 
 from core import views
+from common import exports, inbox
 
 urlpatterns = [
+    path("rapor/<uuid:org>/<slug:report>.<slug:fmt>", exports.export_report, name="export_report"),
+    path("bildirim/<uuid:org>/<uuid:pk>/", inbox.detail, name="notification_detail"),
+    path("bildirim/<uuid:org>/<uuid:pk>/okundu/", inbox.mark_read, name="notification_read"),
     path("", views.StudioLogin.as_view(), name="home"),
     path("panel/", views.dashboard, name="dashboard"),
     path("organizasyon/<uuid:org>/", views.switch_org, name="switch_org"),

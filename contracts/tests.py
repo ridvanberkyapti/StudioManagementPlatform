@@ -169,7 +169,8 @@ class CommercialTests(TestCase):
         self.rejected(lambda: Task.objects.filter(pk=task.pk).update(project=other))
         self.rejected(lambda: Deliverable.objects.create(organization_id=self.org, project=other, contract=self.c,
                                                          title="X", acceptance_criteria="Kriter"))
-        Project.objects.filter(pk=self.project.pk).update(state="archived")
+        for state in ("active", "completed", "archived"):
+            Project.objects.filter(pk=self.project.pk).update(state=state)
         with self.assertRaises(CommercialError):
             self.office.create_contract("archived", "Kapalı proje")
 

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
@@ -36,7 +37,7 @@ def dashboard(request):
     context = {"memberships": memberships, "member": member}
     if member:
         org = member.organization_id
-        today = timezone.localdate()
+        today = timezone.localdate(timezone=ZoneInfo(member.organization.timezone))
         week = today - timedelta(days=today.weekday())
         projects = project_summaries(request.user, org).order_by("name")
         tasks = accessible_tasks(request.user, org).exclude(status__in=["done", "cancelled"]).order_by("due_date", "title")
@@ -47,6 +48,7 @@ def dashboard(request):
         context.update(projects=projects[:12], tasks=tasks[:12], project_count=projects.count(),
                        task_count=tasks.count(), capacity=capacity, costs=costs, week=week,
                        overdue=tasks.filter(due_date__lt=today).count(),
+                       blocked_overdue=tasks.filter(due_date__lt=today,status="blocked").count(),
                        excess=sum(1 for r in capacity or [] if r["excess_hours"] and r["excess_hours"] > 0),
                        missing=sum(r["missing_rate_entries"] for r in costs),
                        notices=Notification.objects.filter(recipient_member=member, organization_id=org,

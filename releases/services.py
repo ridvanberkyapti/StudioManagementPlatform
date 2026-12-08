@@ -9,7 +9,7 @@ from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
 
 from common.models import AuditEvent, File, Notification
-from common.services import execute_once
+from common.services import execute_once, notification_target
 from core.access import project_summaries, require_membership
 from core.models import Organization, Project
 from releases.models import Build, Release, ReleaseCheck
@@ -64,17 +64,17 @@ def command(roles, message):
                             recipients = {row.tester_member_id} if row.tester_member_id else set()
                         if getattr(row, "owner_member_id", None):
                             recipients.add(row.owner_member_id)
-                        notices = [(recipient,event.pk,message) for recipient in recipients]
+                        notices = [(recipient,event.pk,message,method.__name__=="invite") for recipient in recipients]
                         demotions = AuditEvent.objects.filter(organization_id=self.org,actor_member=self.actor,
                             request_id=request_id,action="release.preparing",
                             entity_id__in=Release.objects.filter(project=self.project).values("pk")).values_list("id",flat=True)
-                        notices.extend((self.project.manager_member_id, pk, "Yayın hazırlık koşullarını kaybetti.")
+                        notices.extend((self.project.manager_member_id, pk, "Yayın hazırlık koşullarını kaybetti.",True)
                                        for pk in demotions)
                         org = self.org
                         def notify():
-                            for recipient,key,body in notices:
+                            for recipient,key,body,linked in notices:
                                 Notification.objects.get_or_create(organization_id=org,recipient_member_id=recipient,
-                                    event_key=str(key),defaults={"message":body,"target_path":"/panel/"})
+                                    event_key=str(key),defaults={"message":body,**(notification_target(org) if linked else {"target_path":"/panel/"})})
                         transaction.on_commit(notify, robust=True)
                         return {"id": str(row.pk)}
                     return execute_once(actor=self.actor,action=action,request_id=request_id,payload=payload,operation=operation)

@@ -1,6 +1,10 @@
 # StudioManagementPlatform · Proje devri
 
-**7 Aralık 2026 · Kabul edilen son sürüm Faz 2E · Sıradaki çalışma Faz 3 denetimi.** ESOGÜ Bilgisayar Mühendisliği VTYS dersi, Grup B-7. Bu belge yeni Codex oturumunun sohbet geçmişine ihtiyaç duymadan kaynak kodu açması, doğru veritabanını tanıması ve bir sonraki fazı planlaması için hazırlanmıştır.
+**8 Aralık 2026 · Son doğrulanan sürüm Faz 3 · Sıradaki geliştirme Faz 4.** Yerel kaynak etiketi `phase-3-complete`. Yeni oturumda `git rev-parse HEAD phase-3-complete` ve `git status --short --branch` ile başla. Önceki fazların aşağıdaki sayıları tarihseldir.
+
+Sekiz Django uygulaması, 46 iş tablosu, 54 fiziksel tablo, 25 proje + 15 Django migration’ı. Nihai PostgreSQL test koşusu 107/107, 17,809 saniye. 188 gereksinimin her biri kaynak, servis, kısıt, test ve katman durumuna bağlı. 82 satırda ekran, entegrasyon, işletim, kısmi doğrulama, kaynak veya ürün kararı açık. Arşivlenmiş projede iş yazma ve silme engellenir. Ticari alacak ve dışa aktarma, takip bildirimleri ve nesneye yetkili geçiş hazır.
+
+Başlangıç bağlantıları: [teknik sonuçlar ve komutlar](system-audit-report.md), [katalog ve şifreli yedekler](database-integrity-report.md), [matris](requirements-matrix.md), [güvenlik](security-audit-report.md), [entegrasyon](integration-test-report.md), [ürün kararları](v3-decision-register.md), [Faz 4’ün 22 ekranı](frontend-readiness.md). Kalıcı veritabanında demo çalıştırmadan ve önceki migration’ları geri almadan doğrula. Günlük yedek, tam izole restore ve üretim dağıtımı ileri faz işidir.
 
 ## Faz 2E kapanışı ve yeni başlangıç noktası
 

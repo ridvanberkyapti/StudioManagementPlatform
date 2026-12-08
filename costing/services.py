@@ -7,6 +7,7 @@ from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
 
 from common.models import IdempotencyRecord, Notification
+from common.services import notification_target
 from core.access import financial_projects, require_membership
 from core.choices import ProjectRole, Role
 from core.models import Membership, Project, ProjectMember, Task
@@ -195,7 +196,7 @@ def decide(user, org, target_id, action, request_id, *, reason=None, corrected_m
             def notify():
                 Notification.objects.get_or_create(
                     recipient_member_id=target.member_id, event_key=f"costing:{result['event_id']}",
-                    defaults={"organization_id": org, "target_path": "/",
+                    defaults={"organization_id": org, **notification_target(org),
                               "message": "Çalışmanız onaylandı." if action == "time.approve" else "Çalışmanız iade edildi."},
                 )
             transaction.on_commit(notify)

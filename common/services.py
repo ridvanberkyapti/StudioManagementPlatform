@@ -1,5 +1,7 @@
 import hashlib
 import json
+from uuid import uuid4
+from django.urls import reverse
 
 from django.db import transaction
 
@@ -17,6 +19,11 @@ def audit_history(user, organization_id, entity_type, entity_id):
 
 class PayloadConflict(ValueError):
     """A committed request already used this key with another payload."""
+
+
+def notification_target(org):
+    pk = uuid4()
+    return {"id":pk, "target_path":reverse("notification_detail", args=[org,pk])}
 
 
 @transaction.atomic

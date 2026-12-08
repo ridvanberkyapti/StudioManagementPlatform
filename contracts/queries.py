@@ -10,6 +10,14 @@ from contracts.models import (
 from contracts.services import CommercialProject
 
 
+def client_visible_evidence(rows):
+    return rows.filter(
+        Q(evidence_file__isnull=True) | Q(evidence_file__visibility="client", evidence_file__archived_at__isnull=True),
+        Q(evidence_build__isnull=True) | Q(evidence_build__client_visible=True, evidence_build__file__visibility="client",
+                                            evidence_build__file__archived_at__isnull=True),
+    )
+
+
 def commercial_summary(user, organization_id, project_id, *, export=False):
     context = CommercialProject(user, organization_id, project_id)
     context.authorize(("admin", "finance", "project_manager", "member", "sales", "client"))
@@ -25,11 +33,7 @@ def commercial_summary(user, organization_id, project_id, *, export=False):
         result["deliverables"] = list(deliveries.values("id", "title", "status", "acceptance_criteria", "current_submission_no"))
         evidence = DeliverableSubmission.objects.filter(deliverable__in=deliveries)
         if role == "client":
-            evidence = evidence.filter(
-                Q(evidence_file__isnull=True) | Q(evidence_file__visibility="client", evidence_file__archived_at__isnull=True),
-                Q(evidence_build__isnull=True) | Q(evidence_build__client_visible=True, evidence_build__file__visibility="client",
-                                                    evidence_build__file__archived_at__isnull=True),
-            )
+            evidence = client_visible_evidence(evidence)
         elif role == "member":
             evidence = evidence.filter(submitted_by_member=context.actor)
         result["submissions"] = list(evidence.values("deliverable_id", "submission_no", "note", "evidence_file__external_url",
