@@ -1,10 +1,16 @@
 # Django arayüz mimarisi
 
+## Faz 4B · Okuma, form ve rapor
+
+`core/work_urls.py` Core ve Costing yollarını tek Django URL alanına bağlar. Alan sorguları `core/work_queries.py` ve `costing/work_queries.py` içinde yetkili proje ve etkin üyelikten türetilir. `screen` oturumu ve rolü denetler. `posted` çalışma alanı ve UUID istek anahtarı taşıyan doğrulanmış formu alır. Başarılı işlem gerçek hedefe yönlenir. Bilinen kısıt hataları formda gösterilir. Kritik onay ve iade mevcut Costing servisinin audit ve idempotency transaction’ını kullanır. Taslak ve planlama için `save_once` aynı isteğin iş etkisini tekilleştirir. Bildirim tesliminin sınırları backend belgesindedir.
+
+Liste filtreleri sıralama anahtarlarını izin listesinden alır, ORM veya parametreli SQL ile sunucuda uygular. Sayfa nesnesinden şablona yalnız gezinme bilgileri geçer. Yetkisiz finans alanları satır verisine dahil edilmez. AQ-01 seçili projeyi denetler. AQ-02 seçili haftayı ve üye/yönetici kapsamını korur. Dışa aktarım ilgili rapor servisini yeniden çağırır. [Ekran başına yol, servis ve kabul](frontend-readiness.md)
+
 ## İstek ve kapsam
 
 Django oturumu kimliği sağlar. `core/shell.py` her istekte etkin kullanıcı üyeliklerini organizasyonla birlikte getirir. Seçili kimliği yeniden listeyle eşleştirir. Seçim geçersizleşmişse kalan ilk etkin üyeliğe geçer. Etkin üyelik yoksa panel bilgi mesajı gösterir ve veri sorgulamaz. Organizasyon değişimi CSRF korumalı POST ve `require_membership` ile çalışır.
 
-`core/views.py` panel için `workspace_summary`, bildirim kutusu için etkin üyeye ve organizasyona bağlı sorgu, bileşen rehberi için admin kontrolü kullanır. Navigasyon, izin verilen çalışan özetleri ve gelecek ekranları ayırır. Özet bağlantısı gerçek panel bölümünün kimliğine gider. Gelecek ekran adı tıklanamaz. Profil menüsünden yönetici bileşen rehberine erişir.
+`core/views.py` panel için `workspace_summary`, bildirim kutusu için etkin üyeye ve organizasyona bağlı sorgu, bileşen rehberi için admin kontrolü kullanır. Navigasyon, izin verilen çalışan özetleri ve gelecek ekranları ayırır. Core ve Costing menüleri adlandırılmış Django yollarını açar. Gelecek ekran adı tıklanamaz. Profil menüsünden yönetici bileşen rehberine erişir.
 
 | Katman | Giriş noktası | Sorumluluk |
 | --- | --- | --- |

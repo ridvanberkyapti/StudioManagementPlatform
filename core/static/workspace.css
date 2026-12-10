@@ -52,6 +52,21 @@ html:not([data-bs-theme=dark]) .shell { --muted: #6c707b; }
 .chart-container { margin: 0; }
 .chart-row { display: grid; grid-template-columns: minmax(60px,1fr) 2fr auto; align-items: center; gap: var(--space); }
 .chart-row meter { width: 100%; }
+.work-form { max-width: 640px; margin-top: 18px; }
+.work-form select[multiple] { min-height: 110px; }
+.work-links, .work-facts, .work-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-block: 16px; }
+.work-facts { padding: 18px; margin-inline: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.work-facts div { min-width: min(150px,100%); max-width: 100%; }
+.work-facts dt { font-size: 13px; color: var(--muted); }
+.work-facts dd { margin: 2px 0; }
+.work-filters { align-items: end; }
+.work-filters > div { flex: 1 1 140px; max-width: 320px; min-width: 0; }
+.work-filters label { display: block; }
+.work-filters :is(select,input) { min-width: 0; }
+.work-note { color: var(--muted); margin-block: 12px; }
+.work-list .data-table td { min-width: 6rem; }
+.work-list .data-table td:first-child { min-width: 9rem; }
+.work-links a { text-decoration: none; }
 .guide .chart-container { margin-top: 20px; }
 .chart-container figcaption { font-weight: 600; margin-bottom: 8px; }
 .popup a { display: block; color: var(--accent); padding-block: 5px; }

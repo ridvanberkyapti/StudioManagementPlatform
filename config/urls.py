@@ -1,10 +1,11 @@
 from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.urls import include, path
 
 from core import views
 from common import exports, inbox
 
 urlpatterns = [
+    path("", include("core.work_urls")),
     path("arayuz-rehberi/", views.components, name="components"),
     path("bildirimler/", views.inbox, name="inbox"),
     path("rapor/<uuid:org>/<slug:report>.<slug:fmt>", exports.export_report, name="export_report"),

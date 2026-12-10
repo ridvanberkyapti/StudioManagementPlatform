@@ -1,5 +1,9 @@
 # Piksel bileşen kitaplığı
 
+## Core ve Costing işlem bileşenleri
+
+`templates/work/page.html` ortak kabuğu genişletir. Sayfa yolu, bağlam içi eylemler, detay alanları, liste veya form aynı sayfa modelini kullanır. `work/table.html` satır ve bağlantıları `ui/table.html` içinde sunar. Yatay kayma tablo kapsayıcısındadır. `ListFilter` GET parametrelerini doğrular ve sayfa değişiminde filtreleri korur. `CommandForm` her yeni forma istek UUID’si üretir. Zorunlu alan, açıklama ve hata `ui/field.html` içinde, gruplu seçimlerin başlığı `legend` ile gösterilir. Kritik formlar `data-confirm` ve ortak yerel dialog bileşenini kullanır. Kullanıcı Escape ile vazgeçebilir. [Görsel örnekler](frontend-4b-report.md)
+
 Bir modülün form veya liste ekranı `shell.html` şablonunu genişletir. Çalışan örnekler yönetici profilindeki Bileşen rehberi ve tüm etkin üyeliklerin Bildirimler kutusudur. Rehberde örnek formu doğrulamak iş kaydı oluşturmaz.
 
 | Bileşen | Kullanım / sözleşme |

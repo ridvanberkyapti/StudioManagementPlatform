@@ -1,27 +1,27 @@
 # Gereksinim kapsamı ve açıklar
 
-10 Aralık 2026. Faz 4A sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+10 Aralık 2026. Faz 4B sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
-| FR | 125 | 115/125 (%92,0) | 64/125 (%51,2) |
+| FR | 125 | 115/125 (%92,0) | 74/125 (%59,2) |
 | DR | 46 | 40/46 (%87,0) | 40/46 (%87,0) |
 | NFR | 17 | 3/17 (%17,6) | 2/17 (%11,8) |
-| Tümü | 188 | 158/188 (%84,0) | 106/188 (%56,4) |
+| Tümü | 188 | 158/188 (%84,0) | 116/188 (%61,7) |
 
 | Genel sonuç | FR | DR | NFR | Toplam |
 | --- | ---: | ---: | ---: | ---: |
-| VERIFIED | 64 | 40 | 2 | 106 |
-| PARTIAL | 4 | 1 | 6 | 11 |
+| VERIFIED | 74 | 40 | 2 | 116 |
+| PARTIAL | 9 | 1 | 7 | 17 |
 | MISSING | 0 | 0 | 0 | 0 |
 | FAILED | 0 | 0 | 0 | 0 |
-| DEFERRED_UI | 52 | 0 | 1 | 53 |
+| DEFERRED_UI | 37 | 0 | 0 | 37 |
 | DEFERRED_INTEGRATION | 0 | 0 | 1 | 1 |
 | DEFERRED_OPERATIONS | 1 | 0 | 6 | 7 |
 | POLICY_DECISION | 1 | 0 | 1 | 2 |
 | SOURCE_CONFLICT | 3 | 5 | 0 | 8 |
 
-**Backend paydasına** arayüz ve işletim odaklı maddeler de dahildir. VERIFIED sayısı 158/188’dir. **Frontend** sütununda 55 madde DEFERRED_UI, 9 madde PARTIAL ve 124 madde ayrı bir ekran kabulü gerektirmiyor. Ortak panel, kutu, form ve çıkış diyaloğunun tarayıcı kanıtı [Faz 4A raporundadır](frontend-4a-report.md). FR-121 ve NFR-12–15 için arayüz kanıtı kısmi düzeye ulaştı. İş modüllerinin işlem ekranları sonraki fazlara aittir. Genel durumda MISSING veya FAILED bulunmaması, açık satırların yerine getirildiği anlamına gelmez.
+**Katman sayımı.** Backend 158/188. Arayüz sütununda 39 DEFERRED_UI, 15 PARTIAL, 10 VERIFIED, 124 — bulunur. “—” bağımsız ekran kabulü gerekmeyen satırdır. Tam doğrulama 106/188’den 116/188’e çıktı. [Ekranlar, testler ve sınırlar](frontend-4b-report.md)
 
 ## Öncelikli bulgular ve kapanış kanıtı
 
@@ -46,22 +46,12 @@
 
 | Kimlik | Genel durum | Öncelik | Gerekçe | Sonraki işlem | Faz |
 | --- | --- | --- | --- | --- | --- |
-| FR-01 | DEFERRED_UI | P2 | Model oluşturma sınandı; yeni organizasyon için oturum açmış kullanıcıya sunulan kayıt akışı tanımlı değil. | İlk yönetici ve organizasyon oluşturma yetkisini tanımla. | 4 |
-| FR-03 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-05 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-09 | DEFERRED_UI | P2 | Üyelik düzenleniyor; global kullanıcı profilini başka stüdyo adına değiştirme yetkisi belirsiz. | Global profil ile üyelik yönetimini ayrı tut. | 4 |
+| FR-01 | PARTIAL | P2 | Kontrollü stüdyo kurulumu ve ilk yönetici üyeliği var. İlk platform yöneticisinin işletim politikası açık. | İlk kurulum yetkisini ürün sahibiyle kesinleştir. | 4 |
+| FR-03 | PARTIAL | P2 | Yeni kullanıcı veya mevcut hesaba üyelik yönetici üzerinden açılır. Yeni kullanıcı için parola belirleme ve davet teslimi açık. | Hesap etkinleştirme ve parola oluşturma politikasını belirle. | 4/5 |
+| FR-09 | PARTIAL | P2 | Organizasyon üyeliği, rol ve proje yönetimi sınandı. Birden fazla stüdyoya bağlı global profilin güncelleme yetkisi açık. | Global kimlik güncelleme politikasını belirle. | 4 |
 | FR-13 | PARTIAL | P1 | Güncel servislerde negatif kapsam testleri var. Her rol ve komut birleşimi bağımsız sınanmadı. | Yeni endpoint eklenirken rol ve işlem testlerini genişlet. | 4/6 |
-| FR-15 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-18 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-23 | SOURCE_CONFLICT | P1 | Sahipsiz aktif proje mevcut NOT NULL yöneticisiyle temsil edilemiyor. | Etkisiz yöneticinin uyarı anlamını ürün sahibiyle belirle. | V3 |
-| FR-25 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-30 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-31 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-35 | SOURCE_CONFLICT | P1 | Onay saatinde snapshot alınırken çalışma gününün tarifesi seçiliyor. | Tarife seçim tarihini yazılı karara bağla. | V3 |
-| FR-38 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-42 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-44 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-45 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-47 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-48 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-51 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
@@ -101,9 +91,9 @@
 | FR-112 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-114 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-115 | PARTIAL | P2 | Kritik akışlarda audit var; bütün eski olay yüklerinin alan minimizasyonu kanıtlanmadı. | Politika ile geçmiş alan erişimini ve saklamayı gözden geçir. | 6 |
-| FR-117 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-119 | PARTIAL | P2 | Panel özeti var; ayrıntılı modül ekranı eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-120 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
+| FR-117 | PARTIAL | P2 | Yönetici ve finans onaylı süre düzeltmelerinin geçmişini okuyabilir. Genel denetim kaydı ekranı açık. | Diğer kayıt türlerinin yetkili denetim ekranını tamamla. | 4 |
+| FR-119 | PARTIAL | P2 | AQ-01 ve AQ-02 ayrıntısı hazır. Diğer modüllerin rapor ekranları açık. | Kalan raporları ilgili modül ekranlarına bağla. | 4 |
+| FR-120 | PARTIAL | P2 | AQ-01 ve AQ-02 için kapsamlı CSV/PDF bağlantıları var. Diğer modüllerin dışa aktarma ekranları açık. | Kalan raporlarda ekran filtresi ve nesne kapsamını doğrula. | 4 |
 | FR-121 | DEFERRED_OPERATIONS | P1 | Komut vadesi gelen fırsatı tekilleştiriyor; sürekli zamanlayıcı ve teslim izleme yok. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 4/6 |
 | FR-122 | PARTIAL | P2 | Zorunlu olayların yetkili hedefi var. Bazı diğer ticari ve yayın bildirimleri genel panele gider. | Modül ekranlarıyla birlikte kalan hedefleri nesne yetkisine bağla. | 4 |
 | FR-123 | DEFERRED_UI | P2 | URL alanı ve bilinen sır biçimleri denetleniyor; sağlayıcıya özgü her hassas yol tanınamaz. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
@@ -115,17 +105,17 @@
 | DR-43 | PARTIAL | P2 | Harici adres ve sağlayıcı gizliliği için bütün adres biçimleri kanıtlı değil. | Sağlayıcı ve erişim ömrü politikası belirle. | 5 |
 | NFR-01 | DEFERRED_OPERATIONS | P2 | Küçük sentetik veri, indeks kullanım penceresi eksik. | Temsili hacimde plan ve pg_stat_user_indexes topla. | 6 |
 | NFR-02 | DEFERRED_OPERATIONS | P2 | Kilitte bekleme dağılımı ölçülmedi. | Yoğun karma işlemde kilit sırası ve süreleri ölç. | 6 |
-| NFR-03 | DEFERRED_UI | P2 | Bazı sorgular ve dışa aktarım sonuç listesini belleğe alıyor. | Kararlı sıralama ve sunucu sayfalaması ekle. | 4 |
+| NFR-03 | PARTIAL | P2 | Core ve Costing ekranları sayfalı. Seçim kutuları ve mevcut tam dışa aktarımlar büyük sonuçları belleğe alabilir. | Kalan modülleri sayfala ve temsilî veriyle bellek tüketimini ölç. | 4 |
 | NFR-04 | DEFERRED_OPERATIONS | P2 | Yük profili, p95 ve eşik kararlaştırılmadı. | Veri hacmi, eşzamanlılık ve hedefleri belirleyip yük koşusu yap. | 6 |
 | NFR-07 | PARTIAL | P1 | Tenant FK hatalı ilişkileri engeller. Tablo sahibi rolünün SQL okumaları için RLS yoktur. | Ayrı işletim rolü ve RLS kararını izole ortamda sına. | 6 |
 | NFR-08 | DEFERRED_OPERATIONS | P2 | İzleme ve anahtar rotasyonu işletime bağlı. | CI taraması ve dağıtımda gizli değer yönetimini doğrula. | 6 |
 | NFR-09 | DEFERRED_INTEGRATION | P1 | Daha önce açılmış harici URL sağlayıcıda yaşamaya devam edebilir. | Sağlayıcı yetkisi ve kısa ömürlü erişim doğrulaması. | 5 |
 | NFR-10 | POLICY_DECISION | P1 | Rıza sürümü, ortak kimlik, saklama ve yedek imhası açık. | Kişisel veri kararlarını onaylayıp sağlayıcı sürecini tanımla. | 4–6 |
-| NFR-11 | PARTIAL | P2 | Altı genişlikte ortak kabuk ve kutu sınandı. Gelecek modül ekranlarının mobil kabulü açık. | Telefon ve masaüstü genişliğinde klavye ve tablo testi. | 4 |
-| NFR-12 | PARTIAL | P2 | Bildirim listesi doğrulandı. Modül listeleri ve proje detayına geri dönüş açık. | Filtre, sıralama, sayfa ve geri dönüş testi. | 4 |
-| NFR-13 | PARTIAL | P2 | Ortak formda zorunluluk, hata ve başarı doğrulandı. İş modülü formları açık. | Her form için boş, geçersiz ve başarılı durum. | 4 |
-| NFR-14 | PARTIAL | P2 | Panelde baz para, döviz kırılımları, eksik değer ve metin rozetleri var. İş ekranlarının kabulü açık. | Bilinmeyen tutar, döviz ve durum etiketlerini test et. | 4 |
-| NFR-15 | PARTIAL | P2 | Çıkış onayı klavyeyle sınandı. Mali onay ve pasifleştirme gibi iş akışlarının arayüzü açık. | Erişilebilir onay, vazgeçme ve çift tıklama testi. | 4 |
+| NFR-11 | PARTIAL | P2 | Core ve Costing ekranları iki temada altı genişlikte sınandı. Sonraki modüllerin mobil kabulü açık. | Yeni ekranları aynı genişlik ve temalarda denetle. | 4 |
+| NFR-12 | PARTIAL | P2 | Core ve Costing liste filtreleri, sıralama, sayfalama, boş durum ve proje bağlantıları var. Diğer modüller açık. | Kalan modül ekranlarını aynı ölçütlerle doğrula. | 4 |
+| NFR-13 | PARTIAL | P2 | Core ve Costing alan hatası, zorunluluk, PRG ve başarı bildirimi sınandı. Diğer modüller açık. | Yeni formlarda hata ve başarı akışlarını doğrula. | 4 |
+| NFR-14 | PARTIAL | P2 | Onaylı işçilik ve dönüştürülen giderler para birimiyle sunulur. Diğer modüllerin ekran kabulü açık. | Kalan finans ekranlarının para, durum ve boş değer sunumunu sınayın. | 4 |
+| NFR-15 | PARTIAL | P2 | Üyelik, arşiv, görev ve mali karar formları ortak onay diyaloğunu kullanır. Kalan modül işlemleri açık. | Diğer modüllerin kritik POST adımlarını aynı diyalogla doğrula. | 4 |
 | NFR-16 | DEFERRED_OPERATIONS | P1 | Günlük otomatik iş ve alarm kurulmadı. | Günlük job, saklama ve başarısızlık alarmı kur. | 6 |
 | NFR-17 | DEFERRED_OPERATIONS | P1 | Ayrı hedefte tam restore ve süre ölçümü yok. | Ayrı hedefte şema, parmak izi, rol ve uygulama kontrolü yap. | 6 |
 

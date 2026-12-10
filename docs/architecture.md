@@ -1,5 +1,9 @@
 # Mimari
 
+## Faz 4B · Core ve Costing işlem ekranları
+
+`core/workspace.py` seçili etkin üyelik, rol, HTTP yöntemi ve formun çalışma alanını doğrular. PostgreSQL’e yazan ekranlar servis çağrısını transaction içinde yapar. `core/management_services.py` proje ayarları, üyelik ataması ve stüdyo ayarları için mevcut komut altyapısını kullanır. Costing form komutları mevcut onay procedure’ü, kısıtlar, audit ve idempotency üzerinden yürür. Üye süre görünümü izinli alanları seçer. Bütçe ve tarifelerin okunmasında ayrıca proje finans izni aranır. AQ-02 mevcut SQL sonucunda sayfalanır. Veritabanı şeması Faz 3 ile aynıdır. [İstekler ve bileşenler](frontend-architecture.md) · [Kabul raporu](frontend-4b-report.md)
+
 ## Faz 4A · Sunum katmanı
 
 Oturumdan seçilen organizasyon her istekte etkin üyelikle doğrulanır. Ortak header ve sidebar `shell.html` üzerinden paylaşılır. `core/dashboard.py` rolü, proje/kişi kapsamını ve güncel dosya paylaşımını veri okunmadan önce uygular. AQ-01 ve AQ-02 listeleri panelde 12 satırla sınırlıdır. Finansal toplamlar yetkili kapsamın tamamını kullanır. Bildirim kutusu yalnız seçilen üyeliğin alıcı kayıtlarını sayfalar. Bu fazda şema migration’ı yoktur. [View, şablon ve servis sınırları](frontend-architecture.md) · [UI bileşenleri](frontend-component-library.md)

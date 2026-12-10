@@ -1,6 +1,10 @@
 # Gereksinim izlenebilirliği
 
-## Güncel ana matris · Faz 4A
+## Güncel ana matris · Faz 4B
+
+FR-05/15/18/25/30/31/38/42/44/45 için kullanıcı işlemi, PostgreSQL sonucu ve tarayıcı kanıtı tamamlandı. Tam doğrulama 106/188’den 116/188’e yükseldi. Backend 158/188. İlk platform hesabının açılması, global profil düzenleme yetkisi, bütün modüller için audit ve rapor ekranları, FR-23/35 kaynak farkları ve NFR-10 politika onayı açık. [Satır bazında eşleme](requirements-matrix.md) · [Her ekranın servis ve testleri](frontend-readiness.md) · [Açıklar](requirements-gap-analysis.md)
+
+## Faz 4A kaydı
 
 10 Aralık 2026. FR-10/11/23/119/121/122 ve NFR-09/11–15 satırlarına panel, üyelik geçişi, rapor, dosya görünürlüğü veya ortak bileşen kanıtı eklendi. FR-121 ile NFR-12–15 için frontend durumu PARTIAL. NFR-11 ortak kabukta altı genişlikte doğrulandı, diğer iş ekranları açık. Kaynak uyuşmazlıkları ve ürün kararları [karar kaydında](v3-decision-register.md) izlenir. 188 satırda backend VERIFIED 158, genel VERIFIED 106. [Testler ve ekran kanıtı](frontend-4a-report.md)
 

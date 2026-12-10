@@ -18,4 +18,8 @@
 | NFR-04/16/17 · P1/P2 | Sentetik plan ve şifreli arşiv doğrulaması var. | Hedef p95, RPO/RTO, saklama, sahiplik ve felaket halinde DPAPI kurtarma usulü belirlensin. Otomatik günlük yedek ve tam restore Faz 6. |
 | Yönerge, ilk sunum, Şekil 5.1 · P2 | 46 tablo, V2.0’da 13 FR başlığı ve 125 FR. V1.1 120 FR/45 DR/16 NFR, sunum 129 FR ve 14 başlık bildirir. | FR-126–129 yayımlanmadı. Yeni metin/nihai ER ve sosyal giriş, e-posta ve veri alışverişi kapsamı ekipçe onaylanmalı. Faz 5/7. |
 
+## Faz 4B · Yönetim politikaları
+
+Yeni stüdyo kurulum ekranı, platform düzeyi kurulum yetkisi olan ve seçili stüdyoda etkin yönetici üyeliği bulunan hesabı kabul eder. İlk üyelik aynı transaction’da açılır. İlk platform hesabının kim tarafından tahsis edileceği ürün/işletim kararıdır. Çalışma alanı yöneticisi kendi stüdyosunun üyelerini yönetir. Son etkin yöneticinin pasifleştirilmesi ve rolünün düşürülmesi, kilitlenen organizasyon satırı altında engellenir. Ortak global kullanıcı profilinin sahibi ve yeni üyeye parola belirletme akışı açık kalır. [Kapsam ve testler](frontend-4b-report.md)
+
 [Kaynak belgeler arasındaki tarihsel karşılaştırma](requirements-traceability.md) · [Kişisel veri incelemesi](security-audit-report.md) · [Açık maddeler](requirements-gap-analysis.md)

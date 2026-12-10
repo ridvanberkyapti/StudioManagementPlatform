@@ -1,6 +1,6 @@
 # Faz 4 için ekran ve backend envanteri
 
-10 Aralık 2026. Oturum/stüdyo seçimi ve yedi rolün paneli çalışır. Bildirim kutusunun liste, arama, okunma filtresi, tarih sırası ve sayfa geçişleri hazırdır. Nesne detayı mevcut JSON hedefini kullanır. Okundu işaretleme API’sini kapsayan HTML detay akışı sonraki teslimdedir. Panel en çok 12 proje, görev veya rapor satırı ve 6 son bildirim gösterir. Yönetici rehberi 22 iş ekranının dışında bir geliştirici örneğidir. Aşağıdaki tablo her ekranın son hedefini verir. İş ekranlarının tam liste, detay ve form kabulleri açık. [Ortak bileşenler](frontend-component-library.md) · [Doğrulanmış ekranlar](frontend-4a-report.md)
+10 Aralık 2026. Oturum/stüdyo seçimi ve yedi rolün paneli çalışır. Bildirim kutusunun liste, arama, okunma filtresi, tarih sırası ve sayfa geçişleri hazırdır. Nesne detayı mevcut JSON hedefini kullanır. Okundu işaretleme API’sini kapsayan HTML detay akışı sonraki teslimdedir. Panel en çok 12 proje, görev veya rapor satırı ve 6 son bildirim gösterir. Yönetici rehberi 22 iş ekranının dışında bir geliştirici örneğidir. Aşağıdaki tablo her ekranın son hedefini verir. Aşağıdaki 22 satır Faz 4 hedefleridir. Core ve Costing için çalışan yollar ve kabul kanıtları belgenin sonunda yer alır. [Ortak bileşenler](frontend-component-library.md) · [Doğrulanmış ekranlar](frontend-4a-report.md)
 
 **Ortak kabul.** A admin, F finance, P project_manager, M member, S sales, C client, T tester. Her ekran etkin üyelik ve nesne kapsamıyla çalışır. Tablo filtresi ve sıralaması sunucuda uygulanır, kararlı ikinci anahtar UUID’dir. Liste sayfa değiştirince filtre ve projeye dönüş korunur. Eylemin izni view ve serviste sınanır. Formda zorunlu alan, alan düzeyi hata, yükleniyor/çift gönderim, vazgeç ve başarı durumu gerekir. Kritik onay klavyeyle kullanılabilmeli, odağı çağıran düğmeye döndürmelidir. Her satırın son iki hücresi ekran kabul testine dönüştürülür.
 
@@ -32,3 +32,33 @@
 **Görsel kabul.** Açık varsayılan, koyu ve sistem tercihi ilk boyamadan önce uygulanmalı, yenilemede korunmalı. Doğal Türkçe, kompakt bileşenler, tutarlı çizgi ikonları, klavye odağı ve yüksek okunabilirlik hedeflenir. Mobilde tablo kendi alanında kaymalı, birincil işlem görünür kalmalıdır. Durum renk ve metinle birlikte, tutar para birimiyle, bilinmeyen değer ayrı gösterilir. Uygun olmayan rollere finans verisi HTML/JSON içinde gönderilmez.
 
 **Bağımlılıklar.** Faz 4B’nin proje/görev, maliyet ve kapasite ekranları ortak sayfalama, form ve onayı kullanabilir. Portal detayları güncel paylaşım filtresini kullanmalıdır. Kalan bildirim hedefleri, okundu işleminin HTML akışı ve rapor merkezi ileriki ekran teslimlerindedir. Sosyal oturum, e-posta ve sağlayıcı iptali Faz 5, üretim yükü ve geri yükleme Faz 6 kapsamındadır.
+
+## Faz 4B · Çalışan sayfalar
+
+A yönetici, P proje yöneticisi, F finans, M üye, S satış. P kapsamı sorumlu olduğu projeler, M kapsamı etkin atamalarıdır. Aşağıdaki yollar 8002 köküne göredir. `p` proje, `u` üyelik, `g` görev, `t` süre, `e` gider, `r` tarife, `a` proje üyeliği UUID’sidir. Gösterim ve form GET’i, işlem POST’u olarak ayrılır. Her satırın son sütununda test yöntemi ve gerçek tarayıcı senaryosunun harfi vardır. Testler [WorkflowScreenTests](../core/test_work_screens.py) içinde `test_` önekiyle tanımlıdır. Yol tanımları [work_urls.py](../core/work_urls.py) içindedir.
+
+| URL | Rol ve işlem | Servis veya sorgu | Kaynak | PostgreSQL testi · Chrome |
+| --- | --- | --- | --- | --- |
+| `/studyo/`, `/studyo/duzenle/` | A, etkin üye sayısı, döviz kilidi, saat dilimi ve ad | OrganizationSettings.save, üyelik sayımı | FR-01/02, DR-01 | directory_and_settings · A |
+| `/studyo/yeni/` | Kurulum yetkili platform hesabı ve etkin A üyeliği, stüdyo ile ilk yönetici üyeliğini birlikte oluşturur | OrganizationSettings.save | FR-01/14 | provisioning_and_current_project_permissions · ek kurulum |
+| `/uyeler/`, `/uyeler/yeni/`, `/uyeler/u/` | A, rol ve etkinlik filtresi, hesap bağlama, üyelik ve müşteri firması, rol değişimi ve pasifleştirme | StudioDirectory.enroll / change_membership | FR-03–09/14, DR-02–04 | directory_and_settings · A/E |
+| `/projeler/`, `/projeler/p/` | A/F/P/M/S, yetkili arama, tür, durum, sorumlu, müşteri, platform, tarihler ve proje özeti | project_summaries, accessible_tasks, financial_projects, AQ-01 | FR-10/15–23, DR-06–08 | project_team_task_lifecycle, paging_and_csrf · A/B/C/E |
+| `/projeler/yeni/`, `/projeler/p/duzenle/` | A oluşturur ve düzenler. P kendi projesinin adını ve takvimini düzenler | ProjectWorkflow.create_project, ProjectSetup.edit / edit_schedule | FR-15–17/22 | project_team_task_lifecycle · A/C |
+| `/projeler/p/durum/` | A/P, geçerli geçişler, gerekçeli yeniden açma ve onaylı arşivleme | ProjectWorkflow.transition ve PostgreSQL yaşam döngüsü | FR-18/24 | project_team_task_lifecycle · E |
+| `/projeler/p/platformlar/` | A/P, platform kümesini güncelleme | ProjectSetup.platforms | FR-19, DR-07 | project_team_task_lifecycle · A |
+| `/projeler/p/ekip/`, `…/ekip/yeni/`, `…/ekip/a/` | A/P liste. A ekleme, proje rolü ve finans erişimi değişimi | ProjectSetup.assign, financial_projects | FR-20/21, DR-08 | project_team_task_lifecycle, provisioning_and_current_project_permissions · A/C |
+| `/gorevler/`, `/gorevler/g/` | A/P/M, yetkili liste, sorumlu, durum, öncelik, hedef ve gecikme filtreleri, detay | accessible_tasks | FR-10/25–29, DR-09 | task_scope_and_revocation · A/B |
+| `/gorevler/yeni/`, `/projeler/p/gorev/yeni/`, `/gorevler/g/duzenle/` | A/P görev ve ilişkileri, M kendi görevinde durum ve engel | ProjectWorkflow.save_task | FR-25–29 | project_team_task_lifecycle, task_scope_and_revocation · A/B/C |
+| `/sureler/`, `/sureler/t/` | A/F/P yetki kapsamı, M kendi kayıtları. Toplam filtrelenen tüm kayıtların dakikası. A/F için en son 25 gerekçeli düzeltme | time_rows, audit_history | FR-10/30–37/117 | time_decision_replay_and_visibility · B/C |
+| `/sureler/yeni/`, `/projeler/p/sure/yeni/`, `/sureler/t/duzenle/`, `/sureler/t/submit/` | A/P/M kendi çalışma kaydını açar, taslak veya iadeyi düzenler ve gönderir | save_time, submit_time | FR-30/31/33 | time_decision_replay_and_visibility · B/C |
+| `/sureler/onay/`, `/sureler/t/approve/`, `…/return/`, `…/correct/` | A/P karar, gerekçe ve düzeltme. F onay merkezini okuyabilir | decide, costing_approve_time, audit_history | FR-31/32/35/36/115/118/125 | time_decision_replay_and_visibility · B/C/E |
+| `/tarifeler/`, `/tarifeler/yeni/`, `/tarifeler/r/` | A/F geçerlilik, geçmiş ve düzenleme | set_rate, cost_rates exclusion | FR-34–37, DR-10 | rate_expense_and_exports · D/E |
+| `/projeler/p/tarife/u/` | A/F ve projesinde finans izni olan P, proje personelinin tarifesi | financial_projects, rates_for_member | FR-10/20/34/37 | provisioning_and_current_project_permissions · D/E |
+| `/giderler/`, `/giderler/e/`, `/giderler/yeni/`, `/projeler/p/gider/yeni/`, `/giderler/e/duzenle/` | A/F ve proje finans izni olan P, dış gideri inceleme ve taslak yazma | finance_scope, save_expense | FR-38–41, DR-12 | rate_expense_and_exports · D |
+| `/giderler/e/approve/`, `…/void/` | A/F onay ve gerekçeli iptal | decide ve PostgreSQL mali kayıt koruması | FR-38/115/118/125 | rate_expense_and_exports · D |
+| `/kapasite/`, `/kapasite/duzenle/` | A/F/P/M haftalık görünüm, M kendi satırı, A kapasite tanımı ve güncelleme | capacity_page (AQ-02), set_capacity | FR-42/43/45/46, DR-13 | weekly_planning_and_overage · C |
+| `/atamalar/`, `/atamalar/yeni/`, `/projeler/p/atama/` | A/F/P/M yetkili liste. A/P ekleme, güncelleme ve aşım gerekçesi | set_allocation | FR-44–46, DR-14 | weekly_planning_and_overage · C |
+| `/maliyet/`, `/projeler/p/maliyet/` | A/F ve finans izni olan P, bütçe ve maliyet | financial_projects, project_costs (AQ-01) | FR-22/35–41/119 | rate_expense_and_exports · D/E |
+| `/rapor/<org>/costs.csv` veya `.pdf`, `…/capacity.csv` veya `.pdf` | A/F/P, proje ya da seçili hafta filtresi. Her istekte rapor servisi yetkiyi denetler | export_report, project_costs / weekly_capacity | FR-13/119/120 | rate_expense_and_exports, önceki export testleri · D/E (Chrome’da proje CSV/PDF) |
+
+[Chrome kanıtı, örnek rapor değerleri ve görseller](frontend-4b-report.md)

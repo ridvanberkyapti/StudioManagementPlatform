@@ -67,13 +67,20 @@ def workspace_summary(user, org):
     if role in ("admin", "finance"):
         result["balances"] = trade_summary(user, org)
     if role in ("admin", "project_manager"):
+        result["review_count"] = TimeEntry.objects.filter(project_id__in=scope, status="submitted").count()
+        if role == "project_manager":
+            from costing.work_queries import with_rate
+            # The approval queue covers all managed projects, including projects
+            # without permission to see the employee's hourly amount.
+            pending = TimeEntry.objects.filter(project_id__in=scope).exclude(status="approved")
+            result["missing"] = with_rate(pending).filter(has_rate=False).count()
         result["critical"] = Bug.objects.filter(project_id__in=scope, severity__in=("critical", "blocker"),
                 status__in=("open","triaged","in_progress","resolved","reopened")).count()
         result["releases"] = Release.objects.filter(project_id__in=scope, state__in=("ready","preparing")).order_by("target_date", "pk")[:6]
         result["deliveries"] = Deliverable.objects.filter(project_id__in=scope).order_by("-updated_at", "pk")[:6]
     if role == "member":
         own = TimeEntry.objects.filter(project_id__in=scope, member=member, organization_id=org)
-        result["own_time"] = own.order_by("-work_date", "-created_at", "pk").values("work_date", "minutes", "status", "project__code")[:6]
+        result["own_time"] = own.order_by("-work_date", "-created_at", "pk").values("pk", "work_date", "minutes", "status", "project__code")[:6]
         result["returned"] = own.filter(status="returned").count()
     if role in ("sales", "admin"):
         crm = PublisherCRM(user, org)

@@ -1,8 +1,21 @@
 # Oyun Stüdyosu Yönetim Platformu
 
-## Piksel · Faz 4A
+## Piksel · Faz 4B
 
-10 Aralık 2026. Giriş, yedi role özel panel, bildirim kutusu ve yönetici bileşen rehberi çalışır. PostgreSQL’de sekiz uygulama, 46 iş tablosu, 54 fiziksel tablo ve 25 proje migration’ı vardır. Son koşuda 113/113 Django testi geçti. Chrome doğrulaması iki organizasyon ve altı ekran genişliğini kapsar.
+Core ve Costing işlemleri için [yerel demoya giriş yapın](http://127.0.0.1:8002/). Yönetici e-postası ve parola bu bilgisayarda Git dışında tutulan `.env.demo-4b` dosyasının `ADMIN_EMAIL` ve `ADMIN_PASSWORD` alanlarındadır. Diğer altı rol için aynı dosyada rol adına karşılık gelen alanları kullanın. Projeler, görevler, çalışma onayı, tarifeler, dış giderler ve haftalık ekip planı gerçek PostgreSQL üzerinde çalışır.
+
+| İşlem | Depo kökünden PowerShell komutu |
+| --- | --- |
+| Hazır demo şemasında sentetik hesapları ve örnekleri hazırla | `.\.venv\Scripts\python.exe tools\serve_demo_4b.py --prepare` |
+| Yazılabilir demoyu başlat | `.\.venv\Scripts\python.exe tools\serve_demo_4b.py` |
+| Ayrı test veritabanında tüm testler | `.\.venv\Scripts\python.exe manage.py test --keepdb --noinput` |
+| Chrome senaryoları ve görüntüler | 8002 çalışırken, Node tarafından Playwright bulunabilen ikinci terminalde `.\.venv\Scripts\python.exe tools\work_browser_check.py` |
+
+Her iki demo komutu bağlantıyı `studio_demo_4b` ile sınırlar. Yeni bir bilgisayarda önce bu adlı ayrı geliştirme veritabanını sınırlı uygulama rolüne tahsis edin ve yalnız bu hedefe `manage.py migrate` uygulayın. Bu bilgisayarda demo şeması hazırdır. Kabul koşusu 122/122 testtir. [Ekran ve yetki envanteri](docs/frontend-readiness.md) · [Kabul raporu ve görüntüler](docs/frontend-4b-report.md) · [188 gereksinim](docs/requirements-matrix.md)
+
+## Piksel · Faz 4A inceleme ortamı
+
+10 Aralık 2026. Giriş, yedi role özel panel, bildirim kutusu ve yönetici bileşen rehberi çalışır. PostgreSQL’de sekiz uygulama, 46 iş tablosu, 54 fiziksel tablo ve 25 proje migration’ı vardır. Faz 4A kapanışında 113/113 Django testi geçti. Chrome doğrulaması iki organizasyon ve altı ekran genişliğini kapsar.
 
 Yerel salt okunur incelemeyi `.\.venv\Scripts\python.exe tools\serve_readonly.py` ile başlatın. [Giriş](http://127.0.0.1:8001/), [panel](http://127.0.0.1:8001/panel/), [bildirimler](http://127.0.0.1:8001/bildirimler/) ve [yönetici bileşen rehberi](http://127.0.0.1:8001/arayuz-rehberi/) aynı oturumu kullanır. Mevcut yerel demo hesabının e-posta ve parolası Git dışında tutulan `.env.demo` dosyasındadır. Normal geliştirme sunucusunun komutu aşağıdadır.
 

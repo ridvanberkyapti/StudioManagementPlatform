@@ -15,7 +15,8 @@ from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.environ.update(DJANGO_SETTINGS_MODULE="config.settings", POSTGRES_DB="test_studio_management")
+if __name__ == "__main__":
+    os.environ.update(DJANGO_SETTINGS_MODULE="config.settings", POSTGRES_DB="test_studio_management")
 
 import django
 
@@ -42,6 +43,25 @@ class QuietHandler(WSGIRequestHandler):
 
     def log_message(self, format, *args):
         pass
+
+
+def run_browser(script, fixture):
+    with make_server("127.0.0.1", 0, StaticFilesHandler(WSGIHandler()), handler_class=QuietHandler) as server:
+        server.timeout = 0.2
+        process = subprocess.Popen(["node", str(script)],
+                                   stdin=subprocess.PIPE, encoding="utf-8", cwd=ROOT)
+        try:
+            json.dump({**fixture, "url": f"http://127.0.0.1:{server.server_port}"}, process.stdin)
+            process.stdin.close()
+            deadline = time.monotonic() + 210
+            while process.poll() is None and time.monotonic() < deadline:
+                server.handle_request()
+            if process.poll() != 0:
+                raise RuntimeError("Tarayıcı doğrulaması tamamlanamadı.")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait()
 
 
 def run():
@@ -80,23 +100,7 @@ def run():
             assert response.status_code == 200
             queries[role] = len(captured)
         print("Dashboard sorguları:", queries, flush=True)
-        with make_server("127.0.0.1", 0, StaticFilesHandler(WSGIHandler()), handler_class=QuietHandler) as server:
-            server.timeout = 0.2
-            process = subprocess.Popen(["node", str(ROOT / "tools/ui_browser_check.cjs")],
-                                       stdin=subprocess.PIPE, encoding="utf-8", cwd=ROOT)
-            try:
-                json.dump({"accounts": accounts, "url": f"http://127.0.0.1:{server.server_port}",
-                           "org": str(org.pk), "second": str(second.pk)}, process.stdin)
-                process.stdin.close()
-                deadline = time.monotonic() + 210
-                while process.poll() is None and time.monotonic() < deadline:
-                    server.handle_request()
-                if process.poll() != 0:
-                    raise RuntimeError("Tarayıcı doğrulaması tamamlanamadı.")
-            finally:
-                if process.poll() is None:
-                    process.terminate()
-                    process.wait()
+        run_browser(ROOT / "tools/ui_browser_check.cjs", {"accounts": accounts, "org": str(org.pk), "second": str(second.pk)})
         transaction.set_rollback(True)
 
 

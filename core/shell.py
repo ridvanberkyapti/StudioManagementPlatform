@@ -9,19 +9,23 @@ ROLE_LABELS = {
     "member": "Ekip üyesi", "sales": "Satış", "client": "Müşteri", "tester": "Testçi",
 }
 
-# Planned destinations have no URL. A dashboard section is a working summary.
+# Planned modules have no destination until a scoped screen is available.
 MODULES = (
     ("Projeler", "folder", "projects", ("admin", "finance", "project_manager", "member", "sales")),
     ("Görevler", "task", "tasks", ("admin", "project_manager", "member")),
     ("Ekip ve kapasite", "team", "team", ("admin", "finance", "project_manager", "member")),
     ("Maliyet yönetimi", "grid", "costs", ("admin", "finance", "project_manager")),
+    ("Çalışma kayıtları", "task", "times", ("admin", "finance", "project_manager", "member")),
+    ("Dış giderler", "folder", "expenses", ("admin", "finance", "project_manager")),
+    ("Tarifeler", "grid", "rates", ("admin", "finance")),
+    ("Üyeler", "team", "members", ("admin",)),
     ("Sözleşmeler ve teslimatlar", "folder", None, ("admin", "finance", "project_manager", "client", "member", "sales")),
     ("Build ve yayınlar", "folder", None, ("admin", "project_manager", "member")),
     ("Test ve kalite güvencesi", "task", None, ("admin", "project_manager", "member", "tester")),
     ("Varlık kütüphanesi", "folder", None, ("admin", "project_manager", "member")),
     ("Publisher CRM", "team", None, ("admin", "sales", "finance", "project_manager")),
     ("Raporlar", "grid", None, ("admin", "finance", "project_manager", "sales")),
-    ("Ayarlar", "menu", None, ("admin",)),
+    ("Stüdyo ayarları", "menu", "studio", ("admin",)),
 )
 
 
@@ -41,10 +45,10 @@ def shell_context(request, page):
         for label, icon, section, roles in MODULES:
             if member.role not in roles:
                 continue
-            if section == "costs" and not show_costs:
+            if section in ("costs","expenses") and not show_costs:
                 continue
             if section:
-                links.append({"label": label, "icon": icon, "url": f"{home}#{section}"})
+                links.append({"label": label, "icon": icon, "url": reverse(section), "active": page == section})
             else:
                 planned.append(label)
         links.append({"label": "Bildirimler", "icon": "alert", "url": reverse("inbox"),

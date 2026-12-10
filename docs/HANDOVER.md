@@ -1,6 +1,14 @@
 # StudioManagementPlatform · Proje devri
 
-**10 Aralık 2026 · Faz 4A · Sıradaki geliştirme Faz 4B (Core ve Costing ekranları).** Devralırken `git rev-parse HEAD phase-4a-complete` ve `git status --short --branch` ile sürümü doğrula. Yerel inceleme için `tools/serve_readonly.py` ve [giriş ekranı](http://127.0.0.1:8001/) kullanılır. Giriş bilgileri yalnız yerel `.env.demo` dosyasındadır.
+## 10 Aralık 2026 · Faz 4B devri
+
+`phase-4b-complete` yerel teslim etiketidir. `git rev-parse HEAD phase-4b-complete` ve `git status --short --branch` ile teslimi denetleyin. Kabul 122/122 PostgreSQL testi, 5 Chrome iş akışı ve izole kurulum senaryosu, 48 ekran/akış görünümü, 18 görüntü. 46 iş tablosu, 54 fiziksel tablo, 25 proje migration’ı ve 305 indeks var. Matrisin 188 satırından 158’i backend, 116’sı tüm uygulanabilir katmanlarda doğrulanmıştır.
+
+Yazılabilir yerel [demoda](http://127.0.0.1:8002/) hesaplar `.env.demo-4b` içindedir. 8000/8001 önceki inceleme sunucularıdır. Gelecek oturum `core/work_urls.py`, `core/workspace.py`, modül form ve view dosyaları ve `core/test_work_screens.py` ile başlayabilir. Diğer modüller için mevcut Piksel kabuğunu, rol kontrollerini ve servis komutlarını kullanın. Bir sonraki geliştirme Faz 4C’dir. [Komutlar](../README.md) · [Kabul ve açık politikalar](frontend-4b-report.md) · [Yol envanteri](frontend-readiness.md)
+
+## Faz 4A kapanış kaydı
+
+**10 Aralık 2026 · Faz 4A.** Devralırken `git rev-parse HEAD phase-4a-complete` ve `git status --short --branch` ile sürümü doğrula. Yerel inceleme için `tools/serve_readonly.py` ve [giriş ekranı](http://127.0.0.1:8001/) kullanılır. Giriş bilgileri yalnız yerel `.env.demo` dosyasındadır.
 
 Çalışma alanı şablonunu, yedi rolün panelini, bildirim listesini ve yönetici rehberini kullan. İki organizasyonlu tarayıcı verisini sadece ayrılmış test veritabanında oluştur. 113/113 Django testi geçti. 46 iş tablosu, 54 fiziksel tablo, 25 proje migration’ı ve 188 gereksinim var. 158 backend ve 106 tam doğrulama sürüyor. Üretim HTTPS, işletim ve ürün kararları açık. [Kabul kanıtı ve 21 görüntü](frontend-4a-report.md) · [Ortak yapı](frontend-architecture.md) · [22 ekranın envanteri](frontend-readiness.md).
 

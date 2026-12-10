@@ -9,10 +9,12 @@ class ProjectWorkflow(OrganizationCommands):
     roles = ("admin", "project_manager")
 
     def create_project(self, request_id, *, code, name, kind, manager_id, client_party_id=None,
-                       start_date=None, target_date=None, budget_base=None, platforms=()):
+                       start_date=None, target_date=None, budget_base=None, platforms=(), remaining_estimate_base=None):
         from core.models import Party, ProjectPlatform
         data = dict(code=code,name=name,kind=kind,manager_member_id=manager_id,client_party_id=client_party_id,
                     start_date=start_date,target_date=target_date,budget_base=budget_base)
+        if remaining_estimate_base is not None:
+            data["remaining_estimate_base"] = remaining_estimate_base
         def create(actor):
             Membership.objects.get(organization_id=self.organization_id,pk=manager_id,active=True,
                                    user__is_active=True,role__in=self.roles)
@@ -110,9 +112,14 @@ class StudioDirectory(OrganizationCommands):
 
     def change_membership(self, member_id, request_id, *, role, active, client_party_id=None):
         def change(actor):
+            Organization.objects.select_for_update().get(pk=self.organization_id)
             if role == "client":
                 Party.objects.get(pk=client_party_id,organization_id=self.organization_id,kind="client",active=True)
             member = Membership.objects.select_for_update().get(pk=member_id,organization_id=self.organization_id)
+            if (member.active and member.role == "admin" and (not active or role != "admin")
+                and not Membership.objects.filter(organization_id=self.organization_id, role="admin",
+                    active=True, user__is_active=True).exclude(pk=member.pk).exists()):
+                raise ValidationError("Önce başka bir etkin yönetici atayın.")
             before = {"role":member.role,"active":member.active,"party":member.client_party_id}
             member.role, member.active, member.client_party_id = role, active, client_party_id
             member.save(update_fields=["role","active","client_party","updated_at"])

@@ -31,16 +31,35 @@ def project_costs(user, org, project_id=None):
     return _rows("aq01.sql", {"org": org, "projects": ids})
 
 
-def weekly_capacity(user, org, week_start, *, overview=False):
+def _capacity_parameters(user, org, week_start):
     actor = require_membership(user, org, roles=[Role.ADMIN, Role.FINANCE, Role.PROJECT_MANAGER, Role.MEMBER])
     if isinstance(week_start, str):
         week_start = date.fromisoformat(week_start)
     if week_start.weekday() != 0:
         raise ValueError("Hafta pazartesi başlamalıdır.")
-    return _rows("aq02.sql", {"org": org, "week": week_start,
+    return {"org": org, "week": week_start,
                               "self": actor.pk if actor.role == Role.MEMBER else None,
-                              "manager": actor.pk if actor.role == Role.PROJECT_MANAGER else None},
+                              "manager": actor.pk if actor.role == Role.PROJECT_MANAGER else None}
+
+
+def weekly_capacity(user, org, week_start, *, overview=False):
+    return _rows("aq02.sql", _capacity_parameters(user,org,week_start),
                  summary="count(*) FILTER (WHERE excess_hours > 0) OVER () AS excess_count" if overview else None)
+
+
+def capacity_page(user, org, week, number, size, sort):
+    """Count and page the existing AQ-02 relation inside PostgreSQL."""
+    from django.core.paginator import Paginator
+    parameters=_capacity_parameters(user,org,week)
+    query=(SQL / "aq02.sql").read_text(encoding="utf-8").strip().rstrip(";")
+    order={"name":"full_name","excess":"excess_hours DESC NULLS LAST","planned":"planned_hours DESC"}[sort]
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT count(*) FROM ({query}) r",parameters)
+        page=Paginator(range(cursor.fetchone()[0]),size).get_page(number)
+        parameters.update(limit=size,offset=(page.number-1)*size)
+        cursor.execute(f"SELECT * FROM ({query}) r ORDER BY {order}, member_id LIMIT %(limit)s OFFSET %(offset)s",parameters)
+        columns=[field.name for field in cursor.description]
+        return page,[dict(zip(columns,row)) for row in cursor.fetchall()]
 
 
 def cost_overview(user, org):

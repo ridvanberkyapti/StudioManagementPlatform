@@ -1,5 +1,11 @@
 # İlerleme kaydı · 10 Aralık 2026
 
+## Faz 4B · Core ve Costing
+
+Önceki çalışma ağacı korundu. Stüdyo, üyelik, proje, görev, süre onayı, tarife, dış gider, haftalık kapasite ve bütçe raporları Piksel kabuğunda çalışır. Test veritabanında ilk hedefli koşunun üç test kurulum hatası giderildi. Kapanış koşusu 113 önceki ve 9 yeni testle 122/122, 29,166 saniye. Chrome A–E ve ayrı işlemde yetkili stüdyo kurulumu geçti. İzole demo `studio_demo_4b` üzerinde çalışıyor. Kalıcı 54 tablonun içerik özeti tarayıcı koşuları öncesi ve sonrasında eşleşti. 46 iş tablosu, 25 proje migration’ı ve 305 indeks korundu.
+
+48 görünümde iki tema ve altı genişlik, 18 görüntü, 19 temel ekran için SQL sayıları kaydedildi. Ana matriste 188 tekil kayıt, 158 backend ve 116 tam doğrulama var. Kapsam dışı ekranlar ve ürün kararları sonraki fazlara açık. [Kabul raporu](frontend-4b-report.md) · [Ekran envanteri](frontend-readiness.md)
+
 ## Faz 4A · Ortak Piksel arayüzü
 
 Mevcut giriş, Canvas, üç tema ve menü tercihleri korundu. Panel ortak Django kabuğuna taşındı. Yedi rol için sorgu kapsamı, bildirim kutusu ve ortak bileşenler eklendi. Mobil menü gerçek üst çubuk yüksekliğini kullanır. 360 ve 390 px’de iki satırlı çubuk 100,5 px ölçüldü.

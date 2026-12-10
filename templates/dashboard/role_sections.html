@@ -14,8 +14,8 @@
 {% empty %}{% include "ui/empty.html" with text="Görüntülenecek teslimat yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "member" %}
-<section><h2>Çalışma kayıtlarım</h2><small>İade edilen · {{ returned }}</small>
-{% for t in own_time %}<div class="rowline"><span>{{ t.project__code }}<small>{{ t.work_date|date:"d M" }} · {{ t.status|state_label }}</small></span><strong>{{ t.minutes }} dk</strong></div>
+<section><h2><a href="{% url 'times' %}">Çalışma kayıtlarım</a></h2><small><a href="{% url 'times' %}?status=returned">İade edilen · {{ returned }}</a></small>
+{% for t in own_time %}<div class="rowline"><span><a href="{% url 'time' t.pk %}">{{ t.project__code }}</a><small>{{ t.work_date|date:"d M" }} · {{ t.status|state_label }}</small></span><strong>{{ t.minutes }} dk</strong></div>
 {% empty %}{% include "ui/empty.html" with text="Henüz çalışma kaydın yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "sales" or member.role == "admin" %}

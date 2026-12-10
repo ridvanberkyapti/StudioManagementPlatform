@@ -1,0 +1,24 @@
+{% extends "shell.html" %}
+{% block heading %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a>
+{% for item in trail %}<span>/</span><a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}<span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
+{% block actions %}{% for item in actions %}<a class="btn {% if forloop.first %}primary{% else %}secondary{% endif %}" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}{% endblock %}
+{% block workspace %}
+{% if tabs %}{% include "ui/tabs.html" with label="Proje bölümleri" %}{% endif %}
+{% if description %}<p class="work-note">{{ description }}</p>{% endif %}
+{% if facts %}<dl class="work-facts">{% for label,value in facts %}<div><dt>{{ label }}</dt><dd>{{ value|default_if_none:"—" }}</dd></div>{% endfor %}</dl>{% endif %}
+{% if related %}<nav class="work-links" aria-label="İlgili işlemler">{% for item in related %}<a class="btn secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>{% endif %}
+{% if filters %}<form class="filter-bar work-filters" method="get">{{ filters.non_field_errors }}
+{% for field in filters %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<button class="btn secondary">Uygula</button><a href="{{ request.path }}">Temizle</a></form>{% endif %}
+{% if columns %}<section class="surface work-list">
+{% if summary %}<p class="work-note">{{ summary }}</p>{% endif %}
+{% if rows %}{% include "work/table.html" with label=page_title hide_caption=True %}{% else %}{% include "ui/empty.html" with text="Bu seçimle eşleşen kayıt yok." %}{% endif %}
+{% include "ui/pagination.html" %}</section>{% endif %}
+{% if form %}<form class="surface work-form" method="post"{% if confirm %} data-confirm="{{ confirm }}" data-confirm-label="{{ submit_label|default:'Onayla' }}"{% endif %}>
+{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+{% if form.errors %}{% include "ui/feedback.html" with level="error" text="İşlem kaydedilemedi. İşaretli alanları kontrol edin." %}{{ form.non_field_errors }}{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+{% for field in form.visible_fields %}{% include "ui/field.html" %}{% endfor %}
+<div class="dialog-actions"><a class="btn secondary" href="{{ cancel }}">Vazgeç</a><button class="btn primary" type="submit">{{ submit_label|default:"Kaydet" }}</button></div></form>{% endif %}
+{% endblock %}

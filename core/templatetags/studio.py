@@ -2,6 +2,15 @@ from django import template
 
 register = template.Library()
 LABELS = {
+    "admin": "Yönetici", "finance": "Finans", "project_manager": "Proje yöneticisi",
+    "member": "Ekip üyesi", "sales": "Satış", "client": "Müşteri", "tester": "Testçi",
+    "manager": "Proje yöneticisi", "client_viewer": "Müşteri izleyicisi", "client_approver": "Müşteri onaycısı",
+    "owned_mobile": "Mobil oyun", "owned_steam": "Steam oyunu", "client_codev": "Müşteri ortak geliştirme",
+    "android": "Android", "ios": "iOS", "steam": "Steam", "web": "Web", "other": "Diğer",
+    "todo": "Yapılacak", "blocked": "Engelli", "done": "Tamamlandı", "low": "Düşük",
+    "normal": "Normal", "high": "Yüksek", "urgent": "Acil", "void": "İptal",
+    "external_service": "Dış hizmet", "license": "Lisans", "equipment": "Ekipman",
+    "travel": "Seyahat", "other_external": "Diğer dış gider",
     "idea": "Fikir", "planned": "Planlandı", "active": "Aktif", "paused": "Beklemede",
     "completed": "Tamamlandı", "archived": "Arşivde", "preparing": "Hazırlanıyor",
     "ready": "Hazır", "submitted": "Gönderildi", "approved": "Onaylandı", "returned": "İade edildi",
