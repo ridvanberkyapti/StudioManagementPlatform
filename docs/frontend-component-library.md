@@ -1,0 +1,34 @@
+# Piksel bileşen kitaplığı
+
+Bir modülün form veya liste ekranı `shell.html` şablonunu genişletir. Çalışan örnekler yönetici profilindeki Bileşen rehberi ve tüm etkin üyeliklerin Bildirimler kutusudur. Rehberde örnek formu doğrulamak iş kaydı oluşturmaz.
+
+| Bileşen | Kullanım / sözleşme |
+| --- | --- |
+| Birincil / ikincil / kritik düğme | `.btn.primary`, `.btn.secondary`, `.btn.danger`. Form dışı eylemde `type="button"`. Normal gönderimde CSRF ve gerçek form eylemi. |
+| İkon düğmesi / avatar | `.icon-button` ile erişilebilir ad ve gerekirse `aria-expanded/controls`. Profil için `.avatar`, mevcut semboller için `icon.html`. |
+| Metin, textarea, tarih, select, checkbox, radio | `ui/field.html` bir Django BoundField alır. Radio grubu için fieldset/legend, zorunlu işareti ve ilişkili hata kullanılır. Rehber formu tüm türleri gösterir. |
+| Arama ve filtre | `.filter-bar` GET formu. `inbox.html` izinli durum, arama ve sıralama parametrelerini işleyen örnektir. |
+| Tablo | `ui/table.html` için label, isteğe bağlı hide_caption, columns ve rows blokları. Caption ve scope zorunludur. `ui/inbox_table.html` gerçek veri örneğidir. |
+| Sıralama ve sayfalama | Sıralanan başlık `aria-sort` taşır. `ui/pagination.html` Django Page alır. `querystring` filtreleri saklar. Sıralama değişince ilk sayfaya dönülür. |
+| Rozet ve durum | `.pill` ve `state_label`. Etiket ve anlam HTML metninde yer alır. |
+| Açılır menü ve sekmeler | Header’da yerel details/summary. `ui/tabs.html` için title, url, active içeren tab listesi. Mevcut sekme `aria-current` taşır. |
+| Breadcrumb | `shell/breadcrumb.html`, ana görünüm ve geçerli sayfa. Daha derin detayda shell bloğu özelleştirilebilir. |
+| Kritik işlem | Shell’de tek `ui/confirmation.html`. POST formuna `data-confirm` sorusu ve `data-confirm-label` eklenir. Yerel dialog açıkken sayfa odak dışıdır. Onay gerçek form gönderimini sürdürür. |
+| Hata, başarı ve boş durum | `ui/feedback.html` level/text, `ui/empty.html` text alır. Alan hatalarını Django üretir. View mesajları shell tarafından gösterilir. |
+| KPI ve grafik | `ui/kpi.html` için value/label. `ui/chart.html` için label, sayısal maximum, points (label/value), isteğe bağlı unit. Grafik verinin metinsel değerini de sunar. Rehberde alıcının gerçek okunma sayıları kullanılır. |
+| Dosya ve sürüm | `ui/file_link.html` sadece sorguda görünürlüğü doğrulanmış URL, etiket ve sürüm alır. Paylaşım kaldırılınca bağlamdan çıkartılır. |
+| Bildirim | `ui/notice.html` güncel yetkiyi kontrol eden bilinen nesne hedefine bağlantı verir. Genel panel hedefi taşıyan eski kayıtlar okunabilir metin olarak kalır. |
+
+### Tablo örneği
+
+```django
+{% extends "ui/table.html" %}
+{% block columns %}<th scope="col">Proje</th>{% endblock %}
+{% block rows %}{% for project in projects %}
+<tr><td>{{ project.name }}</td></tr>
+{% endfor %}{% endblock %}
+```
+
+Tablo yalnız izinli ve sıralı sayfayı alır. Kayıt yoksa üst şablon boş durum bileşenini gösterir. Kullanıcı girdileri ve hata metinleri Django’nun varsayılan HTML kaçışından geçer. Bildirim kutusundaki filtre/sıralama sunucuda çalışır, JavaScript gerektirmez.
+
+[Alanlar ve form](../templates/components.html) · [Bileşen kaynakları](../templates/ui/) · [Görsel kanıt](frontend-4a/after/)

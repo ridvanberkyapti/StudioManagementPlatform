@@ -1,0 +1,54 @@
+from django.urls import reverse
+
+from core.access import financial_projects
+from core.models import Membership
+
+
+ROLE_LABELS = {
+    "admin": "Yönetici", "finance": "Finans", "project_manager": "Proje yöneticisi",
+    "member": "Ekip üyesi", "sales": "Satış", "client": "Müşteri", "tester": "Testçi",
+}
+
+# Planned destinations have no URL. A dashboard section is a working summary.
+MODULES = (
+    ("Projeler", "folder", "projects", ("admin", "finance", "project_manager", "member", "sales")),
+    ("Görevler", "task", "tasks", ("admin", "project_manager", "member")),
+    ("Ekip ve kapasite", "team", "team", ("admin", "finance", "project_manager", "member")),
+    ("Maliyet yönetimi", "grid", "costs", ("admin", "finance", "project_manager")),
+    ("Sözleşmeler ve teslimatlar", "folder", None, ("admin", "finance", "project_manager", "client", "member", "sales")),
+    ("Build ve yayınlar", "folder", None, ("admin", "project_manager", "member")),
+    ("Test ve kalite güvencesi", "task", None, ("admin", "project_manager", "member", "tester")),
+    ("Varlık kütüphanesi", "folder", None, ("admin", "project_manager", "member")),
+    ("Publisher CRM", "team", None, ("admin", "sales", "finance", "project_manager")),
+    ("Raporlar", "grid", None, ("admin", "finance", "project_manager", "sales")),
+    ("Ayarlar", "menu", None, ("admin",)),
+)
+
+
+def shell_context(request, page):
+    memberships = list(Membership.objects.filter(user=request.user, active=True, user__is_active=True)
+                       .select_related("organization").order_by("organization__name", "id"))
+    selected = request.session.get("studio_org")
+    member = next((m for m in memberships if str(m.organization_id) == selected),
+                  memberships[0] if memberships else None)
+    home = reverse("dashboard")
+    links = [{"label": "Genel bakış", "icon": "grid", "url": home, "active": page == "dashboard"}]
+    planned = []
+    show_costs = bool(member and (member.role in ("admin", "finance") or (
+        member.role == "project_manager" and financial_projects(request.user, member.organization_id).exists()
+    )))
+    if member:
+        for label, icon, section, roles in MODULES:
+            if member.role not in roles:
+                continue
+            if section == "costs" and not show_costs:
+                continue
+            if section:
+                links.append({"label": label, "icon": icon, "url": f"{home}#{section}"})
+            else:
+                planned.append(label)
+        links.append({"label": "Bildirimler", "icon": "alert", "url": reverse("inbox"),
+                      "active": page == "inbox"})
+    return {"memberships": memberships, "member": member, "nav_links": links,
+            "planned_modules": planned, "role_name": ROLE_LABELS.get(member.role) if member else None,
+            "page_name": page, "show_costs": show_costs}

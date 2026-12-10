@@ -1,4 +1,10 @@
-# İlerleme kaydı · 8 Aralık 2026
+# İlerleme kaydı · 10 Aralık 2026
+
+## Faz 4A · Ortak Piksel arayüzü
+
+Mevcut giriş, Canvas, üç tema ve menü tercihleri korundu. Panel ortak Django kabuğuna taşındı. Yedi rol için sorgu kapsamı, bildirim kutusu ve ortak bileşenler eklendi. Mobil menü gerçek üst çubuk yüksekliğini kullanır. 360 ve 390 px’de iki satırlı çubuk 100,5 px ölçüldü.
+
+107 önceki ve altı yeni test ayrı PostgreSQL’de **113/113, 21,532 saniye**. Chrome ile iki organizasyon, altı genişlik, yedi rol, klavye ve form akışı geçti. 54 kalıcı tablonun içerik özeti başlangıçla eşleşti. Model farkı ve bekleyen migration sıfır. Yerel HTTP ortamında dört dağıtım uyarısı açık. Faz 4B kapsamı Core ve Costing işlem ekranlarıdır. [Ayrıntılı rapor](frontend-4a-report.md)
 
 ## Faz 3 · Sistem denetimi ve entegrasyon
 

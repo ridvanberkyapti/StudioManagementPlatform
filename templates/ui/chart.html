@@ -1,0 +1,6 @@
+<figure class="chart-container"><figcaption>{{ label }}</figcaption>
+  {% block plot %}{% for point in points %}<div class="chart-row"><span>{{ point.label }}</span>
+    <meter aria-label="{{ point.label }}" min="0" max="{{ maximum|stringformat:'f' }}" value="{{ point.value|stringformat:'f' }}"></meter>
+    <span>{{ point.value }} {{ unit }}</span></div>
+  {% empty %}{% include "ui/empty.html" %}{% endfor %}{% endblock %}
+</figure>

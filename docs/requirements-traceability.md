@@ -1,6 +1,8 @@
 # Gereksinim izlenebilirliği
 
-## Güncel ana matris · Faz 3
+## Güncel ana matris · Faz 4A
+
+10 Aralık 2026. FR-10/11/23/119/121/122 ve NFR-09/11–15 satırlarına panel, üyelik geçişi, rapor, dosya görünürlüğü veya ortak bileşen kanıtı eklendi. FR-121 ile NFR-12–15 için frontend durumu PARTIAL. NFR-11 ortak kabukta altı genişlikte doğrulandı, diğer iş ekranları açık. Kaynak uyuşmazlıkları ve ürün kararları [karar kaydında](v3-decision-register.md) izlenir. 188 satırda backend VERIFIED 158, genel VERIFIED 106. [Testler ve ekran kanıtı](frontend-4a-report.md)
 
 8 Aralık 2026 itibarıyla geçerli envanter V2.0’daki 125 FR, 46 DR ve 17 NFR için 188 tekil kayıt içerir. Her satırın kaynak metni, model/tablo, servis, PostgreSQL veya uygulama denetimi, test, üç katman durumu, açık ve hedef fazı birlikte verilmiştir. Aşağıdaki Faz 2 bölümleri o tarihteki kabul ve kaynak karşılaştırmalarıdır.
 

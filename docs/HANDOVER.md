@@ -1,6 +1,10 @@
 # StudioManagementPlatform · Proje devri
 
-**8 Aralık 2026 · Son doğrulanan sürüm Faz 3 · Sıradaki geliştirme Faz 4.** Yerel kaynak etiketi `phase-3-complete`. Yeni oturumda `git rev-parse HEAD phase-3-complete` ve `git status --short --branch` ile başla. Önceki fazların aşağıdaki sayıları tarihseldir.
+**10 Aralık 2026 · Faz 4A · Sıradaki geliştirme Faz 4B (Core ve Costing ekranları).** Devralırken `git rev-parse HEAD phase-4a-complete` ve `git status --short --branch` ile sürümü doğrula. Yerel inceleme için `tools/serve_readonly.py` ve [giriş ekranı](http://127.0.0.1:8001/) kullanılır. Giriş bilgileri yalnız yerel `.env.demo` dosyasındadır.
+
+Çalışma alanı şablonunu, yedi rolün panelini, bildirim listesini ve yönetici rehberini kullan. İki organizasyonlu tarayıcı verisini sadece ayrılmış test veritabanında oluştur. 113/113 Django testi geçti. 46 iş tablosu, 54 fiziksel tablo, 25 proje migration’ı ve 188 gereksinim var. 158 backend ve 106 tam doğrulama sürüyor. Üretim HTTPS, işletim ve ürün kararları açık. [Kabul kanıtı ve 21 görüntü](frontend-4a-report.md) · [Ortak yapı](frontend-architecture.md) · [22 ekranın envanteri](frontend-readiness.md).
+
+## 8 Aralık 2026 · Faz 3 kapanışı
 
 Sekiz Django uygulaması, 46 iş tablosu, 54 fiziksel tablo, 25 proje + 15 Django migration’ı. Nihai PostgreSQL test koşusu 107/107, 17,809 saniye. 188 gereksinimin her biri kaynak, servis, kısıt, test ve katman durumuna bağlı. 82 satırda ekran, entegrasyon, işletim, kısmi doğrulama, kaynak veya ürün kararı açık. Arşivlenmiş projede iş yazma ve silme engellenir. Ticari alacak ve dışa aktarma, takip bildirimleri ve nesneye yetkili geçiş hazır.
 

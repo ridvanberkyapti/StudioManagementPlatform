@@ -1,0 +1,11 @@
+<aside id="sidebar">
+  {% include "brand.html" %}
+  <nav aria-label="Çalışma alanı">{% for item in nav_links %}
+    <a href="{{ item.url }}" aria-label="{{ item.label }}"{% if item.active %} aria-current="page"{% endif %}>
+      {% include "icon.html" with i=item.icon %}<span>{{ item.label }}</span>
+    </a>{% endfor %}
+  </nav>
+  {% if planned_modules %}<div class="upcoming"><small>Geliştirme aşamasında</small>
+    {% for label in planned_modules %}<p>{{ label }}</p>{% endfor %}
+  </div>{% endif %}
+</aside>

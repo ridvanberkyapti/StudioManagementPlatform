@@ -1,0 +1,15 @@
+{% extends "shell.html" %}
+{% block heading %}Bileşen rehberi{% endblock %}
+{% block workspace %}
+<div class="surface guide">
+{% include "ui/tabs.html" with label="Bileşen örnekleri" %}
+{% if form %}
+<form method="post" class="guide-form" novalidate>{% csrf_token %}
+{% for field in form %}{% if field.use_fieldset %}<fieldset class="form-field{% if field.errors %} invalid{% endif %}"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}><legend>{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</legend>{{ field }}{{ field.errors }}</fieldset>
+{% else %}{% include "ui/field.html" %}{% endif %}{% endfor %}
+<button class="btn primary">Formu doğrula</button></form>
+{% else %}
+{% include "ui/component_table.html" with label="Piksel bileşenlerinin kullanım yerleri" %}
+{% include "ui/chart.html" with label="Bildirimlerimin okunma durumu" %}
+{% endif %}
+</div>{% endblock %}

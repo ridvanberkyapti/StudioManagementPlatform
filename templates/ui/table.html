@@ -1,0 +1,6 @@
+<div class="table-scroll" role="region" tabindex="0" aria-label="{{ label }}">
+  <table class="data-table"><caption{% if hide_caption %} class="visually-hidden"{% endif %}>{{ label }}</caption>
+    <thead><tr>{% block columns %}{% endblock %}</tr></thead>
+    <tbody>{% block rows %}{% endblock %}</tbody>
+  </table>
+</div>

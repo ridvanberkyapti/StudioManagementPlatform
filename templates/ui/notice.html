@@ -1,0 +1,1 @@
+{% url 'notification_detail' n.organization_id n.pk as detail_url %}{% if n.target_path == detail_url %}<a href="{{ detail_url }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}

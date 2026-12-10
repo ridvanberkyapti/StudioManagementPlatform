@@ -1,5 +1,9 @@
 # Mimari
 
+## Faz 4A · Sunum katmanı
+
+Oturumdan seçilen organizasyon her istekte etkin üyelikle doğrulanır. Ortak header ve sidebar `shell.html` üzerinden paylaşılır. `core/dashboard.py` rolü, proje/kişi kapsamını ve güncel dosya paylaşımını veri okunmadan önce uygular. AQ-01 ve AQ-02 listeleri panelde 12 satırla sınırlıdır. Finansal toplamlar yetkili kapsamın tamamını kullanır. Bildirim kutusu yalnız seçilen üyeliğin alıcı kayıtlarını sayfalar. Bu fazda şema migration’ı yoktur. [View, şablon ve servis sınırları](frontend-architecture.md) · [UI bileşenleri](frontend-component-library.md)
+
 ## Faz 3 servis ve PostgreSQL sınırları
 
 Proje yaşam döngüsü ve görev sorumlusu `core/services.py`, organizasyon kapsamı `core/access.py` içindedir. Aktör, istek anahtarı tekrar kullanıldığında da yetkilendirilir. Yeni migration’lar core.0006, costing.0004 ve core.0007’dir. İlki proje durumunu ve doğrudan/dolaylı iş kayıtlarını kilitler; ikincisi üretilen gider sütununu zorunlu kılar. Sonuncusu arşiv geçmişinin fiziksel silinmesini önler. Kalıcı satır içerikleri korundu.

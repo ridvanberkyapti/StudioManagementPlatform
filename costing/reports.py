@@ -10,9 +10,12 @@ from core.choices import Role
 SQL = Path(__file__).with_name("sql")
 
 
-def _rows(filename, parameters):
+def _rows(filename, parameters, *, summary=None):
+    query = (SQL / filename).read_text(encoding="utf-8").strip().rstrip(";")
+    if summary:
+        query = f"SELECT report.*, {summary} FROM ({query}) report ORDER BY full_name, member_id LIMIT 12"
     with connection.cursor() as cursor:
-        cursor.execute((SQL / filename).read_text(encoding="utf-8"), parameters)
+        cursor.execute(query, parameters)
         names = [column.name for column in cursor.description]
         return [dict(zip(names, row)) for row in cursor.fetchall()]
 
@@ -28,7 +31,7 @@ def project_costs(user, org, project_id=None):
     return _rows("aq01.sql", {"org": org, "projects": ids})
 
 
-def weekly_capacity(user, org, week_start):
+def weekly_capacity(user, org, week_start, *, overview=False):
     actor = require_membership(user, org, roles=[Role.ADMIN, Role.FINANCE, Role.PROJECT_MANAGER, Role.MEMBER])
     if isinstance(week_start, str):
         week_start = date.fromisoformat(week_start)
@@ -36,4 +39,22 @@ def weekly_capacity(user, org, week_start):
         raise ValueError("Hafta pazartesi başlamalıdır.")
     return _rows("aq02.sql", {"org": org, "week": week_start,
                               "self": actor.pk if actor.role == Role.MEMBER else None,
-                              "manager": actor.pk if actor.role == Role.PROJECT_MANAGER else None})
+                              "manager": actor.pk if actor.role == Role.PROJECT_MANAGER else None},
+                 summary="count(*) FILTER (WHERE excess_hours > 0) OVER () AS excess_count" if overview else None)
+
+
+def cost_overview(user, org):
+    """Apply the existing AQ-01 to a scoped SQL subquery without loading every project ID."""
+    require_membership(user, org, roles=[Role.ADMIN, Role.FINANCE, Role.PROJECT_MANAGER])
+    allowed = financial_projects(user, org).order_by().values("id")
+    scope, arguments = allowed.query.sql_with_params()
+    report = (SQL / "aq01.sql").read_text(encoding="utf-8").strip().rstrip(";")
+    report = report.replace("%(projects)s::uuid[]", "ARRAY(SELECT id FROM allowed)").replace("%(org)s", "%s")
+    query = f"""WITH allowed AS ({scope})
+        SELECT report.*, sum(missing_rate_entries) OVER () AS total_missing,
+               sum(awaiting_approval) OVER () AS total_pending
+        FROM ({report}) report ORDER BY code, id LIMIT 12"""
+    with connection.cursor() as cursor:
+        cursor.execute(query, (*arguments, org))
+        columns = [column.name for column in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]

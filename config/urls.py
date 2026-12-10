@@ -5,6 +5,8 @@ from core import views
 from common import exports, inbox
 
 urlpatterns = [
+    path("arayuz-rehberi/", views.components, name="components"),
+    path("bildirimler/", views.inbox, name="inbox"),
     path("rapor/<uuid:org>/<slug:report>.<slug:fmt>", exports.export_report, name="export_report"),
     path("bildirim/<uuid:org>/<uuid:pk>/", inbox.detail, name="notification_detail"),
     path("bildirim/<uuid:org>/<uuid:pk>/okundu/", inbox.mark_read, name="notification_read"),

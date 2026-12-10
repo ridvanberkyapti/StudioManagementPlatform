@@ -1,0 +1,41 @@
+{% load studio %}
+{% if member.role == "admin" or member.role == "finance" %}
+<section><h2>Açık alacaklar</h2>{% for row in balances %}<div class="rowline">{{ row.currency }}<strong>{{ row.balance|floatformat:2 }}</strong></div>
+{% empty %}{% include "ui/empty.html" with text="Kayıtlı faturalandırma kalemi yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "admin" or member.role == "project_manager" %}
+<section><h2>Yayın hazırlığı</h2>{% include "ui/kpi.html" with value=critical label="Açık kritik veya engelleyici hata" %}
+{% for r in releases %}<div class="rowline">{{ r.name }}<span class="pill">{{ r.state|state_label }}</span></div>
+{% empty %}{% include "ui/empty.html" with text="Hazırlık aşamasında yayın yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "admin" or member.role == "project_manager" or member.role == "client" %}
+<section><h2>{% if member.role == "client" %}Paylaşılan teslimatlar{% else %}Teslimatlar{% endif %}</h2>
+{% for d in deliveries %}<div class="rowline">{{ d.title }}<span class="pill">{{ d.status|state_label }}</span></div>
+{% empty %}{% include "ui/empty.html" with text="Görüntülenecek teslimat yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "member" %}
+<section><h2>Çalışma kayıtlarım</h2><small>İade edilen · {{ returned }}</small>
+{% for t in own_time %}<div class="rowline"><span>{{ t.project__code }}<small>{{ t.work_date|date:"d M" }} · {{ t.status|state_label }}</small></span><strong>{{ t.minutes }} dk</strong></div>
+{% empty %}{% include "ui/empty.html" with text="Henüz çalışma kaydın yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "sales" or member.role == "admin" %}
+<section><h2>Satış takipleri</h2><div class="metrics">{% include "ui/kpi.html" with value=follow_today label="Bugün" %}{% include "ui/kpi.html" with value=follow_late label="Gecikmiş" %}</div>
+{% for o in due_followups %}<div class="rowline"><span>{{ o.title }}{% if o.action %}<small>{{ o.action }}</small>{% endif %}</span><small>{{ o.next_followup_on|date:"d M" }}</small></div>
+{% empty %}{% include "ui/empty.html" with text="Vadesi gelen takip yok." %}{% endfor %}</section>
+<section><h2>Fırsatlar</h2>{% for o in opportunities %}<div class="rowline">{{ o.title }}<span class="pill">{{ o.stage|state_label }}</span></div>{% empty %}{% include "ui/empty.html" with text="Henüz satış fırsatı yok." %}{% endfor %}</section>
+<section><h2>Satış hattı</h2>{% for r in pipeline_rows %}<div class="rowline"><span>{{ r.stage|state_label }}<small>{{ r.count }} fırsat</small></span><strong>{{ r.amount|floatformat:2|default:"—" }} {{ r.currency|default:"" }}</strong></div>
+{% empty %}{% include "ui/empty.html" with text="Aşamalara göre dağıtılacak fırsat yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "client" %}
+<section><h2>Kararlar ve ek iş</h2>{% include "ui/kpi.html" with value=pending_decisions label="Onayınızı bekleyen işlem" %}
+{% for r in requests %}<div class="rowline">{{ r.title }}<span class="pill">{{ r.status|state_label }}</span></div>
+{% empty %}{% include "ui/empty.html" with text="Açtığınız ek iş talebi yok." %}{% endfor %}</section>
+<section><h2>Paylaşılan kanıtlar</h2>{% for s in evidence %}<div class="evidence"><strong>{{ s.deliverable.title }}</strong>
+{% include "ui/file_link.html" with href=s.evidence_file.external_url label=s.evidence_file.name version=s.evidence_file.version_ref %}
+{% include "ui/file_link.html" with href=s.evidence_build.file.external_url label="Build" version=s.evidence_build.version_label %}</div>
+{% empty %}{% include "ui/empty.html" with text="Paylaşılan kanıt yok." %}{% endfor %}</section>
+{% endif %}
+{% if member.role == "tester" %}
+<section><h2>Test davetlerim</h2>{% for p in invitations %}<div class="rowline"><span>{{ p.session.name }}<small>{{ p.answer_count }} yanıt · {{ p.session.closes_at|date:"d M Y" }} tarihine kadar</small></span><span class="pill">{{ p.status|state_label }}</span></div>
+{% empty %}{% include "ui/empty.html" with text="Size atanmış test oturumu yok." %}{% endfor %}</section>
+{% endif %}

@@ -1,0 +1,14 @@
+{% extends "shell.html" %}
+{% block heading %}Bildirimler{% endblock %}
+{% block workspace %}
+<div class="surface">
+  <form class="filter-bar" method="get" role="search">
+    <label>Bildirim ara<input type="search" name="q" value="{{ query }}" maxlength="160"></label>
+    <label>Okunma durumu<select name="state"><option value="all">Tümü</option><option value="unread" {% if state == "unread" %}selected{% endif %}>Okunmamış</option><option value="read" {% if state == "read" %}selected{% endif %}>Okunmuş</option></select></label>
+    <input type="hidden" name="sort" value="{{ sort }}"><button class="btn primary">Filtrele</button>
+  </form>
+  {% if page.object_list %}{% include "ui/inbox_table.html" with label="Bildirim listesi" hide_caption=True %}
+  {% else %}{% include "ui/empty.html" with text="Bu seçimle eşleşen bildirim yok." %}{% endif %}
+  {% include "ui/pagination.html" %}
+</div>
+{% endblock %}

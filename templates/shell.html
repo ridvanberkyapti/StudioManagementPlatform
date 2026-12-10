@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block assets %}<link rel="stylesheet" href="{% static 'workspace.css' %}"><script defer src="{% static 'workspace.js' %}"></script>{% endblock %}
+{% block title %}{{ page_title|default:"Genel bakış" }}{% endblock %}
+{% block content %}
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="shell">
+  {% include "shell/sidebar.html" %}
+  <div class="workspace">
+    {% include "shell/header.html" %}
+    <main class="content" id="main" tabindex="-1">
+      {% block breadcrumb %}{% if page_name != "dashboard" %}{% include "shell/breadcrumb.html" %}{% endif %}{% endblock %}
+      <div class="heading"><div><small>{{ member.organization.name }}</small><h1>{% block heading %}Genel bakış{% endblock %}</h1></div>
+        <div class="page-actions">{% block actions %}{% if role_name %}<span class="role">{{ role_name }}</span>{% endif %}{% endblock %}</div></div>
+      {% for message in messages %}{% include "ui/feedback.html" with level=message.tags text=message %}{% endfor %}
+      {% block workspace %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "ui/confirmation.html" %}
+{% endblock %}

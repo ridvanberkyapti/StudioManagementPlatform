@@ -1,8 +1,12 @@
 # Oyun Stüdyosu Yönetim Platformu
 
-## Faz 3 · Güncel başlangıç noktası
+## Piksel · Faz 4A
 
-8 Aralık 2026 itibarıyla sekiz uygulama ve 46 iş tablosu PostgreSQL 17.12 üzerinde çalışır. Kalıcı public şemasında 54 tablo ve uygulanmış 25 proje migration’ı var. Ayrı test veritabanında son koşu 107/107 geçti. Proje arşivi, ticari alacaklar, rapor çıktıları ve CRM bildirimleri bu sürüme dahildir. Kapsamlı modül ekranları Faz 4 planındadır.
+10 Aralık 2026. Giriş, yedi role özel panel, bildirim kutusu ve yönetici bileşen rehberi çalışır. PostgreSQL’de sekiz uygulama, 46 iş tablosu, 54 fiziksel tablo ve 25 proje migration’ı vardır. Son koşuda 113/113 Django testi geçti. Chrome doğrulaması iki organizasyon ve altı ekran genişliğini kapsar.
+
+Yerel salt okunur incelemeyi `.\.venv\Scripts\python.exe tools\serve_readonly.py` ile başlatın. [Giriş](http://127.0.0.1:8001/), [panel](http://127.0.0.1:8001/panel/), [bildirimler](http://127.0.0.1:8001/bildirimler/) ve [yönetici bileşen rehberi](http://127.0.0.1:8001/arayuz-rehberi/) aynı oturumu kullanır. Mevcut yerel demo hesabının e-posta ve parolası Git dışında tutulan `.env.demo` dosyasındadır. Normal geliştirme sunucusunun komutu aşağıdadır.
+
+[Faz 4A kabulü ve görüntüler](docs/frontend-4a-report.md) · [Ortak sayfa yapısı](docs/frontend-architecture.md) · [Bileşen kitaplığı](docs/frontend-component-library.md)
 
 | İşlem | Giriş noktası |
 | --- | --- |
@@ -110,7 +114,7 @@ Proje kökünde Django bağlantısını sınayıp uygulamayı başlatın. Bu mak
 .\.venv\Scripts\python manage.py runserver
 ```
 
-[Başlangıç sayfası](http://localhost:8000/) Bootstrap 5 stil dosyasını CDN üzerinden yükler. PostgreSQL'i kontrollü kapatmak için Django sunucusunu ve diğer bağlantıları kapatıp aynı PowerShell oturumunda `& $pgCtl -D $pgData -m smart -w stop` çalıştırın.
+[Başlangıç sayfası](http://localhost:8000/) Bootstrap 5 yardımcı stillerini yerel static dosyasından yükler. PostgreSQL'i kontrollü kapatmak için Django sunucusunu ve diğer bağlantıları kapatıp aynı PowerShell oturumunda `& $pgCtl -D $pgData -m smart -w stop` çalıştırın.
 
 ## Roller, parolalar ve testler
 

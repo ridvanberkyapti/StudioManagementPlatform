@@ -1,6 +1,6 @@
 # Gereksinim kapsamı ve açıklar
 
-8 Aralık 2026. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+10 Aralık 2026. Faz 4A sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
@@ -12,16 +12,16 @@
 | Genel sonuç | FR | DR | NFR | Toplam |
 | --- | ---: | ---: | ---: | ---: |
 | VERIFIED | 64 | 40 | 2 | 106 |
-| PARTIAL | 4 | 1 | 2 | 7 |
+| PARTIAL | 4 | 1 | 6 | 11 |
 | MISSING | 0 | 0 | 0 | 0 |
 | FAILED | 0 | 0 | 0 | 0 |
-| DEFERRED_UI | 52 | 0 | 5 | 57 |
+| DEFERRED_UI | 52 | 0 | 1 | 53 |
 | DEFERRED_INTEGRATION | 0 | 0 | 1 | 1 |
 | DEFERRED_OPERATIONS | 1 | 0 | 6 | 7 |
 | POLICY_DECISION | 1 | 0 | 1 | 2 |
 | SOURCE_CONFLICT | 3 | 5 | 0 | 8 |
 
-**Backend paydasına** arayüz ve işletim odaklı maddeler de dahildir. VERIFIED sayısı 158/188’dir. **Frontend** sütununda 60 madde DEFERRED_UI, 4 madde PARTIAL ve 124 madde ayrı bir ekran kabulü gerektirmiyor. İş modülü ekranları için toplu görsel veya tarayıcı kabulü yapılmadı. Genel durumda MISSING veya FAILED bulunmaması, açık satırların yerine getirildiği anlamına gelmez.
+**Backend paydasına** arayüz ve işletim odaklı maddeler de dahildir. VERIFIED sayısı 158/188’dir. **Frontend** sütununda 55 madde DEFERRED_UI, 9 madde PARTIAL ve 124 madde ayrı bir ekran kabulü gerektirmiyor. Ortak panel, kutu, form ve çıkış diyaloğunun tarayıcı kanıtı [Faz 4A raporundadır](frontend-4a-report.md). FR-121 ve NFR-12–15 için arayüz kanıtı kısmi düzeye ulaştı. İş modüllerinin işlem ekranları sonraki fazlara aittir. Genel durumda MISSING veya FAILED bulunmaması, açık satırların yerine getirildiği anlamına gelmez.
 
 ## Öncelikli bulgular ve kapanış kanıtı
 
@@ -121,11 +121,11 @@
 | NFR-08 | DEFERRED_OPERATIONS | P2 | İzleme ve anahtar rotasyonu işletime bağlı. | CI taraması ve dağıtımda gizli değer yönetimini doğrula. | 6 |
 | NFR-09 | DEFERRED_INTEGRATION | P1 | Daha önce açılmış harici URL sağlayıcıda yaşamaya devam edebilir. | Sağlayıcı yetkisi ve kısa ömürlü erişim doğrulaması. | 5 |
 | NFR-10 | POLICY_DECISION | P1 | Rıza sürümü, ortak kimlik, saklama ve yedek imhası açık. | Kişisel veri kararlarını onaylayıp sağlayıcı sürecini tanımla. | 4–6 |
-| NFR-11 | PARTIAL | P2 | Tüm iş ekranlarında mobil görsel kabul yok. | Telefon ve masaüstü genişliğinde klavye ve tablo testi. | 4 |
-| NFR-12 | DEFERRED_UI | P2 | Liste ve detay gezinmesi tüm modüllerde yok. | Filtre, sıralama, sayfa ve geri dönüş testi. | 4 |
-| NFR-13 | DEFERRED_UI | P2 | Modül formları ve alan içi hata ekranı eksik. | Her form için boş, geçersiz ve başarılı durum. | 4 |
-| NFR-14 | DEFERRED_UI | P2 | Bütün ekranlarda tutar/döviz ve metinsel durum kabulü yok. | Bilinmeyen tutar, döviz ve durum etiketlerini test et. | 4 |
-| NFR-15 | DEFERRED_UI | P2 | Kritik işlem onay diyalogları eksik. | Erişilebilir onay, vazgeçme ve çift tıklama testi. | 4 |
+| NFR-11 | PARTIAL | P2 | Altı genişlikte ortak kabuk ve kutu sınandı. Gelecek modül ekranlarının mobil kabulü açık. | Telefon ve masaüstü genişliğinde klavye ve tablo testi. | 4 |
+| NFR-12 | PARTIAL | P2 | Bildirim listesi doğrulandı. Modül listeleri ve proje detayına geri dönüş açık. | Filtre, sıralama, sayfa ve geri dönüş testi. | 4 |
+| NFR-13 | PARTIAL | P2 | Ortak formda zorunluluk, hata ve başarı doğrulandı. İş modülü formları açık. | Her form için boş, geçersiz ve başarılı durum. | 4 |
+| NFR-14 | PARTIAL | P2 | Panelde baz para, döviz kırılımları, eksik değer ve metin rozetleri var. İş ekranlarının kabulü açık. | Bilinmeyen tutar, döviz ve durum etiketlerini test et. | 4 |
+| NFR-15 | PARTIAL | P2 | Çıkış onayı klavyeyle sınandı. Mali onay ve pasifleştirme gibi iş akışlarının arayüzü açık. | Erişilebilir onay, vazgeçme ve çift tıklama testi. | 4 |
 | NFR-16 | DEFERRED_OPERATIONS | P1 | Günlük otomatik iş ve alarm kurulmadı. | Günlük job, saklama ve başarısızlık alarmı kur. | 6 |
 | NFR-17 | DEFERRED_OPERATIONS | P1 | Ayrı hedefte tam restore ve süre ölçümü yok. | Ayrı hedefte şema, parmak izi, rol ve uygulama kontrolü yap. | 6 |
 

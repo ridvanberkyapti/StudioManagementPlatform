@@ -5,5 +5,5 @@
 <link rel="stylesheet" href="{% static 'bootstrap-utilities.min.css' %}">
 <link rel="stylesheet" href="{% static 'studio.css' %}">
 
-<script defer src="{% static 'studio.js' %}"></script></head>
+<script defer src="{% static 'studio.js' %}"></script>{% block assets %}{% endblock %}</head>
 <body>{% include "symbols.html" %}{% block content %}{% endblock %}</body></html>
