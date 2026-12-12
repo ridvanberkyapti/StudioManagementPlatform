@@ -1,6 +1,6 @@
 {% load studio %}
 {% if member.role == "admin" or member.role == "finance" %}
-<section><h2>Açık alacaklar</h2>{% for row in balances %}<div class="rowline">{{ row.currency }}<strong>{{ row.balance|floatformat:2 }}</strong></div>
+<section><h2><a href="{% url 'trade_reports' %}">Açık alacaklar</a></h2>{% for row in balances %}<div class="rowline">{{ row.currency }}<strong>{{ row.balance|floatformat:2 }}</strong></div>
 {% empty %}{% include "ui/empty.html" with text="Kayıtlı faturalandırma kalemi yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "admin" or member.role == "project_manager" %}
@@ -9,8 +9,8 @@
 {% empty %}{% include "ui/empty.html" with text="Hazırlık aşamasında yayın yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "admin" or member.role == "project_manager" or member.role == "client" %}
-<section><h2>{% if member.role == "client" %}Paylaşılan teslimatlar{% else %}Teslimatlar{% endif %}</h2>
-{% for d in deliveries %}<div class="rowline">{{ d.title }}<span class="pill">{{ d.status|state_label }}</span></div>
+<section><h2>{% if member.role == "client" %}Paylaşılan teslimatlar{% else %}<a href="{% url 'deliveries' %}">Teslimatlar</a>{% endif %}</h2>{% if member.role != "client" %}<small><a href="{% url 'deliveries' %}?late=yes">Geciken teslimatlar</a></small>{% endif %}
+{% for d in deliveries %}<div class="rowline"><a href="{% url 'delivery' d.pk %}">{{ d.title }}</a><span class="pill">{{ d.status|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Görüntülenecek teslimat yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "member" %}
@@ -27,15 +27,16 @@
 {% empty %}{% include "ui/empty.html" with text="Aşamalara göre dağıtılacak fırsat yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "client" %}
-<section><h2>Kararlar ve ek iş</h2>{% include "ui/kpi.html" with value=pending_decisions label="Onayınızı bekleyen işlem" %}
-{% for r in requests %}<div class="rowline">{{ r.title }}<span class="pill">{{ r.status|state_label }}</span></div>
+<section><h2><a href="{% url 'portal' %}">Kararlar ve ek iş</a></h2>{% include "ui/kpi.html" with value=pending_decisions label="Onayınızı bekleyen işlem" %}
+{% for r in requests %}<div class="rowline"><a href="{% url 'change' r.pk %}">{{ r.title }}</a><span class="pill">{{ r.status|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Açtığınız ek iş talebi yok." %}{% endfor %}</section>
-<section><h2>Paylaşılan kanıtlar</h2>{% for s in evidence %}<div class="evidence"><strong>{{ s.deliverable.title }}</strong>
-{% include "ui/file_link.html" with href=s.evidence_file.external_url label=s.evidence_file.name version=s.evidence_file.version_ref %}
-{% include "ui/file_link.html" with href=s.evidence_build.file.external_url label="Build" version=s.evidence_build.version_label %}</div>
+<section><h2>Paylaşılan kanıtlar</h2>{% for s in evidence %}<div class="evidence"><strong>{{ s.deliverable__title }}</strong>
+{% include "ui/file_link.html" with href=s.evidence_file__external_url label=s.evidence_file__name version=s.evidence_file__version_ref %}
+{% include "ui/file_link.html" with href=s.evidence_build__file__external_url label="Build" version=s.evidence_build__version_label %}</div>
 {% empty %}{% include "ui/empty.html" with text="Paylaşılan kanıt yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "tester" %}
 <section><h2>Test davetlerim</h2>{% for p in invitations %}<div class="rowline"><span>{{ p.session.name }}<small>{{ p.answer_count }} yanıt · {{ p.session.closes_at|date:"d M Y" }} tarihine kadar</small></span><span class="pill">{{ p.status|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Size atanmış test oturumu yok." %}{% endfor %}</section>
 {% endif %}
+{% if new_trade_requests %}<section><h2>Yeni ek iş talepleri</h2>{% for row in new_trade_requests %}<div class="rowline"><a href="{% url 'change' row.pk %}">{{ row.title }}</a></div>{% endfor %}</section>{% endif %}

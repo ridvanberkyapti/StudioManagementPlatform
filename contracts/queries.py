@@ -1,6 +1,6 @@
 """Materialized, role-scoped projections for portal, reports and exports."""
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import F, Q
 
 from core.access import client_project_ids, financial_projects
 from contracts.models import (
@@ -10,12 +10,22 @@ from contracts.models import (
 from contracts.services import CommercialProject
 
 
+def license_file_ids():
+    from assets.models import AssetLicense
+    records = AssetLicense.objects.order_by()
+    return records.filter(license_file__isnull=False).values("license_file_id").union(
+        records.filter(client_permission_file__isnull=False).values("client_permission_file_id"))
+
+
 def client_visible_evidence(rows):
+    private = license_file_ids()
     return rows.filter(
+        Q(evidence_file__project_id__isnull=True) | Q(evidence_file__project_id=F("deliverable__project_id")),
+        Q(evidence_build__file__project_id__isnull=True) | Q(evidence_build__file__project_id=F("deliverable__project_id")),
         Q(evidence_file__isnull=True) | Q(evidence_file__visibility="client", evidence_file__archived_at__isnull=True),
         Q(evidence_build__isnull=True) | Q(evidence_build__client_visible=True, evidence_build__file__visibility="client",
                                             evidence_build__file__archived_at__isnull=True),
-    )
+    ).exclude(evidence_file_id__in=private).exclude(evidence_build__file_id__in=private)
 
 
 def commercial_summary(user, organization_id, project_id, *, export=False):

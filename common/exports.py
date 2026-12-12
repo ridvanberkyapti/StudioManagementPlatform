@@ -9,6 +9,7 @@ from uuid import UUID
 from xml.sax.saxutils import escape
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.views.decorators.http import require_GET
@@ -31,6 +32,8 @@ def report_rows(user, org, report, params):
         require_membership(user, org, roles=("admin","finance","project_manager"))
     if report in ("costs","receivables","qa","readiness"):
         project = UUID(params["project"])
+        if report == "receivables":
+            return receivables(user,org,project,params.get("currency"),params.get("sort"))
         if report == "qa":
             section = params["section"]
             if section not in ("sessions","bugs","questions"):
@@ -55,6 +58,9 @@ def display(value):
 @login_required(login_url="home")
 @require_GET
 def export_report(request, org, report, fmt):
+    selected = request.session.get("studio_org")
+    if report == "receivables" and selected and selected != str(org):
+        raise PermissionDenied("Rapora erişmek için ilgili stüdyoyu seçin.")
     if fmt not in ("csv","pdf"):
         raise Http404
     try:

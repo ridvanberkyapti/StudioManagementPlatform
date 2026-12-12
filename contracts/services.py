@@ -101,6 +101,8 @@ def command(*roles):
                         linked = set()
                         if method.__name__ == "submit" and row.deliverable.client_visible:
                             linked = recipients - {self.actor.pk, manager_id}
+                        elif method.__name__ in ("send_version","send_quote","new_request"):
+                            linked = recipients
                         elif isinstance(row, Decision):
                             linked = {manager_id}
                         def notify():
@@ -254,6 +256,14 @@ class CommercialProject(CustomerPayments):
         return self._create(Deliverable, contract=self._get(Contract, contract_id), project=self.project, title=title,
                            acceptance_criteria=acceptance_criteria, description=description, due_date=due_date,
                            client_visible=client_visible)
+
+    @command(*DELIVERY)
+    def edit_delivery(self, deliverable_id, title, acceptance_criteria, description="", due_date=None):
+        delivery = self._get(Deliverable, deliverable_id)
+        if delivery.status not in ("planned", "in_progress"):
+            raise CommercialError("Gönderilmiş teslimatın tanımı değiştirilemez.")
+        return self._update(delivery, title=title, acceptance_criteria=acceptance_criteria,
+                            description=description, due_date=due_date)
 
     @command(*DELIVERY)
     def delivery_status(self, deliverable_id, status):

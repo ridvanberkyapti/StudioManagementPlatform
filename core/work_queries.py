@@ -49,4 +49,13 @@ def project_team_links(request, project):
         links.append(link("Kapasite ve atamalar","allocations",project=project.pk))
     if role in ("admin","finance") or (role=="project_manager" and financial_projects(request.user,project.organization_id).filter(pk=project.pk).exists()):
         links.append(link("Bütçe ve maliyet","cost_report",project.pk))
+    if project.client_party_id:
+        if role in ("admin","finance","project_manager","sales"):
+            links.extend([link("Sözleşmeler","trade_contracts",project=project.pk),link("Teklifler","trade_quotes",project=project.pk)])
+        if role != "sales":
+            links.append(link("Teslimatlar","deliveries",project=project.pk))
+        if role in ("admin","finance","project_manager"):
+            links.append(link("Ek iş talepleri","changes",project=project.pk))
+            if financial_projects(request.user,project.organization_id).filter(pk=project.pk).exists():
+                links.extend([link("Ticari durum","trade_report",project.pk),link("Alacaklar ve tahsilatlar","bills",project=project.pk)])
     return links

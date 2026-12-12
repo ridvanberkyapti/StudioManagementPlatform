@@ -1,4 +1,8 @@
-# İlerleme kaydı · 10 Aralık 2026
+# İlerleme kaydı · 12 Aralık 2026
+
+## 12 Aralık 2026 · Faz 4C
+
+Ticari iş akışları ve müşteri portalı mevcut Piksel kabuğuna bağlandı. Ayrı PostgreSQL test paketine yedi ekran ve erişim testi eklendi. İzole Chrome koşusunda 240 EUR brüt, 100 EUR aktif tahsis ve 140 EUR açık alacak bağımsız hesapla karşılaştırıldı. Arşiv testinde geçersiz durum atlaması ve hata sayfalarında eksik tema seçimi düzeltildi. Kalıcı şema 25 proje migration’ında kaldı. [Nihai test süreleri, ekran görüntüleri, açık kararlar ve devir](frontend-4c-report.md)
 
 ## Faz 4B · Core ve Costing
 

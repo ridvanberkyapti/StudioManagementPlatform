@@ -1,5 +1,9 @@
 # Mimari
 
+## Faz 4C · Ticari ekranlardan veritabanına
+
+Sözleşme, teslimat, karar, teklif, alacak ve tahsis formları `CommercialProject` komutlarını, müşteri avansları `CustomerPayments` komutlarını çağırır. Teslimat tanımını düzenleme işlemi aynı transaction, audit ve idempotency dekoratörünü kullanır. Proje raporu tahsisleri alacak düzeyinde değerlendirir. Firma avansı için ödeme başına aktif tahsisler tüm projeler üzerinden düşülür, para birimleri ayrı tutulur. Bu son sütunu yönetici ve finans okuyabilir. Şema ve migration geçmişi önceki teslimle aynıdır. [Sorgu ve kabul sonuçları](frontend-4c-report.md)
+
 ## Faz 4B · Core ve Costing işlem ekranları
 
 `core/workspace.py` seçili etkin üyelik, rol, HTTP yöntemi ve formun çalışma alanını doğrular. PostgreSQL’e yazan ekranlar servis çağrısını transaction içinde yapar. `core/management_services.py` proje ayarları, üyelik ataması ve stüdyo ayarları için mevcut komut altyapısını kullanır. Costing form komutları mevcut onay procedure’ü, kısıtlar, audit ve idempotency üzerinden yürür. Üye süre görünümü izinli alanları seçer. Bütçe ve tarifelerin okunmasında ayrıca proje finans izni aranır. AQ-02 mevcut SQL sonucunda sayfalanır. Veritabanı şeması Faz 3 ile aynıdır. [İstekler ve bileşenler](frontend-architecture.md) · [Kabul raporu](frontend-4b-report.md)

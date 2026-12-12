@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Kayıt bulunamadı{% endblock %}
+{% block content %}<main class="content">{% include "theme.html" %}<h1>Kayıt bulunamadı</h1>
+<p>Bağlantı değişmiş veya kayıt paylaşımı kapanmış olabilir.</p>
+<a class="btn secondary" href="{% url 'dashboard' %}">Genel bakışa dön</a></main>{% endblock %}

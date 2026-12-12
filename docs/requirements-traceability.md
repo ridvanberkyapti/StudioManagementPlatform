@@ -1,5 +1,9 @@
 # Gereksinim izlenebilirliği
 
+## Güncel ana matris · Faz 4C
+
+FR-47/48/51/52/53/54/55/57/60/61/63 için kullanıcı işlemleri gerçek PostgreSQL ve Chrome’da sınandı. FR-59 kaynak sürümü tavanını korur, revizyonlar arası toplama ürün kararı bekler. DR-16 alan sözlüğü uyuşmazlığı sürmektedir. FR-119/120 ticari raporda kanıt kazandı, diğer modül ekranları açık. Matris 125 FR, 46 DR ve 17 NFR içerir. [Ana matris](requirements-matrix.md) · [Ekran, servis ve testler](frontend-4c-report.md)
+
 ## Güncel ana matris · Faz 4B
 
 FR-05/15/18/25/30/31/38/42/44/45 için kullanıcı işlemi, PostgreSQL sonucu ve tarayıcı kanıtı tamamlandı. Tam doğrulama 106/188’den 116/188’e yükseldi. Backend 158/188. İlk platform hesabının açılması, global profil düzenleme yetkisi, bütün modüller için audit ve rapor ekranları, FR-23/35 kaynak farkları ve NFR-10 politika onayı açık. [Satır bazında eşleme](requirements-matrix.md) · [Her ekranın servis ve testleri](frontend-readiness.md) · [Açıklar](requirements-gap-analysis.md)

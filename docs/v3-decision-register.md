@@ -1,5 +1,9 @@
 # V3.0 karar kaydı
 
+## 12 Aralık 2026 · Müşteri temsilcisinin yazma yetkisi
+
+V2.0 rol açıklaması temsilcinin kendi ek iş talebini açabilmesine izin verir. Faz 4C kabul metni `client_viewer` için salt okuma ister. Çalışan portalda izleyici okuyabilir. İlgili proje için `client_approver` olan temsilci kabul edilmiş sürümü bulunan sözleşmede talep açabilir. Mevcut iç servis sözleşmesinin V2.0 davranışı korunur. Ürün sahibi gelecek API ve arayüzler için tek rol kuralını onaylamalıdır. Sürüm başına net tavan, arşiv sonrası zorunlu mali düzeltme ve harici sağlayıcı iptal politikaları açık kalır. [Yetki sınamaları](frontend-4c-report.md)
+
 8 Aralık 2026. Bu tablo yürürlükteki uygulamayla ekip onayı bekleyen değişikliği ayırır. Kaynak sırası ders teslimi için yönerge, ürün davranışı için V2.0 ve ilgili ER, tarihçe için V1.1/sunumdur. Karar sahibi ürün ekibidir; saklama ve lisans konularında yetkili veri/hak sahibi de katılmalıdır.
 
 | Kaynak / öncelik | Bugünkü davranış | Seçenek, etkisi ve karar kapısı |

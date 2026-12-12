@@ -27,5 +27,19 @@ FROM ledger GROUP BY currency
     SELECT count(*) AS unvalued_deliveries FROM deliverables d
     WHERE d.organization_id=%(org)s AND d.project_id=%(project)s AND d.status='accepted'
       AND NOT EXISTS (SELECT FROM billing_items b WHERE b.deliverable_id=d.id AND b.status<>'void')
+), credits AS (
+    SELECT p.currency, sum(p.amount_original - COALESCE(applied.amount,0)) AS unallocated
+    FROM payments p LEFT JOIN LATERAL (
+        SELECT sum(a.allocated_original) AS amount FROM payment_allocations a
+        WHERE a.payment_id=p.id AND a.status='active'
+    ) applied ON true
+    WHERE p.organization_id=%(org)s AND p.client_party_id=%(customer)s::uuid AND p.status='posted'
+    GROUP BY p.currency
+), currencies AS (
+    SELECT currency FROM totals UNION SELECT currency FROM credits
 )
-SELECT totals.*, unvalued.unvalued_deliveries FROM unvalued LEFT JOIN totals ON true ORDER BY currency
+SELECT c.currency,t.approved_contract_net,t.approved_quote_value,t.valued_delivery_net,
+       t.recorded_gross,t.collected,t.open_receivable,u.unvalued_deliveries,
+       CASE WHEN %(customer)s::uuid IS NOT NULL AND c.currency IS NOT NULL THEN COALESCE(cr.unallocated,0) END AS customer_unallocated
+FROM unvalued u LEFT JOIN currencies c ON true LEFT JOIN totals t USING(currency)
+LEFT JOIN credits cr USING(currency) ORDER BY c.currency

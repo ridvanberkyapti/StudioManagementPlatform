@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 12 Aralık 2026 · Faz 4C devri
+
+Teslim başlangıcı `phase-4b-complete`, teslim etiketi `phase-4c-complete`. `git rev-parse phase-4c-complete` yerel kapanış commit’ini verir. Ticari modülün 43 URL tanımı `contracts/urls.py` içinde. Firma, proje ataması, karar yetkisi ve güncel kanıt paylaşımı `contracts/workspace.py` ve `contracts/queries.py` üzerinden denetlenir. Yeni oturum önce senaryo sonuçlarını ve açık kararları okumalıdır. [Faz 4C kabulü](frontend-4c-report.md)
+
+Kalıcı şema 46 iş tablosu, 54 fiziksel tablo, 25 proje migration’ı ve 305 indeks içerir. Test hedefi `test_studio_management`, yazılabilir tarayıcı hedefi `studio_demo_4c`. Yerel 8003 ve giriş bilgileri için [çalıştırma komutları](../README.md). 188 gereksinimin 127’si uygulanabilir katmanlarda doğrulandı. Sıradaki faz 4D için başlangıç noktası ilgili Release ve QA servisleri, mevcut Piksel kabuğu ve [ekran envanteridir](frontend-readiness.md).
+
 ## 10 Aralık 2026 · Faz 4B devri
 
 `phase-4b-complete` yerel teslim etiketidir. `git rev-parse HEAD phase-4b-complete` ve `git status --short --branch` ile teslimi denetleyin. Kabul 122/122 PostgreSQL testi, 5 Chrome iş akışı ve izole kurulum senaryosu, 48 ekran/akış görünümü, 18 görüntü. 46 iş tablosu, 54 fiziksel tablo, 25 proje migration’ı ve 305 indeks var. Matrisin 188 satırından 158’i backend, 116’sı tüm uygulanabilir katmanlarda doğrulanmıştır.

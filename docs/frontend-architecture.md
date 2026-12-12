@@ -1,5 +1,9 @@
 # Django arayüz mimarisi
 
+## Faz 4C · Ticari projeksiyonlar
+
+`contracts/urls.py` dört iş akışını ve müşteri alanını ortak kabuğa bağlar. `contracts/workspace.py` liste ve nesne kapsamını üretir. HTML tablolarına projeksiyonlar, seçme alanlarına kapsam içindeki kimlik ve etiket çiftleri verilir. Aynı alacak raporu sorgusu HTML sayfalamasını, CSV ve PDF çıktısını besler. Müşteri alanı üç geçerli karar hedefini UNION sorgusunda birleştirir. Bildirim detayında tarayıcı HTML alır, API istemcisi JSON alabilir. Her girişte güncel nesne erişimi denetlenir. [URL ve test eşlemesi](frontend-4c-report.md)
+
 ## Faz 4B · Okuma, form ve rapor
 
 `core/work_urls.py` Core ve Costing yollarını tek Django URL alanına bağlar. Alan sorguları `core/work_queries.py` ve `costing/work_queries.py` içinde yetkili proje ve etkin üyelikten türetilir. `screen` oturumu ve rolü denetler. `posted` çalışma alanı ve UUID istek anahtarı taşıyan doğrulanmış formu alır. Başarılı işlem gerçek hedefe yönlenir. Bilinen kısıt hataları formda gösterilir. Kritik onay ve iade mevcut Costing servisinin audit ve idempotency transaction’ını kullanır. Taslak ve planlama için `save_once` aynı isteğin iş etkisini tekilleştirir. Bildirim tesliminin sınırları backend belgesindedir.

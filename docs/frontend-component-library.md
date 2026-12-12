@@ -1,5 +1,9 @@
 # Piksel bileşen kitaplığı
 
+## Ticari kayıtlar ve müşteri kararları
+
+Sözleşme sürümü, gönderim geçmişi, teklif kalemleri ve ödeme tahsisleri `work/page.html` üzerinden aynı tabloyu ve sayfalamayı kullanır. Sürüm gönderme formu onay penceresinde kapsam ve dövizli toplamı gösterir. Karar formu teslimat için kabul ölçütünü, gönderim numarasını ve açılabilir kanıtları sunar. Tahsis ekranında ödemenin kullanılabilir tutarı ve alacağın açık bakiyesi ayrı alanlardır. Başarıda yönlendirme, geçersiz tutarda forma dönüş ve klavyeyle onay penceresini kapatma Chrome’da sınandı. [Örnek ekranlar](frontend-4c-report.md)
+
 ## Core ve Costing işlem bileşenleri
 
 `templates/work/page.html` ortak kabuğu genişletir. Sayfa yolu, bağlam içi eylemler, detay alanları, liste veya form aynı sayfa modelini kullanır. `work/table.html` satır ve bağlantıları `ui/table.html` içinde sunar. Yatay kayma tablo kapsayıcısındadır. `ListFilter` GET parametrelerini doğrular ve sayfa değişiminde filtreleri korur. `CommandForm` her yeni forma istek UUID’si üretir. Zorunlu alan, açıklama ve hata `ui/field.html` içinde, gruplu seçimlerin başlığı `legend` ile gösterilir. Kritik formlar `data-confirm` ve ortak yerel dialog bileşenini kullanır. Kullanıcı Escape ile vazgeçebilir. [Görsel örnekler](frontend-4b-report.md)

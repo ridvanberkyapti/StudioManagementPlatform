@@ -2,7 +2,7 @@
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from django.db.models import Count, OuterRef, Q, Subquery, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -31,16 +31,22 @@ def customer_summary(user, org, member):
     approvals = client_project_ids(user, org, for_approval=True)
     deliveries = Deliverable.objects.filter(project_id__in=visible, organization_id=org, client_visible=True)
     evidence = client_visible_evidence(DeliverableSubmission.objects.filter(deliverable__in=deliveries))
-    pending = (deliveries.filter(project_id__in=approvals, status="submitted").count()
-               + ContractVersion.objects.filter(contract__project_id__in=approvals, status="sent").count()
-               + ChangeQuote.objects.filter(change_request__project_id__in=approvals, status="sent",
-                                            change_request__status="quoted").count())
-    return {"deliveries": deliveries.order_by("-updated_at", "pk")[:6],
+    actionable = approvals.exclude(project__state="archived")
+    current = evidence.filter(deliverable_id=OuterRef("pk"), submission_no=OuterRef("current_submission_no"))
+    open_contracts = ("draft", "active")
+    pending = (deliveries.filter(project_id__in=actionable, status="submitted", contract__status__in=open_contracts)
+               .filter(Exists(current)).count()
+               + ContractVersion.objects.filter(contract__project_id__in=actionable, status="sent",
+                                                 contract__status__in=open_contracts).count()
+               + ChangeQuote.objects.filter(change_request__project_id__in=actionable, status="sent",
+                    change_request__contract__status__in=open_contracts, change_request__status="quoted").count())
+    return {"deliveries": deliveries.order_by("-updated_at", "pk").values("pk", "title", "status")[:6],
             "pending_decisions": pending,
             "requests": ChangeRequest.objects.filter(project_id__in=visible, requester_member=member)
-                        .order_by("-updated_at", "pk")[:6],
-            "evidence": evidence.select_related("deliverable", "evidence_file", "evidence_build__file")
-                        .order_by("-submitted_at", "pk")[:6]}
+                        .order_by("-updated_at", "pk").values("pk", "title", "status")[:6],
+            "evidence": evidence.order_by("-submitted_at", "pk").values(
+                "deliverable__title", "evidence_file__external_url", "evidence_file__name", "evidence_file__version_ref",
+                "evidence_build__file__external_url", "evidence_build__version_label")[:6]}
 
 
 def workspace_summary(user, org):
@@ -78,6 +84,9 @@ def workspace_summary(user, org):
                 status__in=("open","triaged","in_progress","resolved","reopened")).count()
         result["releases"] = Release.objects.filter(project_id__in=scope, state__in=("ready","preparing")).order_by("target_date", "pk")[:6]
         result["deliveries"] = Deliverable.objects.filter(project_id__in=scope).order_by("-updated_at", "pk")[:6]
+    if role in ("admin", "project_manager", "finance"):
+        result["new_trade_requests"] = ChangeRequest.objects.filter(project_id__in=scope, status="new").order_by(
+            "-created_at", "pk").values("pk", "title")[:6]
     if role == "member":
         own = TimeEntry.objects.filter(project_id__in=scope, member=member, organization_id=org)
         result["own_time"] = own.order_by("-work_date", "-created_at", "pk").values("pk", "work_date", "minutes", "status", "project__code")[:6]

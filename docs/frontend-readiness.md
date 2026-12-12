@@ -1,5 +1,9 @@
 # Faz 4 için ekran ve backend envanteri
 
+## 12 Aralık 2026 · Çalışan ticari ekranlar
+
+Sözleşmeler, sürüm geçmişi, teslimatlar, dosya/build kanıtları, müşteri kararları, ek işler, teklif kalemleri, alacaklar, ödemeler ve tahsisler gerçek servislerle çalışır. Müşteriler paylaşılan teslimatları ve kendi taleplerini izler. Karar verebilen temsilcinin ayrıca güncel karar kuyruğu vardır. Ticari olaylarda HTML bildirim detayı ve okundu işlemi hazırdır. Genel bildirim hedefleri Faz 4F'de tamamlanacaktır. Aşağıdaki eski planın ticari satırlarının güncel URL, rol, işlem ve test karşılıkları [Faz 4C envanterindedir](frontend-4c-report.md).
+
 10 Aralık 2026. Oturum/stüdyo seçimi ve yedi rolün paneli çalışır. Bildirim kutusunun liste, arama, okunma filtresi, tarih sırası ve sayfa geçişleri hazırdır. Nesne detayı mevcut JSON hedefini kullanır. Okundu işaretleme API’sini kapsayan HTML detay akışı sonraki teslimdedir. Panel en çok 12 proje, görev veya rapor satırı ve 6 son bildirim gösterir. Yönetici rehberi 22 iş ekranının dışında bir geliştirici örneğidir. Aşağıdaki tablo her ekranın son hedefini verir. Aşağıdaki 22 satır Faz 4 hedefleridir. Core ve Costing için çalışan yollar ve kabul kanıtları belgenin sonunda yer alır. [Ortak bileşenler](frontend-component-library.md) · [Doğrulanmış ekranlar](frontend-4a-report.md)
 
 **Ortak kabul.** A admin, F finance, P project_manager, M member, S sales, C client, T tester. Her ekran etkin üyelik ve nesne kapsamıyla çalışır. Tablo filtresi ve sıralaması sunucuda uygulanır, kararlı ikinci anahtar UUID’dir. Liste sayfa değiştirince filtre ve projeye dönüş korunur. Eylemin izni view ve serviste sınanır. Formda zorunlu alan, alan düzeyi hata, yükleniyor/çift gönderim, vazgeç ve başarı durumu gerekir. Kritik onay klavyeyle kullanılabilmeli, odağı çağıran düğmeye döndürmelidir. Her satırın son iki hücresi ekran kabul testine dönüştürülür.

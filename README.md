@@ -1,5 +1,21 @@
 # Oyun Stüdyosu Yönetim Platformu
 
+## Piksel · Faz 4C
+
+[Sözleşme ve müşteri demosunu açın](http://127.0.0.1:8003/). Yerel `.env.demo-4c` dosyasında stüdyo yönetimi için `ADMIN_EMAIL` ve `ADMIN_PASSWORD`, karar verebilen müşteri için `APPROVER_*`, izleyici için `CLIENT_*` ve ikinci firma için `OTHER_CLIENT_*` alanları bulunur. Finans hesabında **Örnek Piksel Stüdyosu** seçilir. Tahsilatları incelemek için **Ticari raporlar** bölümünden bir Ay İskelesi projesini açın.
+
+Bu bilgisayarda `studio_demo_4c` ayrı ve migrate edilmiş bir PostgreSQL veritabanıdır. Aşağıdaki komutları proje kökünde çalıştırın. Demo hazırlığı mevcut parolaları ve çekirdek örnekleri korur. Chrome senaryosu her koşuda yeni bir sentetik proje kaydeder.
+
+```powershell
+.\.venv\Scripts\python.exe tools/serve_demo_4c.py --prepare
+.\.venv\Scripts\python.exe tools/serve_demo_4c.py
+# Ayrı terminalde, Node'un Playwright modülüne ve yerel Chrome'a erişimi varken
+.\.venv\Scripts\python.exe tools/commercial_browser_check.py
+.\.venv\Scripts\python.exe manage.py test --keepdb --noinput
+```
+
+[Ekranlar, roller, sorgu sayımları ve kabul sonuçları](docs/frontend-4c-report.md) · [Gereksinim matrisi](docs/requirements-matrix.md)
+
 ## Piksel · Faz 4B
 
 Core ve Costing işlemleri için [yerel demoya giriş yapın](http://127.0.0.1:8002/). Yönetici e-postası ve parola bu bilgisayarda Git dışında tutulan `.env.demo-4b` dosyasının `ADMIN_EMAIL` ve `ADMIN_PASSWORD` alanlarındadır. Diğer altı rol için aynı dosyada rol adına karşılık gelen alanları kullanın. Projeler, görevler, çalışma onayı, tarifeler, dış giderler ve haftalık ekip planı gerçek PostgreSQL üzerinde çalışır.

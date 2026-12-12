@@ -19,7 +19,14 @@ MODULES = (
     ("Dış giderler", "folder", "expenses", ("admin", "finance", "project_manager")),
     ("Tarifeler", "grid", "rates", ("admin", "finance")),
     ("Üyeler", "team", "members", ("admin",)),
-    ("Sözleşmeler ve teslimatlar", "folder", None, ("admin", "finance", "project_manager", "client", "member", "sales")),
+    ("Müşteri alanı", "grid", "portal", ("client",)),
+    ("Sözleşmeler", "folder", "trade_contracts", ("admin", "finance", "project_manager", "client", "sales")),
+    ("Teslimatlar", "folder", "deliveries", ("admin", "finance", "project_manager", "client", "member")),
+    ("Ek iş talepleri", "task", "changes", ("admin", "finance", "project_manager", "client")),
+    ("Teklifler", "folder", "trade_quotes", ("admin", "finance", "project_manager", "sales", "client")),
+    ("Faturalandırma", "grid", "bills", ("admin", "finance", "project_manager")),
+    ("Ödemeler", "grid", "payments", ("admin", "finance")),
+    ("Ticari raporlar", "grid", "trade_reports", ("admin", "finance", "project_manager")),
     ("Build ve yayınlar", "folder", None, ("admin", "project_manager", "member")),
     ("Test ve kalite güvencesi", "task", None, ("admin", "project_manager", "member", "tester")),
     ("Varlık kütüphanesi", "folder", None, ("admin", "project_manager", "member")),
@@ -45,7 +52,7 @@ def shell_context(request, page):
         for label, icon, section, roles in MODULES:
             if member.role not in roles:
                 continue
-            if section in ("costs","expenses") and not show_costs:
+            if section in ("costs","expenses","bills","trade_reports") and not show_costs:
                 continue
             if section:
                 links.append({"label": label, "icon": icon, "url": reverse(section), "active": page == section})
