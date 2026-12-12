@@ -42,6 +42,11 @@ class PlaytestProject(ReleaseProject):
         return Question.objects.create(organization_id=self.org,session=self._get(TestSession,session_id,"build__project"),
             position=position,prompt=prompt,kind=kind,required=required)
 
+    @command(MANAGERS,"Taslak anket sorusu güncellendi.")
+    def edit_question(self, question_id, position, prompt, kind, required=True):
+        question = self._get(Question, question_id, "session__build__project")
+        return self._update(question, position=position, prompt=prompt, kind=kind, required=required)
+
     @command(MANAGERS,"Bir playtest oturumuna davet edildiniz.")
     def invite(self,session_id,contact_id,tester_member_id=None):
         contact = Contact.objects.filter(organization_id=self.org,pk=contact_id).first()

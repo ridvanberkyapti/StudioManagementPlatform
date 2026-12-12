@@ -1,5 +1,17 @@
 # Faz 4 için ekran ve backend envanteri
 
+## 12 Aralık 2026 · Build, yayın, QA ve testçi ekranları
+
+| Giriş | Kim kullanır | Çalışan akış |
+| --- | --- | --- |
+| `/buildler/`, `/yayinlar/` | Admin, kapsamlı proje yöneticisi ve ekip üyesi | Projeye göre build, geçmiş, aday, kontrol listesi ve kanıt. Yönetici paylaşımı, aday ve yayın durumunu yönetir. Üye yetkisi kapsamında kontrol sonucunu girer. |
+| `/test-oturumlari/` | Admin, kapsamlı proje yöneticisi ve ekip üyesi | Oturum ve soru listesi. Yönetici taslağı hazırlar, testçiyi kişi kaydından davet eder, cevapları ve eksikleri izler. |
+| `/testci/` | Testçi | Kendi davetleri, açık rıza, build erişimi, cevap ve deneyim güncelleme, hata bildirme, tamamlama ve çekilme. |
+| `/hatalar/` | Admin, kapsamlı proje yöneticisi ve ekip üyesi | Proje, önem ve duruma göre liste. Detayda yeniden üretme, kanıt ve build geçmişi. Üye, kendisine atanan kayıtta izinli geçişleri yapar. |
+| Proje detayındaki **Yayına hazırlık** ve **QA raporları** | Admin ve kapsamlı proje yöneticisi | Hazırlık engelleri, cihaz/hata dağılımı, katılım, soru sonuçları, örneklem ve build karşılaştırması. Rapor bölümleri CSV/PDF olarak alınır. |
+
+Panel ve sol menü ilgili rolün ekranına açılır. Test daveti ve yayının hazırlığa dönmesi bildirimleri güncel nesne yetkisini kontrol eder. Ekranların üç gerçek Chrome örneği, ayrı test veritabanındaki regresyonlar ve kapsam sınırları [Faz 4D kabul kaydında](frontend-4d-report.md).
+
 ## 12 Aralık 2026 · Çalışan ticari ekranlar
 
 Sözleşmeler, sürüm geçmişi, teslimatlar, dosya/build kanıtları, müşteri kararları, ek işler, teklif kalemleri, alacaklar, ödemeler ve tahsisler gerçek servislerle çalışır. Müşteriler paylaşılan teslimatları ve kendi taleplerini izler. Karar verebilen temsilcinin ayrıca güncel karar kuyruğu vardır. Ticari olaylarda HTML bildirim detayı ve okundu işlemi hazırdır. Genel bildirim hedefleri Faz 4F'de tamamlanacaktır. Aşağıdaki eski planın ticari satırlarının güncel URL, rol, işlem ve test karşılıkları [Faz 4C envanterindedir](frontend-4c-report.md).

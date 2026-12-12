@@ -87,6 +87,7 @@ def resolve_notice(request,member,notice):
         elif event.action=="qa.invite" and member.role=="tester":
             item = get_object_or_404(TestParticipant,tester_member=member,contact__linked_user=request.user,**scope)
             data = {"participant":item.pk,"session":item.session_id,"status":item.status}
+            target_url = reverse("playtest",args=[item.pk])
         elif event.action=="contracts.submit" and member.role=="client":
             item = get_object_or_404(client_visible_evidence(DeliverableSubmission.objects.all()),deliverable__client_visible=True,
                 deliverable__project_id__in=client_project_ids(request.user,org,for_approval=True),**scope)
@@ -124,6 +125,7 @@ def resolve_notice(request,member,notice):
                 items=items.filter(project__manager_member=member)
             item=get_object_or_404(items)
             data={"release":item.pk,"project":item.project_id,"state":item.state}
+            target_url = reverse("release",args=[item.pk])
         else:
             raise Http404
     return data,target_url

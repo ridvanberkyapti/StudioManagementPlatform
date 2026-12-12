@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 12 Aralık 2026 · Faz 4D devri
+
+Build arşivi, yayın kontrol listesi, QA oturumları, anketler, hata takibi ve testçi portalı mevcut hizmetlere bağlıdır. Yetkili proje raporları AQ-03 ve AQ-04 üzerinden çalışır. URL’ler `releases/urls.py`, ekranlar `releases/screens.py`, `qa/screens.py` ve `qa/report_views.py` içindedir. Taslak soru düzenlemesi mevcut işlem, audit ve PostgreSQL soru kilidini kullanır.
+
+Yerel teslim etiketi `phase-4d-complete`. Önceki 129 test ile beş yeni HTTP testi PostgreSQL’de geçti. Üç Chrome senaryosu yazılabilir `studio_demo_4c` veritabanında çalıştı. 8004 sunucusunun oturum çerezleri ayrıdır. 46 iş tablosu, 25 proje migration’ı ve kalıcı veri özeti korundu. Güncel tam doğrulama 140/188. Yeni oturum rıza sürümü ve saklama kararları için NFR-10’u açık tutmalıdır. [Kabul, çalıştırma ve kanıt](frontend-4d-report.md) · [Ekranlar](frontend-readiness.md) · [Açık maddeler](requirements-gap-analysis.md)
+
 ## 12 Aralık 2026 · Faz 4C devri
 
 Teslim başlangıcı `phase-4b-complete`, teslim etiketi `phase-4c-complete`. `git rev-parse phase-4c-complete` yerel kapanış commit’ini verir. Ticari modülün 43 URL tanımı `contracts/urls.py` içinde. Firma, proje ataması, karar yetkisi ve güncel kanıt paylaşımı `contracts/workspace.py` ve `contracts/queries.py` üzerinden denetlenir. Yeni oturum önce senaryo sonuçlarını ve açık kararları okumalıdır. [Faz 4C kabulü](frontend-4c-report.md)

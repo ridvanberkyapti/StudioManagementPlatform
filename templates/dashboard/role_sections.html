@@ -5,7 +5,7 @@
 {% endif %}
 {% if member.role == "admin" or member.role == "project_manager" %}
 <section><h2>Yayın hazırlığı</h2>{% include "ui/kpi.html" with value=critical label="Açık kritik veya engelleyici hata" %}
-{% for r in releases %}<div class="rowline">{{ r.name }}<span class="pill">{{ r.state|state_label }}</span></div>
+{% for r in releases %}<div class="rowline"><a href="{% url 'release' r.pk %}">{{ r.name }}</a><span class="pill">{{ r.state|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Hazırlık aşamasında yayın yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "admin" or member.role == "project_manager" or member.role == "client" %}
@@ -36,7 +36,7 @@
 {% empty %}{% include "ui/empty.html" with text="Paylaşılan kanıt yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "tester" %}
-<section><h2>Test davetlerim</h2>{% for p in invitations %}<div class="rowline"><span>{{ p.session.name }}<small>{{ p.answer_count }} yanıt · {{ p.session.closes_at|date:"d M Y" }} tarihine kadar</small></span><span class="pill">{{ p.status|state_label }}</span></div>
+<section><h2>Test davetlerim</h2>{% for p in invitations %}<div class="rowline"><span><a href="{% url 'playtest' p.pk %}">{{ p.session.name }}</a><small>{{ p.answer_count }} yanıt · {{ p.session.closes_at|date:"d M Y" }} tarihine kadar</small></span><span class="pill">{{ p.status|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Size atanmış test oturumu yok." %}{% endfor %}</section>
 {% endif %}
 {% if new_trade_requests %}<section><h2>Yeni ek iş talepleri</h2>{% for row in new_trade_requests %}<div class="rowline"><a href="{% url 'change' row.pk %}">{{ row.title }}</a></div>{% endfor %}</section>{% endif %}

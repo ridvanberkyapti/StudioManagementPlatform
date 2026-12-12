@@ -21,6 +21,7 @@ from core.shell import shell_context
 from core.templatetags.studio import state_label
 from costing.services import CostingError
 from contracts.services import CommercialError
+from releases.services import WorkflowError
 
 
 def screen(section, roles, *, write=False):
@@ -72,7 +73,7 @@ def posted(request, title, form, operation, cancel, *, confirm=None, **context):
                 destination = operation(key, values)
             messages.success(request, "İşlem kaydedildi.")
             return redirect(destination)
-        except (CostingError, CommercialError, PayloadConflict) as error:
+        except (CostingError, CommercialError, WorkflowError, PayloadConflict) as error:
             form.add_error(None, str(error))
         except ValidationError as error:
             form.add_error(None, " ".join(error.messages))

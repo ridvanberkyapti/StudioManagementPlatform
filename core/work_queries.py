@@ -42,6 +42,10 @@ def project_team_links(request, project):
     links=[link("Genel bakış","project",project.pk)]
     if role in TASK_ROLES:
         links.append(link("Görevler","tasks",project=project.pk))
+        for title,route in [("Build arşivi","builds"),("Yayınlar","releases"),("Test oturumları","sessions"),("Hatalar","bugs")]:
+            links.append(link(title,route,project=project.pk))
+    if role in ("admin","project_manager"):
+        links.extend([link("Yayına hazırlık","release_report",project.pk),link("QA raporları","qa_report",project.pk)])
     if role in ("admin","project_manager"):
         links.append(link("Proje ekibi","project_team",project.pk))
     if role in ("admin","finance","project_manager","member"):

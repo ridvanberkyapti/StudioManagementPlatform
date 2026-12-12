@@ -5,6 +5,7 @@ from core import views
 from common import exports, inbox
 
 urlpatterns = [
+    path("", include("releases.urls")),
     path("", include("contracts.urls")),
     path("", include("core.work_urls")),
     path("arayuz-rehberi/", views.components, name="components"),
