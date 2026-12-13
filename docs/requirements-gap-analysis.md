@@ -1,27 +1,27 @@
 # Gereksinim kapsamı ve açıklar
 
-13 Aralık 2026. Faz 4E sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+13 Aralık 2026. Faz 4F sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
-| FR | 125 | 115/125 (%92,0) | 110/125 (%88,0) |
+| FR | 125 | 116/125 (%92,8) | 114/125 (%91,2) |
 | DR | 46 | 40/46 (%87,0) | 40/46 (%87,0) |
 | NFR | 17 | 3/17 (%17,6) | 2/17 (%11,8) |
-| Tümü | 188 | 158/188 (%84,0) | 152/188 (%80,9) |
+| Tümü | 188 | 159/188 (%84,6) | 156/188 (%83,0) |
 
 | Genel sonuç | FR | DR | NFR | Toplam |
 | --- | ---: | ---: | ---: | ---: |
-| VERIFIED | 110 | 40 | 2 | 152 |
-| PARTIAL | 9 | 1 | 7 | 17 |
+| VERIFIED | 114 | 40 | 2 | 156 |
+| PARTIAL | 6 | 1 | 7 | 14 |
 | MISSING | 0 | 0 | 0 | 0 |
 | FAILED | 0 | 0 | 0 | 0 |
-| DEFERRED_UI | 1 | 0 | 0 | 1 |
+| DEFERRED_UI | 0 | 0 | 0 | 0 |
 | DEFERRED_INTEGRATION | 0 | 0 | 1 | 1 |
 | DEFERRED_OPERATIONS | 1 | 0 | 6 | 7 |
 | POLICY_DECISION | 1 | 0 | 1 | 2 |
 | SOURCE_CONFLICT | 3 | 5 | 0 | 8 |
 
-**Katman sayımı.** Backend 158/188. Arayüz sütununda 1 DEFERRED_UI, 16 PARTIAL, 47 VERIFIED, 124 — bulunur. “—” bağımsız ekran kabulü gerekmeyen satırdır. Tam doğrulama 140/188’den 152/188’e çıktı. [Ekranlar, testler ve sınırlar](frontend-4e-report.md)
+**Katman sayımı.** Backend 159/188. Arayüz sütununda 53 VERIFIED, 11 PARTIAL ve 124 bağımsız ekran gerektirmeyen satır var. Faz 4F’de tam doğrulama 152’den 156’ya çıktı. [Dört kapanışın kanıtı ve kalan 32 maddenin teslim planı](frontend-4f-report.md)
 
 ## Öncelikli bulgular ve kapanış kanıtı
 
@@ -42,7 +42,7 @@
 
 ## Açık satırların iş listesi
 
-Öncelik açık katmanın etkisine göredir. Ekran eksikliği için hedef Faz 4; finans ve mahremiyet kararı önceliklidir. Ayrı test gerektiren durumları ürün sahibi onayı kapatmaz.
+Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanın etkisine göredir. Ürün kararı, entegrasyon ve sistem doğrulaması için güncel faz dağılımı [teslim raporunda](frontend-4f-report.md) yer alır. Tablodaki önceki faz hedefleri ilgili çalışmanın başladığı dönemi gösterir.
 
 | Kimlik | Genel durum | Öncelik | Gerekçe | Sonraki işlem | Faz |
 | --- | --- | --- | --- | --- | --- |
@@ -55,12 +55,8 @@
 | FR-59 | POLICY_DECISION | P1 | Tavan onaylı kaynak sürümü bazında; revizyonlar arası birikimli sınır belirsiz. | Sürüm ve sözleşme tavanları arasından ürün kuralı seç. | V3 |
 | FR-106 | SOURCE_CONFLICT | P1 | Atanmamış fırsat kuyruğu için owner nullable. | DR-40 ve FR-114 ile sahiplik sözlüğünü uzlaştır. | V3 |
 | FR-115 | PARTIAL | P2 | Kritik akışlarda audit var; bütün eski olay yüklerinin alan minimizasyonu kanıtlanmadı. | Politika ile geçmiş alan erişimini ve saklamayı gözden geçir. | 6 |
-| FR-117 | PARTIAL | P2 | Yönetici ve finans onaylı süre düzeltmelerinin geçmişini okuyabilir. Genel denetim kaydı ekranı açık. | Diğer kayıt türlerinin yetkili denetim ekranını tamamla. | 4 |
-| FR-119 | PARTIAL | P2 | Satış hattı, takip ve lisans riski ekranları eklendi. Raporların ortak ekran kabulü açık. | Kalan raporları ilgili modül ekranlarına bağla. | 4 |
-| FR-120 | PARTIAL | P2 | Yayın ve QA dahil mevcut rapor ekranlarında yetkili CSV/PDF var. Kalan modüllerin ekran filtreleri açık. | Kalan raporlarda ekran filtresi ve nesne kapsamını doğrula. | 4 |
-| FR-121 | DEFERRED_OPERATIONS | P1 | Komut vadesi gelen fırsatı tekilleştiriyor; sürekli zamanlayıcı ve teslim izleme yok. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 4/6 |
-| FR-122 | PARTIAL | P2 | Ticari nesneler, test daveti ve yayın hazırlık bildirimi ilgili detaya açılıyor. Genel panel hedefleri ve kalan modüller açık. | Modül ekranlarıyla birlikte kalan hedefleri nesne yetkisine bağla. | 4 |
-| FR-123 | DEFERRED_UI | P2 | URL alanı ve bilinen sır biçimleri denetleniyor; sağlayıcıya özgü her hassas yol tanınamaz. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
+| FR-121 | DEFERRED_OPERATIONS | P1 | Altı olay ve ekran hedefleri doğrulandı. Düzenli zamanlayıcı ve teslim gözetimi açık. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 5/6 |
+| FR-123 | PARTIAL | P2 | Dosya ekranı doğrulandı. URL alanı ve bilinen sır biçimleri denetleniyor; sağlayıcıya özgü her hassas yol tanınamaz. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
 | DR-11 | SOURCE_CONFLICT | P1 | cost_snapshot mantıksal adı; PostgreSQL rate_snapshot_base ve cost_base kullanır. | Sözlüğü tekilleştir. | V3 |
 | DR-12 | SOURCE_CONFLICT | P1 | ER ve FR ek gider türü/tarih/iptal gerekçesi ister. | Zorunlu alanları birleştirilmiş sözlükte onayla. | V3 |
 | DR-16 | SOURCE_CONFLICT | P1 | Sözleşme toplamı net, vergi ve brüt alanlarına ayrılıyor. | Sürüm sözlüğünde tutarların anlamını onayla. | V3 |

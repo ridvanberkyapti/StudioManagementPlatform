@@ -1,5 +1,6 @@
 {% extends "shell.html" %}
 {% block heading %}Bildirimler{% endblock %}
+{% block actions %}<a href="?state=unread">{{ unread_count }} okunmamış bildirim</a>{% endblock %}
 {% block workspace %}
 <div class="surface">
   <form class="filter-bar" method="get" role="search">

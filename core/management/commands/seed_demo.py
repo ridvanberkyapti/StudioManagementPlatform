@@ -4,6 +4,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.urls import reverse
 
 from common.models import AuditEvent, File, Notification
 from common.services import execute_once
@@ -61,7 +62,7 @@ class Command(BaseCommand):
         scoped(File, "file", name="Örnek açıklama", kind="document", visibility="internal",
                external_url="https://studio.example.invalid/demo.txt", owner_member=actors[Role.ADMIN])
         scoped(Notification, "notice", recipient_member=actors[Role.MEMBER], event_key="demo.task",
-               message="Örnek görev oluşturuldu.", target_path="/")
+               message="Örnek görev oluşturuldu.", target_path=reverse("notification_detail",args=[org.pk,demo_id("notice")]))
 
         def record_demo_event():
             event = scoped(AuditEvent, "event", actor_member=actors[Role.ADMIN], action="demo.seed",

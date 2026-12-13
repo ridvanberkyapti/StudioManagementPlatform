@@ -109,3 +109,7 @@ dialog p { margin: 12px 0 20px; }
 .pipeline-stages a { display: grid; gap: .4rem; padding: .75rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; text-decoration: none; }
 .pipeline-stages a:hover, .pipeline-stages a:focus-visible { border-color: var(--accent); text-decoration: underline; }
 .pipeline-stages strong { font-size: 1.4rem; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .75rem; }
+.report-item { display: grid; gap: .35rem; padding: 1rem; color: var(--ink); text-decoration: none; }
+.report-item span { color: var(--muted); }
+.report-item:hover, .report-item:focus-visible { border-color: var(--accent); }

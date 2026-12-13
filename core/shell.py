@@ -34,7 +34,10 @@ MODULES = (
     ("Test davetlerim", "task", "tester_portal", ("tester",)),
     ("Varlık kütüphanesi", "folder", "asset_catalog", ("admin", "project_manager", "member")),
     ("Satış fırsatları", "team", "opportunities", ("admin", "sales", "finance", "project_manager")),
-    ("Raporlar", "grid", None, ("admin", "finance", "project_manager", "sales")),
+    ("Rapor merkezi", "grid", "report_center", ("admin", "finance", "project_manager", "sales", "member")),
+    ("Dosyalar", "folder", "files", tuple(ROLE_LABELS)),
+    ("Denetim kayıtları", "task", "audit", ("admin","finance")),
+    ("Profil ve ayarlar", "menu", "settings", tuple(ROLE_LABELS)),
     ("Stüdyo ayarları", "menu", "studio", ("admin",)),
 )
 

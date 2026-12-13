@@ -1,0 +1,5 @@
+{% extends "shell.html" %}
+{% block heading %}Rapor merkezi{% endblock %}
+{% block workspace %}<nav class="report-grid" aria-label="Yetkili raporlar">
+{% for item in families %}<a class="surface report-item" href="{{ item.url }}"><strong>{{ item.label }}</strong><span>{{ item.description }}</span></a>{% endfor %}
+</nav>{% endblock %}

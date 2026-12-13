@@ -1,0 +1,6 @@
+{% extends "work/page.html" %}
+{% block workspace %}
+<dl class="work-facts"><div><dt>Ad soyad</dt><dd>{{ user.full_name }}</dd></div><div><dt>E-posta</dt><dd>{{ user.email }}</dd></div>
+<div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div><div><dt>Rol</dt><dd>{{ role_name }}</dd></div>
+<div><dt>Saat dilimi</dt><dd>{{ member.organization.timezone }}</dd></div><div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div></dl>
+{% endblock %}

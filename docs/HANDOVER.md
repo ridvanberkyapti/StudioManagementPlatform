@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 13 Aralık 2026 · Faz 4F devri
+
+Rapor merkezi, bildirimler, dosya bağlantıları, denetim ve ayarlar Piksel kabuğuna bağlıdır. Raporlar modül servislerine gider. Bildirim detayı hedefin güncel yetkisini, dosya kütüphanesi müşterinin kanıt paylaşımını ve testçinin etkin katılımını denetler. Denetim ekranı yönetici ve finans rolünde salt okunurdur.
+
+Teslim etiketi `phase-4f-complete`. Gerçek PostgreSQL üzerinde 146/146 test ve izole Chrome'da 3/3 senaryo geçti. 156/188 gereksinim doğrulandı. Kalıcı veri özeti Faz 4E ile aynı. Katalogda 46 iş tablosu ve 25 proje migration'ı var, bekleyen migration sıfır. Demo adresi [127.0.0.1:8006](http://127.0.0.1:8006/), veri hedefi `studio_demo_4c`. [Başlatma komutları, ekran kanıtları ve kalan 32 gereksinim](frontend-4f-report.md)
+
 ## 13 Aralık 2026 · Faz 4E devri
 
 Katalog, sürüm, lisans ve proje kullanım ekranları `assets/screens.py`; firma, kişi, fırsat, materyal, takip ve satış hattı ekranları `crm/screens.py` içindedir. PostgreSQL servisleri ve AQ-05/AQ-06 kullanılır. Kapsam FR-92–114 ve DR-34–42. Kaynak farkları FR-106, DR-37 ve DR-40’ta devam eder.

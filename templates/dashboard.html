@@ -14,6 +14,7 @@
     {% if excess %}<p><a href="{% url 'team' %}?week={{ week|date:'Y-m-d' }}&amp;sort=excess">{{ excess }} ekip üyesinde haftalık kapasite aşımı var.</a></p>{% endif %}
     {% if missing %}<p><a href="{% url 'times' %}?rate=missing">{{ missing }} çalışma kaydının maliyet tarifesi eksik.</a></p>{% endif %}
     {% for n in notices %}<p>{% include "ui/notice.html" %}</p>{% endfor %}
+    <a href="{% url 'inbox' %}">Bildirim merkezini aç</a>
     {% if not overdue and not excess and not missing and not notices and not review_count %}{% include "ui/empty.html" with text="Şu anda bekleyen bir uyarı yok." %}{% endif %}
   </section>
   {% if capacity != None %}<section id="team"><h2>{% include "icon.html" with i="team" %} <a href="{% url 'team' %}">Haftalık kapasite</a></h2><small>{{ week|date:"d F Y" }} haftası · plan / kapasite</small>

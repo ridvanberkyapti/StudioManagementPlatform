@@ -1,5 +1,17 @@
 # Faz 4 için ekran ve backend envanteri
 
+## 13 Aralık 2026 · Ortak ekranlar
+
+| Giriş | Kapsam | Kullanıcı işlemi |
+| --- | --- | --- |
+| `/raporlar/` | Yönetici, finans, proje yöneticisi, üye ve satış için yetkili raporlar | Dokuz aile arasından seçim, gerekiyorsa proje seçimi, modül ekranında filtre ve yetkili CSV/PDF. |
+| `/bildirimler/` | Seçili organizasyonun alıcısı | Arama, okunma filtresi ve sayısı, sıralama, sayfalama, okundu işlemi, güncel yetkiyle kayda geçiş. |
+| `/dosyalar/` | Yedi rol için sahiplik, proje, teslimat paylaşımı veya test katılımından gelen kapsam | Bağlantı ve sürümü inceleme. Yetkili kullanıcıya oluşturma ve arşivleme. Proje detayından dosya filtresine geçiş. |
+| `/denetim/` | Yönetici ve finans, seçili stüdyo | İşlem/kullanıcı/kayıt türü/tarihe göre arama, izinli değerlerle olay detayı. |
+| `/ayarlar/` | Etkin üyelik | Profil ve stüdyo bilgileri, tema seçimi. Yöneticiye mevcut stüdyo ve üyelik ekranları. |
+
+Yedi rolün yan menü bağlantıları HTTP testinde açıldı. Masaüstünde rapor ve denetim, mobilde bildirim akışı gerçek Chrome ile sınandı. Kapsamlı görsel regresyon ve erişilebilirlik doğrulaması Faz 6'da. [Ekran görüntüleri ve sonuçlar](frontend-4f-report.md)
+
 ## 13 Aralık 2026 · Varlık kütüphanesi ve Publisher CRM
 
 | Giriş | Rol ve kapsam | Çalışan işlemler |

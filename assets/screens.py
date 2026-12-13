@@ -244,4 +244,6 @@ def risks(request):
     return show(request,"Lisans riskleri",filters=filters,page=page_links(page),columns=["Varlık / sürüm","Güncel lisans","Sahip","İzin kaydı","Kullanılan projeler"],
                 rows=[[link(r["name"]+" · "+r["version_label"],"asset_version",r["version_id"]),STATUS[r["reuse_status"]],r["owner"],
                        "Var" if r["permission_recorded"] else "Yok",", ".join(p["project"] for p in r["projects"])] for r in page],
+                actions=[link(fmt.upper()+" indir","export_report",request.studio.organization_id,"licenses",fmt,
+                              status=filters.values.get("status") or "") for fmt in ("csv","pdf")] if not filters.errors else [],
                 trail=[link("Katalog","asset_catalog")])

@@ -97,19 +97,11 @@ def command(*roles):
                         if isinstance(row, Decision):
                             message = {"accept": "Müşteri kabul kararı verdi.", "reject": "Müşteri ret kararı verdi.",
                                        "revision_required": "Müşteri teslimat için revizyon istedi."}[row.choice]
-                        manager_id = self.project.manager_member_id if self.project else None
-                        linked = set()
-                        if method.__name__ == "submit" and row.deliverable.client_visible:
-                            linked = recipients - {self.actor.pk, manager_id}
-                        elif method.__name__ in ("send_version","send_quote","new_request"):
-                            linked = recipients
-                        elif isinstance(row, Decision):
-                            linked = {manager_id}
                         def notify():
                             for recipient in recipients:
                                 Notification.objects.get_or_create(
                                     organization_id=org, recipient_member_id=recipient, event_key=str(audit.pk),
-                                    defaults={"message": message, **(notification_target(org) if recipient in linked else {"target_path":"/panel/"})},
+                                    defaults={"message": message, **notification_target(org)},
                                 )
                         transaction.on_commit(notify, robust=True)
                         return {"id": str(row.pk), "status": state}

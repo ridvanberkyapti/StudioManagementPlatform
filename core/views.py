@@ -45,6 +45,7 @@ def inbox(request):
     if member is None:
         raise PermissionDenied
     rows = Notification.objects.filter(organization_id=member.organization_id, recipient_member=member)
+    context["unread_count"] = rows.filter(read_at__isnull=True).count()
     query = request.GET.get("q", "").strip()[:160]
     status = request.GET.get("state", "all")
     order = request.GET.get("sort", "newest")

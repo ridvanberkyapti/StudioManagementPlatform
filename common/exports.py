@@ -43,9 +43,17 @@ def report_rows(user, org, report, params):
     if report == "capacity":
         return weekly_capacity(user,org,date.fromisoformat(params["week"]))
     if report == "licenses":
-        return license_risks(user,org)
+        rows = license_risks(user,org)
+        status = params.get("status")
+        if status and status not in ("allowed","restricted","unknown"):
+            raise ValueError
+        return [r for r in rows if not status or r["reuse_status"]==status]
     if report == "pipeline":
-        return pipeline(user,org)
+        rows = pipeline(user,org)
+        stage = params.get("stage")
+        if stage and stage not in ("identified","contacted","materials_sent","meeting","proposal","won","lost","paused"):
+            raise ValueError
+        return [r for r in rows if not stage or r["stage"]==stage]
     raise Http404
 
 
@@ -59,7 +67,7 @@ def display(value):
 @require_GET
 def export_report(request, org, report, fmt):
     selected = request.session.get("studio_org")
-    if report == "receivables" and selected and selected != str(org):
+    if selected and selected != str(org):
         raise PermissionDenied("Rapora erişmek için ilgili stüdyoyu seçin.")
     if fmt not in ("csv","pdf"):
         raise Http404

@@ -40,6 +40,7 @@ def project_team_links(request, project):
     from core.access import financial_projects
     role=request.studio.role
     links=[link("Genel bakış","project",project.pk)]
+    links.append(link("Dosyalar","files",project=project.pk))
     if role in TASK_ROLES:
         links.append(link("Kullanılan varlıklar","asset_catalog",project=project.pk))
     if role in ("admin","finance","sales","project_manager"):

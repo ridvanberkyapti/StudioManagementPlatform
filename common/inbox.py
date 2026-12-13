@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
+from uuid import UUID
 from common.models import AuditEvent, Notification
 from core.access import client_project_ids, require_membership
 from costing.models import TimeEntry
@@ -30,8 +31,9 @@ def mark_read(request,org,pk):
         html_workspace(request,member)
         if request.POST.get("workspace_id") != str(org):
             raise PermissionDenied
-        if notice.target_path == reverse("notification_detail",args=[org,pk]):
-            resolve_notice(request,member,notice)
+    if request.session.get("studio_org") not in (None,str(org)):
+        raise PermissionDenied
+    resolve_notice(request,member,notice)
     if notice.read_at is None:
         Notification.objects.filter(pk=pk,read_at=None).update(read_at=timezone.now(),updated_at=timezone.now())
     return redirect("inbox") if html else JsonResponse({"read":True})
@@ -49,6 +51,8 @@ def html_workspace(request,member):
 @require_GET
 def detail(request,org,pk):
     member,notice = recipient(request.user,org,pk)
+    if request.session.get("studio_org") not in (None,str(org)):
+        raise PermissionDenied
     if request.get_preferred_type(["application/json","text/html"]) == "text/html":
         context = html_workspace(request,member)
         data,target = resolve_notice(request,member,notice)
@@ -66,17 +70,28 @@ def resolve_notice(request,member,notice):
     request.studio = member
     target_url = None
     key = notice.event_key
-    if key.startswith("crm.followup:"):
+    if key=="demo.task":
+        from core.access import accessible_tasks
+        event = get_object_or_404(AuditEvent,organization_id=org,action="demo.seed",request_id="demo-2a",entity_type="task")
+        task = get_object_or_404(accessible_tasks(request.user,org),pk=event.entity_id)
+        data = {"task":task.pk}
+        target_url = reverse("task",args=[task.pk])
+    elif key.startswith("crm.followup:"):
         if member.role not in ("admin","sales"):
             raise PermissionDenied
-        row = get_object_or_404(Opportunity,pk=key.split(":")[1],organization_id=org,owner_member=member)
+        try:
+            opportunity_id = UUID(key.split(":")[1])
+        except ValueError:
+            raise Http404 from None
+        row = get_object_or_404(Opportunity,pk=opportunity_id,organization_id=org,owner_member=member)
         data = {"opportunity":row.pk,"title":row.title,"stage":row.stage}
         target_url = reverse("opp",args=[row.pk])
     else:
-        from uuid import UUID
         try:
             event_id = UUID(key.removeprefix("costing:"))
         except ValueError:
+            if notice.target_path in ("/panel/","/"):
+                return {"notice":notice.pk},None
             raise Http404 from None
         event = get_object_or_404(AuditEvent,pk=event_id,organization_id=org)
         scope = {"pk":event.entity_id,"organization_id":org}
@@ -128,5 +143,12 @@ def resolve_notice(request,member,notice):
             data={"release":item.pk,"project":item.project_id,"state":item.state}
             target_url = reverse("release",args=[item.pk])
         else:
-            raise Http404
+            from common.notice_targets import commercial_target, production_target
+            if event.action.startswith("contracts."):
+                target_url = commercial_target(request,event)
+            elif event.action.startswith(("qa.","releases.","release.")):
+                target_url = production_target(request,event)
+            if target_url is None and notice.target_path!="/panel/":
+                raise Http404
+            data = {"notice":notice.pk}
     return data,target_url
