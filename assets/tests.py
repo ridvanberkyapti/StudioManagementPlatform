@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from assets.models import Asset, AssetTag, AssetVersion, Tag
 from assets.reports import license_risks
@@ -61,6 +62,27 @@ class AssetTests(TestCase):
         audit = AuditEvent.objects.get(action="asset.license", request_id="decision")
         self.assertEqual(audit.before_json["reuse_status"],"unknown")
         self.assertEqual(audit.after_json["reuse_status"],"allowed")
+
+    def test_license_audit_omits_addresses_and_private_notes(self):
+        private = {"source_url": "https://example.invalid/private", "restrictions_text": "Sentetik özel koşul",
+                   "client_permission_note": "Sentetik iletişim notu"}
+        self.lib.review_license(self.v, "first-review", **private)
+        self.lib.review_license(self.v, "revised", **dict.fromkeys(private, ""))
+        for event in AuditEvent.objects.filter(action="asset.license"):
+            self.assertEqual(event.after_json["fields"], sorted(private))
+            for value in private.values():
+                self.assertNotIn(value, str([event.before_json, event.after_json]))
+
+    def test_history_screen_filters_and_pages_versions(self):
+        second = self.lib.add_version(self.asset,"second",version_label="İkinci",file_id=self.file.pk)
+        self.client.force_login(self.admin.user)
+        url = reverse("asset",args=[self.asset])
+        page = self.client.get(url,{"sort":"-created_at","page_size":1})
+        self.assertContains(page,reverse("asset_version",args=[second]))
+        self.assertNotContains(page,reverse("asset_version",args=[self.v]))
+        self.assertContains(self.client.get(url,{"sort":"-created_at","page_size":1,"page":2}),
+                            reverse("asset_version",args=[self.v]))
+        self.assertContains(self.client.get(url,{"q":"Eşleşmeyen sürüm"}),"Bu seçimle eşleşen kayıt yok.")
 
     def test_scoped_catalog_archive_and_history(self):
         tag = self.lib.create_tag("UnitY","tag")

@@ -6,11 +6,11 @@ WITH scope AS (
         sum(t.cost_base) FILTER (WHERE t.status = 'approved') AS labor,
         count(*) FILTER (WHERE t.status <> 'approved') AS pending_entries,
         count(*) FILTER (WHERE t.status = 'submitted') AS awaiting_approval,
-        count(*) FILTER (WHERE t.status <> 'approved' AND NOT EXISTS (
-            SELECT 1 FROM cost_rates r WHERE r.member_id=t.member_id
-            AND daterange(r.valid_from,r.valid_to,'[)') @> t.work_date
-        )) AS missing_rate_entries
+        count(*) FILTER (WHERE t.status <> 'approved' AND r.id IS NULL) AS missing_rate_entries
     FROM time_entries t JOIN scope s ON s.id=t.project_id
+    -- The rate exclusion constraint permits at most one match for each work day.
+    LEFT JOIN cost_rates r ON r.member_id=t.member_id
+        AND daterange(r.valid_from,r.valid_to,'[)') @> t.work_date
     GROUP BY t.project_id
 ), external AS (
     SELECT e.project_id, sum(e.amount_base) AS expenses

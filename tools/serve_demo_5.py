@@ -10,4 +10,9 @@ if __name__ == "__main__":
     verify_target()
     settings.SESSION_COOKIE_NAME = "studio_5_session"
     settings.CSRF_COOKIE_NAME = "studio_5_csrf"
-    call_command("runserver", "127.0.0.1:8007", use_reloader=False, insecure_serving=True)
+    port = int(os.getenv("PIKSEL_DEMO_PORT","8007"))
+    settings.ACCOUNT_PUBLIC_ORIGIN = f"http://127.0.0.1:{port}"
+    if port != 8007:
+        settings.SESSION_COOKIE_NAME = f"studio_demo_{port}_session"
+        settings.CSRF_COOKIE_NAME = f"studio_demo_{port}_csrf"
+    call_command("runserver", f"127.0.0.1:{port}", use_reloader=False, insecure_serving=True)

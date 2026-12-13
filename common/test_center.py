@@ -168,6 +168,27 @@ class CommonScreens(TestCase):
                 with self.subTest(role=role,link=item["label"]):
                     self.assertEqual(self.client.get(item["url"]).status_code,200)
 
+    def test_server_permissions_after_switch_and_revocation(self):
+        from common.models import IdempotencyRecord
+        from core.models import Party
+        for role in ("admin","finance","project_manager","member","sales","client","tester"):
+            with self.subTest(role=role):
+                member = self.login(role)
+                can_sell = role in ("admin","sales")
+                self.assertEqual(self.get("crm_pipeline").status_code,200 if can_sell else 403)
+                self.assertEqual(self.get("export_report",self.org,"pipeline","json").status_code,
+                                 200 if can_sell else 403)
+                before = (Party.objects.count(),AuditEvent.objects.count(),IdempotencyRecord.objects.count())
+                result = self.client.post(reverse("import_parties"),{"workspace_id":self.foreign.pk,"step":"confirm"})
+                self.assertEqual(result.status_code,403)
+                if not can_sell:
+                    self.assertEqual(self.client.post(reverse("import_parties"),{"workspace_id":self.org}).status_code,403)
+                Membership.objects.filter(pk=member.pk).update(active=False)
+                self.assertEqual(self.get("settings").status_code,403)
+                self.assertEqual(self.get("export_report",self.org,"pipeline","json").status_code,403)
+                self.assertEqual(before,(Party.objects.count(),AuditEvent.objects.count(),IdempotencyRecord.objects.count()))
+                Membership.objects.filter(pk=member.pk).update(active=True)
+
     def test_license_and_pipeline_export_filters_match_screens(self):
         call_command("demo_phase2e",stdout=StringIO())
         self.login("admin")

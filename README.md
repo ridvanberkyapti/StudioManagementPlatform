@@ -1,5 +1,7 @@
 # Oyun Stüdyosu Yönetim Platformu
 
+Güncel Faz 6B demosu [127.0.0.1:8008](http://127.0.0.1:8008/) adresindedir. Sentetik demo hesapları Git dışında tutulan `.env.demo-4c` dosyasında bulunur. [Yerel denetim, yeniden başlatma ve açık gereksinimler](docs/phase-6b-report.md)
+
 ## İlk yönetici ve kullanıcı davetleri
 
 Yetkili işletim sorumlusu ilk yöneticiyi yerel konsolda `.\.venv\Scripts\python.exe manage.py bootstrap_platform` ile kurar. Sonraki kullanıcılar **Üyeler** ekranından davet edilir ve ilk parolalarını kendileri belirler. Yerel test mekanizması e-postayı bellekte tutar. [Kurulum, davet yenileme ve e-posta değişikliği](docs/phase-6a-report.md)

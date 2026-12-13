@@ -1,5 +1,9 @@
 # İlerleme kaydı · 13 Aralık 2026
 
+## Faz 6B · Yerel sistem denetimi
+
+Yetki ve audit regresyonları, sayfalama, rol pilotu, Chrome denetimi ve kurtarma tatbikatı tamamlandı. Son tam paket 171/171. İzlenebilirlik 179/188. [Sonuç ve açık maddeler](phase-6b-report.md)
+
 ## 13 Aralık 2026 · Faz 6A
 
 Kontrollü ilk yönetici kurulumu, davet/parola belirleme, sahip doğrulamalı profil değişikliği, etkisiz proje yöneticisi uyarısı ve aşamaya bağlı CRM sorumluluğu kabul edildi. Maliyet tarifesi seçim tarihi test edildi, dört veri sözlüğü farkı uzlaştırıldı. PostgreSQL tam paketinde 168/168, 11 yeni test ve 11 gereksinim kapanışı. Kalıcı ortamda iki migration uygulandı, 46 iş tablosunun verisi korundu. [Sonuçlar ve kalan 21 gereksinim](phase-6a-report.md)

@@ -73,8 +73,12 @@ def directory_detail(request,pk,contact=False):
     events = tenant(request,AuditEvent).filter(entity_type=obj._meta.db_table,entity_id=pk).order_by("-created_at")
     related = [link(c.name,"contact",c.pk) for c in tenant(request,Contact).filter(party=party).order_by("name","id")] if not contact else []
     labels = {"crm.party":"Firma oluşturuldu","crm.party_edit":"Firma düzenlendi","crm.contact":"Kişi oluşturuldu","crm.contact_edit":"Kişi düzenlendi"}
-    return show(request,obj.name,facts=facts,related=related,actions=actions,columns=["Kayıt geçmişi","İşlem"],
-                rows=[[e.created_at,labels.get(e.action,e.action)] for e in events],trail=[link("Firmalar","parties")])
+    filters=ListFilter(request,{"action":choice("İşlem",labels.items(),required=False)},[("-created_at","En yeni"),("created_at","En eski")])
+    if filters.values.get("action"):
+        events=events.filter(action=filters.values["action"])
+    return listing(request,obj.name,events,filters,filters.values.get("sort") or "-created_at",["Kayıt geçmişi","İşlem"],
+                   lambda e:[e.created_at,labels.get(e.action,e.action)],facts=facts,related=related,actions=actions,
+                   trail=[link("Firmalar","parties")])
 
 
 @screen("opportunities", SALES,write=True)

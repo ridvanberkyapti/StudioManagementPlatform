@@ -2,7 +2,7 @@
 {% block workspace %}
 <form method="post" enctype="multipart/form-data" class="surface work-form">
   {% csrf_token %}<input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
-  <label for="party-file">Firma dosyası</label>
+  <label for="party-file">Firma dosyası <span aria-hidden="true">*</span></label>
   <p id="file-guide" class="work-note">En fazla 200 firma içeren bir JSON listesi veya tek sayfalı Excel (.xlsx) seçin. Dosya boyutu en çok 512 KiB olabilir.</p>
   <details><summary>Dosya biçimi ve firma türleri</summary><p>Firma adını <code>name</code>, türünü <code>kind</code> alanına yazın. Tür için <code>client</code>, <code>publisher</code>, <code>supplier</code>, <code>studio</code> veya <code>other</code> kullanın.</p></details>
   <input id="party-file" name="file" type="file" accept=".json,.xlsx" required aria-describedby="file-guide">

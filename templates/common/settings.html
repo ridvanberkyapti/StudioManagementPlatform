@@ -5,7 +5,7 @@
 <div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div><div><dt>Rol</dt><dd>{{ role_name }}</dd></div>
 <div><dt>Saat dilimi</dt><dd>{{ member.organization.timezone }}</dd></div><div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div></dl>
 {% if google_enabled %}<form method="post" action="{% url 'google_start' %}" class="surface work-form">{% csrf_token %}
-<input type="hidden" name="mode" value="link"><label for="confirm-password">Google hesabını bağlamak için Piksel parolanız</label>
+<input type="hidden" name="mode" value="link"><label for="confirm-password">Google hesabını bağlamak için Piksel parolanız <span aria-hidden="true">*</span></label>
 <input id="confirm-password" type="password" name="password" required autocomplete="current-password">
 <button class="btn secondary">Google hesabımı bağla</button></form>{% endif %}
 {% endblock %}

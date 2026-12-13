@@ -98,12 +98,13 @@ class AssetLibrary(OrganizationCommands):
         def review(actor):
             lic = AssetLicense.objects.select_for_update().get(asset_version_id=version_id, organization_id=self.organization_id)
             authorize(actor)
-            before = {k: getattr(lic, k) for k in changes}
+            audit_keys = changes.keys() & {"owner_party_id", "reuse_status", "license_file_id", "client_permission_file_id"}
+            before = {k: getattr(lic, k) for k in audit_keys}
             for key, value in changes.items():
                 setattr(lic, key, value)
             lic.reviewed_by, lic.reviewed_at = actor, timezone.now()
             lic.save()
-            return lic, before, changes
+            return lic, before, {"fields": sorted(changes), **{k: getattr(lic, k) for k in audit_keys}}
         return self.command(MANAGERS, "asset.license", request_id, [version_id, changes], review, authorize)
 
     def link(self, project_id, version_id, request_id, *, purpose, exception_reason=""):
@@ -171,8 +172,11 @@ class AssetLibrary(OrganizationCommands):
         return list(assets.order_by("name","id").values("id","name","description","category","visibility","updated_at")[offset:offset+page_size])
 
     def history(self, asset_id):
-        return list(self._versions(self.member(READERS)).filter(asset_id=asset_id).order_by("created_at","id")
-                    .values("id","version_label","engine","compatibility_note","notes"))
+        return list(self.history_rows(asset_id))
+
+    def history_rows(self, asset_id):
+        return self._versions(self.member(READERS)).filter(asset_id=asset_id).order_by("created_at","id").values(
+            "id","version_label","engine","compatibility_note","notes")
 
     def version_detail(self, version_id):
         actor = self.member(READERS)

@@ -94,11 +94,15 @@ def detail(request, pk):
             actions.append(link("Sürüm ekle", "asset_version_new", pk))
         if request.studio.role == "admin":
             actions.extend([link("Düzenle","asset_edit",pk), link("Etiketleri yönet","asset_tags",pk), link("Arşivle","asset_archive",pk)])
-    versions = lib.history(pk)
-    return show(request, asset.name, facts=[("Kategori", CATEGORIES[asset.category]), ("Açıklama",asset.description),
+    versions = lib.history_rows(pk)
+    filters = ListFilter(request,{"q":search("Sürüm etiketi")},[("created_at","İlk sürüm"),("-created_at","Son sürüm")])
+    if filters.values.get("q"):
+        versions = versions.filter(version_label__icontains=filters.values["q"])
+    return listing(request, asset.name, versions, filters, filters.values.get("sort") or "created_at",
+                ["Sürüm geçmişi","Motor","Uyumluluk","Sürüm notları"],
+                lambda v:[link(v["version_label"],"asset_version",v["id"]),v["engine"],v["compatibility_note"],v["notes"]],
+                facts=[("Kategori", CATEGORIES[asset.category]), ("Açıklama",asset.description),
                 ("Etiketler", ", ".join(tags)), ("Paylaşım sınıfı",VISIBILITY[asset.visibility]), ("Durum","Arşiv" if asset.archived_at else "Etkin")],
-                columns=["Sürüm geçmişi","Motor","Uyumluluk","Sürüm notları"],
-                rows=[[link(v["version_label"],"asset_version",v["id"]),v["engine"],v["compatibility_note"],v["notes"]] for v in versions],
                 actions=actions, trail=[link("Varlık kütüphanesi","asset_catalog")])
 
 
@@ -163,10 +167,14 @@ def version(request, pk):
             for f in accessible_files(request).filter(pk__in=ids):
                 related.append({"label":f.name,"url":f.external_url})
     usage = ProjectAsset.objects.filter(asset_version=v,project__in=projects(request)).select_related("project","checked_by__user")
-    return show(request,f"{v.asset.name} · {v.version_label}",facts=facts,related=related,actions=actions,
-                trail=[link(v.asset.name,"asset",v.asset_id)],columns=["Proje","Amaç","Bağlandığında","Güncel","İstisna gerekçesi","Kontrol eden","Tarih"],
-                rows=[[link(u.project.code,"project",u.project_id),u.purpose,STATUS[u.status_at_check],STATUS[license.reuse_status],
-                       u.exception_reason,u.checked_by.user.full_name,u.checked_at] for u in usage.order_by("project__code")])
+    filters = ListFilter(request,{"q":search("Proje kodu")},[("project__code","Proje kodu"),("-checked_at","Son kontrol")])
+    if filters.values.get("q"):
+        usage = usage.filter(project__code__icontains=filters.values["q"])
+    return listing(request,f"{v.asset.name} · {v.version_label}",usage,filters,filters.values.get("sort") or "project__code",
+                ["Proje","Amaç","Bağlandığında","Güncel","İstisna gerekçesi","Kontrol eden","Tarih"],
+                lambda u:[link(u.project.code,"project",u.project_id),u.purpose,STATUS[u.status_at_check],STATUS[license.reuse_status],
+                          u.exception_reason,u.checked_by.user.full_name,u.checked_at],
+                facts=facts,related=related,actions=actions,trail=[link(v.asset.name,"asset",v.asset_id)])
 
 
 def can_review(request,v):

@@ -1,5 +1,9 @@
 # StudioManagementPlatform · Proje devri
 
+## 13 Aralık 2026 · Faz 6B denetimi
+
+171/171 PostgreSQL testi, 179/188 doğrulanmış gereksinim. 46 iş tablosu ve 57 fiziksel tablo korundu. Kalıcı şema değişmedi. Ayrı ortamda RLS pilotu ve tam geri yükleme geçti. Güncel sentetik demo 8008 portundadır. Açık maddeler NFR-01, NFR-07, NFR-16 ve önceki altı politika/sağlayıcı maddesidir. [Kabul ve devir](phase-6b-report.md) · [Yük ölçümleri](phase-6b-performance.md) · [Kurtarma](phase-6b-recovery.md)
+
 ## 13 Aralık 2026 · Faz 6A devri
 
 Yerel kabul etiketi `phase-6a-complete`. Ayrılmış PostgreSQL test veritabanında **168/168** test geçti. Kalıcı `studio_management` üzerinde 46 iş tablosu, 57 fiziksel tablo ve bekleyen sıfır migration var. 26 iş uygulaması ve 2 entegrasyon migration’ı uygulanmış durumda. 46 tablonun veri özeti korundu.
