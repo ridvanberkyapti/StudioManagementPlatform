@@ -1,27 +1,27 @@
 # Gereksinim kapsamı ve açıklar
 
-12 Aralık 2026. Faz 4D sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+13 Aralık 2026. Faz 4E sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
-| FR | 125 | 115/125 (%92,0) | 98/125 (%78,4) |
+| FR | 125 | 115/125 (%92,0) | 110/125 (%88,0) |
 | DR | 46 | 40/46 (%87,0) | 40/46 (%87,0) |
 | NFR | 17 | 3/17 (%17,6) | 2/17 (%11,8) |
-| Tümü | 188 | 158/188 (%84,0) | 140/188 (%74,5) |
+| Tümü | 188 | 158/188 (%84,0) | 152/188 (%80,9) |
 
 | Genel sonuç | FR | DR | NFR | Toplam |
 | --- | ---: | ---: | ---: | ---: |
-| VERIFIED | 98 | 40 | 2 | 140 |
+| VERIFIED | 110 | 40 | 2 | 152 |
 | PARTIAL | 9 | 1 | 7 | 17 |
 | MISSING | 0 | 0 | 0 | 0 |
 | FAILED | 0 | 0 | 0 | 0 |
-| DEFERRED_UI | 13 | 0 | 0 | 13 |
+| DEFERRED_UI | 1 | 0 | 0 | 1 |
 | DEFERRED_INTEGRATION | 0 | 0 | 1 | 1 |
 | DEFERRED_OPERATIONS | 1 | 0 | 6 | 7 |
 | POLICY_DECISION | 1 | 0 | 1 | 2 |
 | SOURCE_CONFLICT | 3 | 5 | 0 | 8 |
 
-**Katman sayımı.** Backend 158/188. Arayüz sütununda 14 DEFERRED_UI, 16 PARTIAL, 34 VERIFIED, 124 — bulunur. “—” bağımsız ekran kabulü gerekmeyen satırdır. Tam doğrulama 127/188’den 140/188’e çıktı. [Ekranlar, testler ve sınırlar](frontend-4d-report.md)
+**Katman sayımı.** Backend 158/188. Arayüz sütununda 1 DEFERRED_UI, 16 PARTIAL, 47 VERIFIED, 124 — bulunur. “—” bağımsız ekran kabulü gerekmeyen satırdır. Tam doğrulama 140/188’den 152/188’e çıktı. [Ekranlar, testler ve sınırlar](frontend-4e-report.md)
 
 ## Öncelikli bulgular ve kapanış kanıtı
 
@@ -53,22 +53,10 @@
 | FR-23 | SOURCE_CONFLICT | P1 | Sahipsiz aktif proje mevcut NOT NULL yöneticisiyle temsil edilemiyor. | Etkisiz yöneticinin uyarı anlamını ürün sahibiyle belirle. | V3 |
 | FR-35 | SOURCE_CONFLICT | P1 | Onay saatinde snapshot alınırken çalışma gününün tarifesi seçiliyor. | Tarife seçim tarihini yazılı karara bağla. | V3 |
 | FR-59 | POLICY_DECISION | P1 | Tavan onaylı kaynak sürümü bazında; revizyonlar arası birikimli sınır belirsiz. | Sürüm ve sözleşme tavanları arasından ürün kuralı seç. | V3 |
-| FR-92 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-94 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-95 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-98 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-102 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-103 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-104 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-106 | SOURCE_CONFLICT | P1 | Atanmamış fırsat kuyruğu için owner nullable. | DR-40 ve FR-114 ile sahiplik sözlüğünü uzlaştır. | V3 |
-| FR-108 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-109 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-111 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-112 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
-| FR-114 | DEFERRED_UI | P2 | Modülün tam kullanıcı akışı ekranda eksik. | Ekran envanterindeki izin, form ve durum kabulünü uygula. | 4 |
 | FR-115 | PARTIAL | P2 | Kritik akışlarda audit var; bütün eski olay yüklerinin alan minimizasyonu kanıtlanmadı. | Politika ile geçmiş alan erişimini ve saklamayı gözden geçir. | 6 |
 | FR-117 | PARTIAL | P2 | Yönetici ve finans onaylı süre düzeltmelerinin geçmişini okuyabilir. Genel denetim kaydı ekranı açık. | Diğer kayıt türlerinin yetkili denetim ekranını tamamla. | 4 |
-| FR-119 | PARTIAL | P2 | Maliyet, kapasite, ticari, yayın ve test raporları çalışıyor. Satış ekranı açık. | Kalan raporları ilgili modül ekranlarına bağla. | 4 |
+| FR-119 | PARTIAL | P2 | Satış hattı, takip ve lisans riski ekranları eklendi. Raporların ortak ekran kabulü açık. | Kalan raporları ilgili modül ekranlarına bağla. | 4 |
 | FR-120 | PARTIAL | P2 | Yayın ve QA dahil mevcut rapor ekranlarında yetkili CSV/PDF var. Kalan modüllerin ekran filtreleri açık. | Kalan raporlarda ekran filtresi ve nesne kapsamını doğrula. | 4 |
 | FR-121 | DEFERRED_OPERATIONS | P1 | Komut vadesi gelen fırsatı tekilleştiriyor; sürekli zamanlayıcı ve teslim izleme yok. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 4/6 |
 | FR-122 | PARTIAL | P2 | Ticari nesneler, test daveti ve yayın hazırlık bildirimi ilgili detaya açılıyor. Genel panel hedefleri ve kalan modüller açık. | Modül ekranlarıyla birlikte kalan hedefleri nesne yetkisine bağla. | 4 |

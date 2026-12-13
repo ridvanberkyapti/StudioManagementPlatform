@@ -1,5 +1,17 @@
 # Faz 4 için ekran ve backend envanteri
 
+## 13 Aralık 2026 · Varlık kütüphanesi ve Publisher CRM
+
+| Giriş | Rol ve kapsam | Çalışan işlemler |
+| --- | --- | --- |
+| `/varliklar/` | Admin, proje kapsamıyla yönetici ve üye | Kategori, etiket, motor, sürüm, sahip, lisans, proje ve tarihle filtreleme. Admin katalog, etiket ve arşivi yönetir. Üye erişebildiği varlığa proje dosyasıyla sürüm ekler. |
+| Sürüm detayı ve `/varliklar/lisans-riskleri/` | Kapsamlı sürüm okuması. İnceleme, kullanım ve risk raporunda admin / yetkili proje yöneticisi | Kayıtlı dosya veya yeni sürümlü referans, lisans belgeleri, müşteri izni, gerekçeli kullanım. Bağlantı anındaki ve güncel lisans durumları yan yana. |
+| `/firmalar/` ve kişi detayı | Admin, satış | Firma ve kişi oluşturma, düzenleme, kayıt geçmişi, firmaya ait fırsatlara geçiş. E-posta isteğe bağlı. |
+| `/firsatlar/` | Admin ve satış yönetir. Finans okur. Proje yöneticisi yönettiği projelerin fırsatlarını tahmini bedel alanı olmadan görür. | Firma, proje, aşama ve başlık filtresi. Aşama geçmişi, görüşme, sürümlü materyal kaydı, duraklatma ve devam, gerekçeli kayıp, tekil dönüşüm. |
+| `/satis-hatti/`, `/satis-takipleri/` | Admin, satış | Tıklanabilir aşamalar, AQ-06 döviz kırılımları, bugün, gecikmiş, atanmamış ve sonraki aksiyonu eksik aktif fırsatlar. |
+
+Proje detayı kullanılan sürümlere ve ilgili fırsatlara, satış takip bildirimi güncel yetki kontrolünden sonra fırsata açılır. Müşteri ve testçi rollerinin iç modül URL’lerine erişimi kapalıdır. [Faz 4E doğrulaması ve ekran görüntüleri](frontend-4e-report.md)
+
 ## 12 Aralık 2026 · Build, yayın, QA ve testçi ekranları
 
 | Giriş | Kim kullanır | Çalışan akış |

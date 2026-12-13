@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 13 Aralık 2026 · Faz 4E devri
+
+Katalog, sürüm, lisans ve proje kullanım ekranları `assets/screens.py`; firma, kişi, fırsat, materyal, takip ve satış hattı ekranları `crm/screens.py` içindedir. PostgreSQL servisleri ve AQ-05/AQ-06 kullanılır. Kapsam FR-92–114 ve DR-34–42. Kaynak farkları FR-106, DR-37 ve DR-40’ta devam eder.
+
+Teslim etiketi `phase-4e-complete`. Ayrılmış PostgreSQL test veritabanında 139/139 test, izole demoda 3/3 Chrome senaryosu geçti. 152/188 tam doğrulama var. Kalıcı veri özeti Faz 4D ile aynı, bekleyen migration sıfır. Demo portu 8005, yazma hedefi `studio_demo_4c`. [Faz 4E kabul kaydı, örnekler ve çalıştırma komutları](frontend-4e-report.md)
+
 ## 12 Aralık 2026 · Faz 4D devri
 
 Build arşivi, yayın kontrol listesi, QA oturumları, anketler, hata takibi ve testçi portalı mevcut hizmetlere bağlıdır. Yetkili proje raporları AQ-03 ve AQ-04 üzerinden çalışır. URL’ler `releases/urls.py`, ekranlar `releases/screens.py`, `qa/screens.py` ve `qa/report_views.py` içindedir. Taslak soru düzenlemesi mevcut işlem, audit ve PostgreSQL soru kilidini kullanır.

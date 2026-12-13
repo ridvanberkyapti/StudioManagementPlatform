@@ -71,6 +71,7 @@ def resolve_notice(request,member,notice):
             raise PermissionDenied
         row = get_object_or_404(Opportunity,pk=key.split(":")[1],organization_id=org,owner_member=member)
         data = {"opportunity":row.pk,"title":row.title,"stage":row.stage}
+        target_url = reverse("opp",args=[row.pk])
     else:
         from uuid import UUID
         try:

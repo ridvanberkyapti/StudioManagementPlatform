@@ -71,6 +71,19 @@ class AssetLibrary(OrganizationCommands):
             return version, None, {"asset": asset_id, "version": version_label}
         return self.command(("admin", "member"), "asset.version", request_id, [asset_id, data], create, authorize)
 
+    def register_version_file(self, project_id, request_id, *, name, url, version_ref):
+        data = dict(project_id=project_id, name=name, external_url=url, version_ref=version_ref)
+
+        def authorize(actor):
+            self._projects().exclude(state="archived").get(pk=project_id)
+
+        def register(actor):
+            file = File.objects.create(organization_id=self.organization_id, owner_member=actor,
+                                       kind="archive", visibility="internal", **data)
+            return file, None, {"project": project_id, "version_ref": version_ref}
+
+        return self.command(("admin", "member"), "asset.version_file", request_id, data, register, authorize)
+
     def review_license(self, version_id, request_id, **changes):
         if not changes or changes.keys() - set(LICENSE_FIELDS):
             raise ValueError("Geçersiz lisans alanı.")
@@ -126,11 +139,9 @@ class AssetLibrary(OrganizationCommands):
             return asset, None, {"tag": tag_id, "attached": attach}
         return self.command(("admin",), "asset.tag_link", request_id, [asset_id, tag_id, attach], apply)
 
-    def catalog(self, *, search="", category=None, tag=None, engine=None, version=None, owner=None,
-                status=None, project=None, updated_since=None, page=1, page_size=50, archived=False):
+    def catalog_rows(self, *, search="", category=None, tag=None, engine=None, version=None, owner=None,
+                     status=None, project=None, updated_since=None, archived=False):
         actor = self.member(READERS)
-        if page < 1 or not 1 <= page_size <= 100:
-            raise ValueError("Geçersiz sayfa.")
         assets = Asset.objects.filter(organization_id=self.organization_id, archived_at__isnull=not archived)
         versions = self._versions(actor)
         for field, value in (("engine",engine), ("version_label",version), ("license__owner_party_id",owner),
@@ -150,6 +161,12 @@ class AssetLibrary(OrganizationCommands):
             assets = assets.filter(pk__in=AssetTag.objects.filter(tag_id=tag).values("asset_id"))
         if updated_since:
             assets = assets.filter(updated_at__gte=updated_since)
+        return assets
+
+    def catalog(self, *, page=1, page_size=50, **filters):
+        if page < 1 or not 1 <= page_size <= 100:
+            raise ValueError("Geçersiz sayfa.")
+        assets = self.catalog_rows(**filters)
         offset = (page-1)*page_size
         return list(assets.order_by("name","id").values("id","name","description","category","visibility","updated_at")[offset:offset+page_size])
 

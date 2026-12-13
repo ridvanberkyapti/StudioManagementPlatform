@@ -5,48 +5,9 @@ const {chromium} = require('playwright');
 const f = JSON.parse(fs.readFileSync(0,'utf8'));
 const origin = 'http://127.0.0.1:8004';
 const out = path.join(__dirname,'../docs/frontend-4d');
-fs.mkdirSync(out,{recursive:true});
-const errors = [];
-const id = p => new URL(p.url()).pathname.split('/').filter(Boolean).at(-1);
-async function visit(p,url,status=200) {
-  const r=await p.goto(origin+url);
-  assert.equal(r.status(),status,url);
-}
-async function login(browser,role) {
-  const ctx=await browser.newContext({viewport:{width:1440,height:950},reducedMotion:'reduce'});
-  const p=await ctx.newPage();
-  p.on('pageerror',e=>errors.push(e.name));
-  await visit(p,'/');
-  assert((await ctx.cookies()).some(c=>c.name==='studio_4d_csrf'));
-  await p.fill('#email',f.accounts[role][0]);await p.fill('#password',f.accounts[role][1]);
-  await p.locator('.login-form .primary').click();await p.waitForURL('**/panel/');
-  return p;
-}
-async function command(p,url,fields={},invalid=false) {
-  await visit(p,url);
-  const form=p.locator('form.work-form');
-  for(const [name,value] of Object.entries(fields)) {
-    const el=form.locator('[name="'+name+'"]');
-    if(typeof value==='boolean') await el.setChecked(value);
-    else if(await el.evaluate(e=>e.tagName==='SELECT')) await el.selectOption(String(value));
-    else await el.fill(String(value));
-  }
-  const modal=await form.getAttribute('data-confirm');
-  const response=p.waitForResponse(r=>r.url()===origin+url&&r.request().method()==='POST');
-  await form.locator('button[type=submit]').click();
-  if(modal) await p.locator('#confirmation[open] [data-accept]').click();
-  const r=await response;
-  if(invalid) {
-    assert.equal(r.status(),200);await form.locator('.errorlist').first().waitFor();return;
-  }
-  assert.equal(r.status(),302,url+' '+(await form.locator('.errorlist').allTextContents()).join(' '));
-  await p.waitForURL(new URL(r.headers().location,origin).href);
-}
-async function picture(p,name,theme,width) {
-  await p.setViewportSize({width,height:width<400?844:950});await p.selectOption('#theme',theme);
-  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});
-}
+const {errors,id,visit,login,command,picture} = require('./workspace_browser.cjs')({
+  origin,out,accounts:f.accounts,cookie:'studio_4d_csrf'
+});
 async function run(browser) {
   const a=await login(browser,'admin'), t=await login(browser,'tester');
   await command(a,'/projeler/'+f.project+'/build/yeni/',{platform:'web',version_label:f.code,

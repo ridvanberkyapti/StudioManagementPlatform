@@ -5,6 +5,8 @@ from core import views
 from common import exports, inbox
 
 urlpatterns = [
+    path("", include("assets.urls")),
+    path("", include("crm.urls")),
     path("", include("releases.urls")),
     path("", include("contracts.urls")),
     path("", include("core.work_urls")),

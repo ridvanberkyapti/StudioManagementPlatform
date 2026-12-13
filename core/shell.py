@@ -32,8 +32,8 @@ MODULES = (
     ("Test oturumları", "task", "sessions", ("admin", "project_manager", "member")),
     ("Hatalar", "task", "bugs", ("admin", "project_manager", "member")),
     ("Test davetlerim", "task", "tester_portal", ("tester",)),
-    ("Varlık kütüphanesi", "folder", None, ("admin", "project_manager", "member")),
-    ("Publisher CRM", "team", None, ("admin", "sales", "finance", "project_manager")),
+    ("Varlık kütüphanesi", "folder", "asset_catalog", ("admin", "project_manager", "member")),
+    ("Satış fırsatları", "team", "opportunities", ("admin", "sales", "finance", "project_manager")),
     ("Raporlar", "grid", None, ("admin", "finance", "project_manager", "sales")),
     ("Stüdyo ayarları", "menu", "studio", ("admin",)),
 )

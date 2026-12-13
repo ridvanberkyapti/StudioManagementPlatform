@@ -17,6 +17,28 @@ INACTIVE = ("paused", "won", "lost")
 
 
 class PublisherCRM(OrganizationCommands):
+    def update_directory(self, record_id, request_id, *, contact=False, **changes):
+        model = Contact if contact else Party
+        allowed = {"name", "email", "phone"} if contact else {"name", "kind", "website", "tax_ref", "active"}
+        if not changes or changes.keys() - allowed:
+            raise ValidationError("Bu alan değiştirilemez.")
+
+        def update(actor):
+            obj = model.objects.select_for_update().get(organization_id=self.organization_id, pk=record_id)
+            if not contact and changes.get("kind", obj.kind) != obj.kind:
+                if obj.kind == "client" and (Project.objects.filter(client_party=obj).exists()
+                                              or Membership.objects.filter(client_party=obj).exists()):
+                    raise ValidationError("Proje veya üyelikte kullanılan müşterinin türü değiştirilemez.")
+                if self._opportunities().filter(party=obj, converted_project__isnull=False).exists():
+                    raise ValidationError("Dönüşüm geçmişi olan firmanın türü korunur.")
+            for key, value in changes.items():
+                setattr(obj, key, value)
+            obj.save(update_fields=[*changes, "updated_at"])
+            return obj, None, {"fields": sorted(changes)}
+
+        action = "crm.contact_edit" if contact else "crm.party_edit"
+        return self.command(SALES, action, request_id, [record_id, changes], update)
+
     def create_party(self, request_id, *, name, kind, website=None, tax_ref=None):
         data = dict(name=name, kind=kind, website=website, tax_ref=tax_ref)
         return self.command(SALES, "crm.party", request_id, data, lambda actor: (

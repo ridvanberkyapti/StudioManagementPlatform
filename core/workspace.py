@@ -63,6 +63,12 @@ def form_data(request):
     return request.POST if request.method == "POST" else None
 
 
+def workspace_form(request, title, fields, save, back, *, initial=None, confirm=None, description=None):
+    form = CommandForm(form_data(request), initial=initial)
+    form.fields.update(fields)
+    return posted(request, title, form, save, back["url"], trail=[back], confirm=confirm, description=description)
+
+
 def posted(request, title, form, operation, cancel, *, confirm=None, **context):
     if request.method == "POST" and form.is_valid():
         values = form.cleaned_data.copy()

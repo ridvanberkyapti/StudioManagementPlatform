@@ -1,4 +1,8 @@
-# İlerleme kaydı · 12 Aralık 2026
+# İlerleme kaydı · 13 Aralık 2026
+
+## 13 Aralık 2026 · Faz 4E
+
+Varlık kütüphanesi ve Publisher CRM ekranları mevcut Piksel kabuğuna bağlandı. PostgreSQL’de 139/139 test, Chrome’da üç senaryo geçti. Gereksinim matrisinde 152/188 tam doğrulama var. [Kabul sonuçları ve açık kararlar](frontend-4e-report.md)
 
 ## 12 Aralık 2026 · Faz 4C
 

@@ -13,17 +13,20 @@
 {% for d in deliveries %}<div class="rowline"><a href="{% url 'delivery' d.pk %}">{{ d.title }}</a><span class="pill">{{ d.status|state_label }}</span></div>
 {% empty %}{% include "ui/empty.html" with text="Görüntülenecek teslimat yok." %}{% endfor %}</section>
 {% endif %}
+{% if member.role == "admin" or member.role == "project_manager" or member.role == "member" %}
+<section><h2><a href="{% url 'asset_catalog' %}">Varlık kütüphanesi</a></h2>{% if member.role != "member" %}<a href="{% url 'asset_risks' %}">Lisans risklerini incele</a>{% endif %}</section>
+{% endif %}
 {% if member.role == "member" %}
 <section><h2><a href="{% url 'times' %}">Çalışma kayıtlarım</a></h2><small><a href="{% url 'times' %}?status=returned">İade edilen · {{ returned }}</a></small>
 {% for t in own_time %}<div class="rowline"><span><a href="{% url 'time' t.pk %}">{{ t.project__code }}</a><small>{{ t.work_date|date:"d M" }} · {{ t.status|state_label }}</small></span><strong>{{ t.minutes }} dk</strong></div>
 {% empty %}{% include "ui/empty.html" with text="Henüz çalışma kaydın yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "sales" or member.role == "admin" %}
-<section><h2>Satış takipleri</h2><div class="metrics">{% include "ui/kpi.html" with value=follow_today label="Bugün" %}{% include "ui/kpi.html" with value=follow_late label="Gecikmiş" %}</div>
+<section><h2><a href="{% url 'crm_followups' %}">Satış takipleri</a></h2><div class="metrics">{% include "ui/kpi.html" with value=follow_today label="Bugün" %}{% include "ui/kpi.html" with value=follow_late label="Gecikmiş" %}</div>
 {% for o in due_followups %}<div class="rowline"><span>{{ o.title }}{% if o.action %}<small>{{ o.action }}</small>{% endif %}</span><small>{{ o.next_followup_on|date:"d M" }}</small></div>
 {% empty %}{% include "ui/empty.html" with text="Vadesi gelen takip yok." %}{% endfor %}</section>
-<section><h2>Fırsatlar</h2>{% for o in opportunities %}<div class="rowline">{{ o.title }}<span class="pill">{{ o.stage|state_label }}</span></div>{% empty %}{% include "ui/empty.html" with text="Henüz satış fırsatı yok." %}{% endfor %}</section>
-<section><h2>Satış hattı</h2>{% for r in pipeline_rows %}<div class="rowline"><span>{{ r.stage|state_label }}<small>{{ r.count }} fırsat</small></span><strong>{{ r.amount|floatformat:2|default:"—" }} {{ r.currency|default:"" }}</strong></div>
+<section><h2><a href="{% url 'opportunities' %}">Fırsatlar</a></h2>{% for o in opportunities %}<div class="rowline">{{ o.title }}<span class="pill">{{ o.stage|state_label }}</span></div>{% empty %}{% include "ui/empty.html" with text="Henüz satış fırsatı yok." %}{% endfor %}</section>
+<section><h2><a href="{% url 'crm_pipeline' %}">Satış hattı</a></h2>{% for r in pipeline_rows %}<div class="rowline"><span>{{ r.stage|state_label }}<small>{{ r.count }} fırsat</small></span><strong>{{ r.amount|floatformat:2|default:"—" }} {{ r.currency|default:"" }}</strong></div>
 {% empty %}{% include "ui/empty.html" with text="Aşamalara göre dağıtılacak fırsat yok." %}{% endfor %}</section>
 {% endif %}
 {% if member.role == "client" %}
