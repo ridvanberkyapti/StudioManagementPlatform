@@ -1,5 +1,6 @@
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
+from integrations.models import AccountConfirmation
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 
@@ -55,7 +56,8 @@ def studio_form(request,create=False):
 
 @screen("members",("admin",))
 def members(request):
-    rows=Membership.objects.filter(organization_id=request.studio.organization_id).select_related("user","client_party")
+    rows=Membership.objects.filter(organization_id=request.studio.organization_id).select_related("user","client_party").annotate(
+        pending_invite=Exists(AccountConfirmation.objects.filter(member_id=OuterRef("pk"), purpose="activate")))
     filters=ListFilter(request,{"q":search("Ad veya e-posta"),"role":choice("Rol",choices(Role),required=False),
         "state":choice("Üyelik",[("active","Etkin"),("inactive","Pasif")],required=False)},
         [("user__full_name","Ad soyad"),("role","Rol")])
@@ -70,7 +72,7 @@ def members(request):
     return listing(request,"Üyeler",rows,filters,v.get("sort") or "user__full_name",
         ["Ad soyad","E-posta","Organizasyon rolü","Üyelik","Müşteri firması","Rolün işlem kapsamı"],
         lambda m:[link(m.user.full_name,"member_edit",m.pk),m.user.email,state_label(m.role),
-                  "Etkin" if m.active and m.user.is_active else "Pasif",m.client_party.name if m.client_party else None,
+                  "Davet bekliyor" if m.active and m.pending_invite else ("Etkin" if m.active and m.user.is_active else "Pasif"),m.client_party.name if m.client_party else None,
                   ROLE_SCOPE[m.role] if m.active and m.user.is_active else "Erişim kapalı"],
         actions=[link("Üye ekle","member_create")])
 
@@ -88,6 +90,7 @@ def member_form(request,pk=None):
         else:
             service.enroll(key,**values)
         return reverse("members")
-    return posted(request,target.user.full_name if target else "Üye ekle",form,save,reverse("members"),
+    actions = [link("Daveti yenile","reinvite",pk)] if target and target.active and not target.user.is_active and AccountConfirmation.objects.filter(member=target, purpose="activate").exists() else []
+    return posted(request,target.user.full_name if target else "Üye ekle",form,save,reverse("members"),actions=actions,
         confirm="Üyelik yetkileri güncellensin mi?" if target else None,
-        trail=[link("Üyeler","members")],description=None if target else "Mevcut hesap e-postasıyla bağlanır. Yeni hesap için parola tanımlama ayrı yürütülür.")
+        trail=[link("Üyeler","members")],description=None if target else "Yeni kullanıcı parolasını e-postasındaki davetle belirler. Mevcut hesaba yalnız stüdyo üyeliği eklenir.")

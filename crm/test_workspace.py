@@ -102,6 +102,8 @@ class LibraryAndCRMScreens(TestCase):
         self.assertNotContains(self.get("crm_followups",queue="unassigned"),"Yeni ortaklık")
         self.saved(self.post("opp_stage",opp,stage="resume"))
         self.assertContains(self.post("opp_stage",opp,stage="lost"),"Kaybedilen fırsatın gerekçesini girin.")
+        self.saved(self.post("opp_edit",opp,title="Yeni ortaklık",type="codev_sale",owner_member_id=demo_id("member/sales"),
+                             estimated_value_original="150",currency="EUR"))
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             self.saved(self.post("opp_stage",opp,stage=stage))
         before = [m.objects.count() for m in (Party,Contract,BillingItem,Payment)]
@@ -126,7 +128,7 @@ class LibraryAndCRMScreens(TestCase):
         self.saved(self.post("opp_stage",lost,stage="lost",reason="Takvim uymadı"))
         self.assertContains(self.get("opp",lost),"Takvim uymadı")
         self.assertNotContains(self.get("crm_followups",queue="unassigned"),"İlk teklif")
-        won = self.saved(self.post("opp_new",publisher,title="İkinci teklif",**common))
+        won = self.saved(self.post("opp_new",publisher,title="İkinci teklif",owner_member_id=demo_id("member/sales"),**common))
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             self.saved(self.post("opp_stage",won,stage=stage))
         self.assertNotContains(self.get("opp_convert",won),'name="manager_id"')

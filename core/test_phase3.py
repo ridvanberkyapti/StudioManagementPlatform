@@ -4,6 +4,8 @@ from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
+from django.core import mail
+from secrets import token_urlsafe
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -76,7 +78,7 @@ class Phase3Scenarios(TestCase):
 
     def test_client_delivery_from_won_opportunity(self):
         opp = self.crm.create("sale",party_id=self.project.client_party_id,type="codev_sale",title="Yeni oyun",
-                              contact_id=demo_id("contact"))
+                              contact_id=demo_id("contact"), owner_member_id=self.actors["sales"].pk)
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             self.crm.transition(opp,stage,stage)
         pid = self.crm.convert(opp,"convert",code="INT-A",name="Oyun",manager_id=self.actors["project_manager"].pk)
@@ -256,10 +258,17 @@ class Phase3Scenarios(TestCase):
 
     def test_directory_project_and_assignee(self):
         office = StudioDirectory(self.user,self.org.pk)
-        key = office.enroll("enroll",email="team@example.invalid",full_name="Sentetik",role="member")
+        with self.captureOnCommitCallbacks(execute=True):
+            key = office.enroll("enroll",email="team@example.invalid",full_name="Sentetik",role="member")
         member = Membership.objects.get(pk=key)
         self.assertFalse(member.user.has_usable_password())
         self.assertEqual(office.enroll("enroll",email="team@example.invalid",full_name="Sentetik",role="member"),key)
+        password = token_urlsafe(32)
+        self.client.logout()
+        response = self.client.post(reverse("activate_account"), {"token":mail.outbox[-1].body.split("#")[-1],
+            "new_password1":password,"new_password2":password})
+        self.assertContains(response,"Parolanız kaydedildi")
+        member.user.refresh_from_db()
         pid = self.core.create_project("create",name="Prototip",code="NEW",kind="owned_mobile",
             manager_id=self.actors["project_manager"].pk,platforms=["android","ios"])
         ProjectMember.objects.create(organization=self.org,project_id=pid,member=member,project_role="member")

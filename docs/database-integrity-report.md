@@ -1,5 +1,7 @@
 # PostgreSQL bütünlük denetimi
 
+Faz 6A sonundaki alan karşılıkları ve kalıcı şemaya eklenen üç CRM trigger’ı ayrıca belgelenmiştir. [Onaylı veri sözlüğü](phase-6a-data-dictionary.md) · [Faz 6A şema doğrulaması](phase-6a-report.md)
+
 8 Aralık 2026 · PostgreSQL 17.12 · public · studio_management. Katalog, çalışma rolüyle salt okunur oturumda okunmuştur. İş tablolarına ait içerik bu envanterde yer almaz.
 
 | Ölçü | Faz 2E | Faz 3 |

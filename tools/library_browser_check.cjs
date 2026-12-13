@@ -37,7 +37,7 @@ async function run(browser) {
   await command(sales,party+'kisi/',{name:'Demo temsilci'});
   const contact = id(sales);
   const title = 'Kıyı ortaklığı '+input.key;
-  await command(sales,party+'firsat/',{title,type:'codev_sale',contact_id:contact,project_id:input.project,
+  await command(sales,party+'firsat/',{title,type:'codev_sale',contact_id:contact,project_id:input.project,owner_member_id:input.sales,
     estimated_value_original:'1250.00',currency:'EUR'});
   const opp = '/firsatlar/'+id(sales)+'/';
   await command(sales,opp+'gorusme/',{channel:'meeting',summary:'Ortak geliştirme görüşüldü',contact_id:contact,

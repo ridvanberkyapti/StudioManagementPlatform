@@ -94,7 +94,7 @@ def callback(request):
                 if identity.subject != sub:
                     return denied()
                 return redirect("settings")
-            user = get_user_model().objects.get(googleidentity__subject=sub, is_active=True)
+            user = get_user_model().objects.select_for_update(of=("self",)).get(googleidentity__subject=sub, is_active=True)
             if user.email.casefold() != email.casefold():
                 return denied()
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")

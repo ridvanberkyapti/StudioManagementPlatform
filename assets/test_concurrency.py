@@ -83,7 +83,7 @@ class Phase2ERaces(SimpleTestCase):
 
     def test_conversion(self):
         crm = PublisherCRM(self.user,self.org.pk)
-        opp = crm.create("opp",party_id=self.party.pk,type="codev_sale",title="Sentetik")
+        opp = crm.create("opp",party_id=self.party.pk,type="codev_sale",title="Sentetik",owner_member_id=self.admin.pk)
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             crm.transition(opp,stage,stage)
         def convert(key):

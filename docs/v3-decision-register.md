@@ -1,5 +1,23 @@
 # V3.0 karar kaydı
 
+## 13 Aralık 2026 · Faz 6A ürün kararları
+
+Aşağıdaki kararlar uygulandı ve doğrulandı. Önceki tarihlerde bu maddeler için sunulan seçenekler karar geçmişidir.
+
+| Madde | Kabul edilen karar |
+| --- | --- |
+| FR-01 | İlk yönetici güvenilen işletim konsolunda tek seferlik kurulur. Stüdyo yönetici üyeliği ve audit kaydı aynı işlemde oluşur. |
+| FR-03 | İlk parola alıcıya aittir. Bir saatlik, tek kullanımlık davet yenilendiğinde önceki bağlantı geçersizleşir. |
+| FR-09 | Global profil hesap sahibine, üyeliğin rolü ve etkinliği ilgili stüdyo yöneticisine aittir. Yeni adres doğrulanınca eski Google bağı kaldırılır. |
+| FR-23 | Aktif projenin yönetici üyeliği, hesabı veya yönetici rolü etkisini yitirdiyse proje yönetici panelinde sahipsiz sayılır. |
+| FR-35, DR-11 | Çalışma gününün tarifesi onayda dondurulur. Saatlik snapshot ile kaydın toplam maliyeti ayrı alanlardır. |
+| FR-106, DR-40 | İlk temastan itibaren aktif fırsata aynı stüdyodan etkin sorumlu gerekir. Duraklama kaynak aşamayı, terminal durum tarihsel sorumluyu korur. |
+| DR-12, DR-16, DR-37 | Gider türü, gerçekleşme günü ve iptal gerekçesi sözlüğe alındı. Sözleşme sürüm toplamı brüt, faturalama dayanağı net. Lisans denetçisi ve denetim zamanı zorunlu. |
+
+**Açık ürün kararları.** FR-59 için birikimli faturalandırma tavanı bir öneridir. Finans ekibi önce revizyonun eski sürümü hangi koşullarda ikame ettiğini ve farklı dövizlerde birikimi belirlemelidir. Bugünkü tavan onaylı kaynak sürümünün net tutarıdır. NFR-10 için rıza, erişim denetimi ve sınırlı maskeleme kapsamı sürer. Saklama süresi, hukuki dayanak ve yedekler dahil imha politikası yetkili veri sorumlusunun kararını bekler.
+
+[Alan sözlüğü](phase-6a-data-dictionary.md) · [Regresyonlar ve kabul](phase-6a-report.md)
+
 ## 12 Aralık 2026 · Müşteri temsilcisinin yazma yetkisi
 
 V2.0 rol açıklaması temsilcinin kendi ek iş talebini açabilmesine izin verir. Faz 4C kabul metni `client_viewer` için salt okuma ister. Çalışan portalda izleyici okuyabilir. İlgili proje için `client_approver` olan temsilci kabul edilmiş sürümü bulunan sözleşmede talep açabilir. Mevcut iç servis sözleşmesinin V2.0 davranışı korunur. Ürün sahibi gelecek API ve arayüzler için tek rol kuralını onaylamalıdır. Sürüm başına net tavan, arşiv sonrası zorunlu mali düzeltme ve harici sağlayıcı iptal politikaları açık kalır. [Yetki sınamaları](frontend-4c-report.md)

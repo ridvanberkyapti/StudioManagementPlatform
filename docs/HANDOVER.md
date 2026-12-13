@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 13 Aralık 2026 · Faz 6A devri
+
+Yerel kabul etiketi `phase-6a-complete`. Ayrılmış PostgreSQL test veritabanında **168/168** test geçti. Kalıcı `studio_management` üzerinde 46 iş tablosu, 57 fiziksel tablo ve bekleyen sıfır migration var. 26 iş uygulaması ve 2 entegrasyon migration’ı uygulanmış durumda. 46 tablonun veri özeti korundu.
+
+İlk yönetici için `bootstrap_platform`, yeni hesaplar için bir saatlik tek kullanımlık davet ve hesap sahibine özel doğrulamalı profil akışı kullanılabilir. Dashboard etkisiz proje yöneticisini gösterir. CRM ilk temas sonrası etkin sorumlu ister. 11 gereksinim kapandı, doğrulama **167/188**. FR-59 ve NFR-10 ürün politikası olarak açık. Dört sağlayıcı/işletim ve 15 nihai kabul maddesi bekliyor. [Kabul ve kurulum](phase-6a-report.md) · [Veri sözlüğü](phase-6a-data-dictionary.md) · [Açık satırlar](requirements-gap-analysis.md)
+
 ## 13 Aralık 2026 · Faz 5 devri
 
 `phase-5-complete` yerel kabul etiketidir. Ayrı PostgreSQL test veritabanında 157/157 test geçti. 46 iş tablosuna ek olarak `integrations.0001_initial`, Google hesap bağı ve bildirim başına e-posta denemesi için iki teknik tablo oluşturur. Kalıcı şemada 56 fiziksel tablo, 25 önceki proje migration’ı ve bir entegrasyon migration’ı vardır. İş verisi özeti aynı kaldı.

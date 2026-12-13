@@ -55,6 +55,17 @@ class CostingTests(TestCase):
             self.rate(start=self.day+timedelta(days=3))
         self.assertEqual(error.exception.sqlstate, "23P01")
 
+    def test_approval_uses_work_day_rate_across_periods(self):
+        self.day = date(2001, 5, 2)
+        change = self.day + timedelta(days=1)
+        self.rate("80", end=change)
+        self.rate("120", start=change)
+        pk = self.entry(90)
+        self.decide(pk, "time.approve")
+        entry = TimeEntry.objects.get(pk=pk)
+        self.assertGreaterEqual(entry.approved_at.date(), change)
+        self.assertEqual((entry.cost_snapshot, entry.rate_snapshot_base, entry.cost_base), (80, 80, 120))
+
     def test_failed_approval_rolls_back_key_and_audit(self):
         pk = self.entry(65)
         with self.assertRaises(CostingError):

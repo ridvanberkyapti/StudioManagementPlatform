@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.management.commands.seed_demo import demo_id
-from core.models import Membership, Organization
+from core.models import Membership, Organization, Project
 
 
 class StudioUITests(TestCase):
@@ -26,6 +26,16 @@ class StudioUITests(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Haftalık kapasite")
         self.assertNotContains(response, "Proje maliyetleri")
+
+    def test_inactive_manager_warning_on_active_project(self):
+        self.login_role("admin")
+        manager = Membership.objects.get(pk=demo_id("member/project_manager"))
+        project = Project.objects.get(pk=demo_id("project"))
+        Project.objects.filter(pk=project.pk).update(state="active")
+        self.assertFalse(self.client.get(reverse("dashboard")).context["unmanaged_projects"])
+        Membership.objects.filter(pk=manager.pk).update(active=False)
+        self.assertContains(self.client.get(reverse("dashboard")), "aktif projenin etkin bir yöneticisi yok")
+        self.assertEqual(Project.objects.get(pk=project.pk).manager_member_id,manager.pk)
 
     def test_finance_and_switch_scope(self):
         self.login_role("finance")

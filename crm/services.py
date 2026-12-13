@@ -64,6 +64,13 @@ class PublisherCRM(OrganizationCommands):
             Membership.objects.get(pk=owner_id, organization_id=self.organization_id, active=True,
                                    user__is_active=True, role__in=SALES)
 
+    def _stage_owner(self, stage, previous, owner):
+        effective = previous if stage == "paused" else stage
+        if effective in ("contacted", "materials_sent", "meeting", "proposal"):
+            if not Membership.objects.filter(pk=owner, organization_id=self.organization_id,
+                    active=True, user__is_active=True, role__in=SALES).exists():
+                raise ValidationError("Bu aşama için etkin bir satış sorumlusu atayın.")
+
     def create(self, request_id, *, party_id, type, title, project_id=None, contact_id=None,
                owner_member_id=None, next_followup_on=None, estimated_value_original=None, currency=""):
         data = dict(party_id=party_id, type=type, title=title, project_id=project_id, contact_id=contact_id,
@@ -81,7 +88,12 @@ class PublisherCRM(OrganizationCommands):
             raise ValueError("Geçersiz fırsat alanı.")
         def edit(actor):
             obj = self._opportunities().select_for_update().get(pk=opportunity_id)
-            self._owner(changes.get("owner_member_id"))
+            owner = changes.get("owner_member_id", obj.owner_member_id)
+            if str(owner) != str(obj.owner_member_id):
+                if obj.stage in ("won", "lost"):
+                    raise ValidationError("Kapanmış fırsatta sorumlu değiştirilemez.")
+                self._owner(owner)
+            self._stage_owner(obj.stage, obj.previous_stage, owner)
             before = {key: getattr(obj, key) for key in changes}
             for key,value in changes.items():
                 setattr(obj,key,value)
@@ -93,6 +105,7 @@ class PublisherCRM(OrganizationCommands):
         def change(actor):
             obj = self._opportunities().select_for_update().get(pk=opportunity_id)
             before = {"stage": obj.stage}
+            self._stage_owner(obj.previous_stage if stage=="resume" else stage, obj.stage, obj.owner_member_id)
             obj.stage = obj.previous_stage if stage=="resume" else stage
             if obj.stage=="lost":
                 obj.lost_reason = reason

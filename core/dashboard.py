@@ -63,6 +63,10 @@ def workspace_summary(user, org):
               "show_projects": role not in ("client", "tester"), "show_tasks": role in ("admin", "project_manager", "member"),
               "week": week, "notices": Notification.objects.filter(recipient_member=member, organization_id=org,
                             read_at=None).order_by("-created_at", "pk")[:6]}
+    if role == "admin":
+        result["unmanaged_projects"] = projects.filter(state="active").filter(
+            Q(manager_member__active=False) | Q(manager_member__user__is_active=False) |
+            ~Q(manager_member__role__in=("admin", "project_manager"))).count()
     if role in ("admin", "finance", "project_manager", "member"):
         capacity = weekly_capacity(user, org, week, overview=True)
         result.update(capacity=capacity, excess=capacity[0]["excess_count"] if capacity else 0)

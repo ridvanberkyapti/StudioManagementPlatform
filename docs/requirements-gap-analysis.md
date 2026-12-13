@@ -1,27 +1,27 @@
 # Gereksinim kapsamı ve açıklar
 
-13 Aralık 2026. Faz 5 sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+13 Aralık 2026. Faz 6A sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
-| FR | 125 | 116/125 (%92,8) | 114/125 (%91,2) |
-| DR | 46 | 40/46 (%87,0) | 40/46 (%87,0) |
+| FR | 125 | 121/125 (%96,8) | 120/125 (%96,0) |
+| DR | 46 | 45/46 (%97,8) | 45/46 (%97,8) |
 | NFR | 17 | 3/17 (%17,6) | 2/17 (%11,8) |
-| Tümü | 188 | 159/188 (%84,6) | 156/188 (%83,0) |
+| Tümü | 188 | 169/188 (%89,9) | 167/188 (%88,8) |
 
 | Genel sonuç | FR | DR | NFR | Toplam |
 | --- | ---: | ---: | ---: | ---: |
-| VERIFIED | 114 | 40 | 2 | 156 |
-| PARTIAL | 6 | 1 | 7 | 14 |
+| VERIFIED | 120 | 45 | 2 | 167 |
+| PARTIAL | 3 | 1 | 7 | 11 |
 | MISSING | 0 | 0 | 0 | 0 |
 | FAILED | 0 | 0 | 0 | 0 |
 | DEFERRED_UI | 0 | 0 | 0 | 0 |
 | DEFERRED_INTEGRATION | 0 | 0 | 1 | 1 |
 | DEFERRED_OPERATIONS | 1 | 0 | 6 | 7 |
 | POLICY_DECISION | 1 | 0 | 1 | 2 |
-| SOURCE_CONFLICT | 3 | 5 | 0 | 8 |
+| SOURCE_CONFLICT | 0 | 0 | 0 | 0 |
 
-**Katman sayımı.** Backend 159/188. Arayüz sütununda 53 VERIFIED, 11 PARTIAL ve 124 bağımsız ekran gerektirmeyen satır var. Faz 4F’de tam doğrulama 152’den 156’ya çıktı. [Dört kapanışın kanıtı ve kalan 32 maddenin teslim planı](frontend-4f-report.md)
+**Katman sayımı.** Backend 169/188. Arayüz sütununda 57 VERIFIED, 7 PARTIAL ve 124 bağımsız ekran gerektirmeyen satır var. [Faz 6A kabul kaydı](phase-6a-report.md)
 
 ## Öncelikli bulgular ve kapanış kanıtı
 
@@ -33,8 +33,8 @@
 | P1 | FR-18/25 · Durum geçişi, gerekçeli yeniden açma, görev sorumlusunun etkin proje ataması | Kapandı, Faz 3. ProjectWorkflow, arşiv yarışı ve dizin testleri. |
 | P1 | FR-119/120 · Ticari bakiye ile CSV/PDF servislerinde eksik kapsam | Kapandı, Faz 3 backend. Kur kırılımı ve finans yetkisi testleri; yedi rapor ailesinde iki format. Seçim ekranı Faz 4. |
 | P1 | FR-121/122 · Vadesi gelen satış takibine bildirim ve yetkili hedef | Komut ve hedef kapandı. Düzenli işletim, teslim takibi ve eski panel bağlantılarının kullanıcı deneyimi Faz 4/6. |
-| P1 | DR-12/FR-40 · Üretilen baz tutarın katalog nullability farkı | Kapandı, costing.0004 ve 46 modelin katalog testi. DR-12 alan sözlüğü hâlâ kaynak farkı. |
-| P1 | FR-23/35/59, DR-37/40, NFR-10 · Finans, sahiplik, izin ve saklama belirsizliği | Ürün sahibi V3 onayı; karar verilene kadar yürürlükteki davranış [karar kaydında](v3-decision-register.md). |
+| P1 | DR-12/FR-40 · Üretilen baz tutarın katalog nullability farkı | Kapandı, costing.0004 ve 46 modelin katalog testi. DR-12 sözlüğü Faz 6A’da uzlaştırıldı. |
+| P1 | FR-23/35/59, DR-37/40, NFR-10 · Finans, sahiplik, izin ve saklama belirsizliği | FR-23/35 ve DR-37/40 Faz 6A’da kapandı. FR-59 ve NFR-10 politika kararı bekliyor. [Karar kaydı](v3-decision-register.md) |
 | P1 | NFR-07/09/16/17 · Tablo sahipliği, harici URL iptali, günlük yedek ve tam restore | Faz 5/6. Servis yetkisi, referans bütünlüğü ve okunabilir arşiv sınandı. Üretimde sağlayıcı iptali, sınırlı dağıtım rolü ve kurtarma tatbikatı gerekir. |
 | P2 | NFR-01–04 · Sınırlı örneklem, sayfasız okuma ve export bellek maliyeti | Faz 4/6. Liste sayfalaması, temsilî hacim, p95, kilit ve indeks kullanımı ölçülecek. |
 | P2 | FR-115, NFR-08, NFR-11–15 · Tarihsel audit içeriği, dağıtım gizliliği ve modül ekranları | Faz 4/6. Yeni ticari olaylar daraltıldı; geçmiş audit değişmedi. Form ve ekran kabulü ayrı. |
@@ -44,26 +44,15 @@ Faz 5 sonunda açık satır sayısı 32. Yerel kabul, işletim ve ürün kararla
 
 ## Açık satırların iş listesi
 
-Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanın etkisine göredir. Ürün kararı, entegrasyon ve sistem doğrulaması için güncel faz dağılımı [teslim raporunda](frontend-4f-report.md) yer alır. Tablodaki önceki faz hedefleri ilgili çalışmanın başladığı dönemi gösterir.
+Faz 6A sonunda 21 satır açık. İki ürün politikası, dört sağlayıcı/işletim gereksinimi ve 15 nihai doğrulama aşağıda listelenir. Tarihsel faz hedefleri çalışmanın başladığı dönemi gösterir.
 
 | Kimlik | Genel durum | Öncelik | Gerekçe | Sonraki işlem | Faz |
 | --- | --- | --- | --- | --- | --- |
-| FR-01 | PARTIAL | P2 | Kontrollü stüdyo kurulumu ve ilk yönetici üyeliği var. İlk platform yöneticisinin işletim politikası açık. | İlk kurulum yetkisini ürün sahibiyle kesinleştir. | 4 |
-| FR-03 | PARTIAL | P2 | OAuth yalnız mevcut hesabı bağlar. Yeni kullanıcı etkinleştirme, ilk parola ve davet teslimi ürün kararı bekliyor. | Hesap etkinleştirme ve parola oluşturma politikasını belirle. | 4/5 |
-| FR-09 | PARTIAL | P2 | Organizasyon üyeliği, rol ve proje yönetimi sınandı. Birden fazla stüdyoya bağlı global profilin güncelleme yetkisi açık. | Global kimlik güncelleme politikasını belirle. | 4 |
 | FR-13 | PARTIAL | P1 | Güncel servislerde negatif kapsam testleri var. Her rol ve komut birleşimi bağımsız sınanmadı. | Yeni endpoint eklenirken rol ve işlem testlerini genişlet. | 4/6 |
-| FR-23 | SOURCE_CONFLICT | P1 | Sahipsiz aktif proje mevcut NOT NULL yöneticisiyle temsil edilemiyor. | Etkisiz yöneticinin uyarı anlamını ürün sahibiyle belirle. | V3 |
-| FR-35 | SOURCE_CONFLICT | P1 | Onay saatinde snapshot alınırken çalışma gününün tarifesi seçiliyor. | Tarife seçim tarihini yazılı karara bağla. | V3 |
-| FR-59 | POLICY_DECISION | P1 | Tavan onaylı kaynak sürümü bazında; revizyonlar arası birikimli sınır belirsiz. | Sürüm ve sözleşme tavanları arasından ürün kuralı seç. | V3 |
-| FR-106 | SOURCE_CONFLICT | P1 | Atanmamış fırsat kuyruğu için owner nullable. | DR-40 ve FR-114 ile sahiplik sözlüğünü uzlaştır. | V3 |
+| FR-59 | POLICY_DECISION | P1 | Onaylı kaynak sürümünün net tavanı uygulanır. Revizyonların birikimli tavanı açık. | Finans ekibiyle revizyonun ikamesini ve farklı dövizlerin davranışını kararlaştır. | V3 |
 | FR-115 | PARTIAL | P2 | Kritik akışlarda audit var; bütün eski olay yüklerinin alan minimizasyonu kanıtlanmadı. | Politika ile geçmiş alan erişimini ve saklamayı gözden geçir. | 6 |
 | FR-121 | DEFERRED_OPERATIONS | P1 | Windows sarmalayıcısı izole demoda iki kez geçti. Düzenli görev kaydı, teslim gözetimi ve kesinti tatbikatı açık. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 5/6 |
 | FR-123 | PARTIAL | P2 | Uygulama kalıcı URL ve görünürlüğü denetler. Onaylı sağlayıcı ve sağlayıcıya özgü gizli adres kuralları açık. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
-| DR-11 | SOURCE_CONFLICT | P1 | cost_snapshot mantıksal adı; PostgreSQL rate_snapshot_base ve cost_base kullanır. | Sözlüğü tekilleştir. | V3 |
-| DR-12 | SOURCE_CONFLICT | P1 | ER ve FR ek gider türü/tarih/iptal gerekçesi ister. | Zorunlu alanları birleştirilmiş sözlükte onayla. | V3 |
-| DR-16 | SOURCE_CONFLICT | P1 | Sözleşme toplamı net, vergi ve brüt alanlarına ayrılıyor. | Sürüm sözlüğünde tutarların anlamını onayla. | V3 |
-| DR-37 | SOURCE_CONFLICT | P1 | Denetleyen ve denetim zamanı uygulamada zorunlu. | Daha sıkı zorunluluğu üründe onayla. | V3 |
-| DR-40 | SOURCE_CONFLICT | P1 | owner_member_id boş olabilir; FR-114 atanmamış fırsat ister. | Atanmadan önce ve sonra izin verilen aşamaları netleştir. | V3 |
 | DR-43 | PARTIAL | P2 | Metadata modeli korundu. Harici adres ömrü ve sağlayıcıya özgü kimlik bilgisi politikası onay bekliyor. | Sağlayıcı ve erişim ömrü politikası belirle. | 5 |
 | NFR-01 | DEFERRED_OPERATIONS | P2 | Küçük sentetik veri, indeks kullanım penceresi eksik. | Temsili hacimde plan ve pg_stat_user_indexes topla. | 6 |
 | NFR-02 | DEFERRED_OPERATIONS | P2 | Kilitte bekleme dağılımı ölçülmedi. | Yoğun karma işlemde kilit sırası ve süreleri ölç. | 6 |
@@ -72,7 +61,7 @@ Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanı
 | NFR-07 | PARTIAL | P1 | Tenant FK hatalı ilişkileri engeller. Tablo sahibi rolünün SQL okumaları için RLS yoktur. | Ayrı işletim rolü ve RLS kararını izole ortamda sına. | 6 |
 | NFR-08 | DEFERRED_OPERATIONS | P2 | İzleme ve anahtar rotasyonu işletime bağlı. | CI taraması ve dağıtımda gizli değer yönetimini doğrula. | 6 |
 | NFR-09 | DEFERRED_INTEGRATION | P1 | Piksel içinde güncel paylaşım denetleniyor. Önceden alınmış URL için sağlayıcı tarafında iptal doğrulaması açık. | Sağlayıcı yetkisi ve kısa ömürlü erişim doğrulaması. | 5 |
-| NFR-10 | POLICY_DECISION | P1 | Testçi açık rıza ve deneyim ekranları çalışıyor. Rıza sürümü, ortak kimlik, saklama ve yedek imhası açık. | Kişisel veri kararlarını onaylayıp sağlayıcı sürecini tanımla. | 4–6 |
+| NFR-10 | POLICY_DECISION | P1 | Açık rıza, erişim ve sınırlı maskeleme mevcut. Saklama, hukuki dayanak ve imha kararı açık. | Yetkili politika sahipleri süre, dayanak ve yedekler dahil imha sürecini belirlemeli. | 4–6 |
 | NFR-11 | PARTIAL | P2 | Core, Costing ve ticari ekranlar iki temada altı genişlikte sınandı. Sonraki modüllerin mobil kabulü açık. | Yeni ekranları aynı genişlik ve temalarda denetle. | 4 |
 | NFR-12 | PARTIAL | P2 | Core, Costing ve ticari listelerde filtreler, sıralama, sayfalama ve boş durum sınandı. Diğer modüller açık. | Kalan modül ekranlarını aynı ölçütlerle doğrula. | 4 |
 | NFR-13 | PARTIAL | P2 | Core, Costing ve ticari formlarda zorunluluk, alan hatası, PRG ve başarı akışı sınandı. Diğer modüller açık. | Yeni formlarda hata ve başarı akışlarını doğrula. | 4 |

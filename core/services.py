@@ -101,12 +101,17 @@ class StudioDirectory(OrganizationCommands):
             if role == "client":
                 Party.objects.get(pk=client_party_id,organization_id=self.organization_id,kind="client",active=True)
             Organization.objects.select_for_update().get(pk=self.organization_id)
+            new_account = False
             try:
                 user = User.objects.get_by_natural_key(email)
             except User.DoesNotExist:
-                user = User.objects.create_user(email,full_name)
+                user = User.objects.create_user(email,full_name,is_active=False)
+                new_account = True
             member = Membership.objects.create(organization_id=self.organization_id,user=user,
                                                role=role,client_party_id=client_party_id)
+            if new_account:
+                from integrations.accounts import issue
+                issue(user, member, "activate", user.email)
             return member,None,{"role":role}
         return self.command(("admin",),"core.enroll",request_id,[email,full_name,role,client_party_id],enroll)
 

@@ -10,6 +10,7 @@ from common.models import File
 from core.management.commands.seed_demo import demo_id
 from core.models import Contact, Membership, Organization, Party, Project
 from crm.reports import pipeline
+from crm.models import Opportunity
 from crm.services import PublisherCRM
 from releases.models import Build
 
@@ -64,6 +65,8 @@ class Command(BaseCommand):
                 crm.material(opp,"demo.send",file_id=deck.pk,build_id=build.pk,note="Sentetik sunum")
         target = crm.create("demo.sale",party_id=client.pk,contact_id=Contact.objects.get(pk=demo_id("contact")).pk,
                             type="codev_sale",title="Ortak geliştirme")
+        if Opportunity.objects.filter(pk=target, stage="identified", owner_member=None).exists():
+            crm.edit(target, "demo.sale.owner", owner_member_id=admin.pk)
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             crm.transition(target,stage,"demo."+stage)
         crm.convert(target,"demo.convert",project_id=first.pk)

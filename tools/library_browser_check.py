@@ -29,7 +29,7 @@ def main():
                 "external_url":"https://studio.example.invalid/4e/"+slug})
             files[slug] = file.pk
     secret = dotenv_values(CREDENTIALS,interpolate=False)
-    params = dict(key=key, project=project.pk, manager=project.manager_member_id, owner=project.client_party_id,
+    params = dict(key=key, project=project.pk, manager=project.manager_member_id, owner=project.client_party_id, sales=demo_id("member/sales"),
                   foreign=demo_id("4c/foreign-party"), today=timezone.localdate(timezone=ZoneInfo(org.timezone)),
                   files=files,accounts={role:[secret[role.upper()+"_EMAIL"],secret[role.upper()+"_PASSWORD"]]
                                         for role in ("admin","sales","client","tester")})

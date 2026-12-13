@@ -94,6 +94,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+ACCOUNT_PUBLIC_ORIGIN = os.getenv("ACCOUNT_PUBLIC_ORIGIN", "http://127.0.0.1:8000")
+ACCOUNT_EMAIL_BACKEND = os.getenv("ACCOUNT_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+ACCOUNT_CONFIRM_SECONDS = 3600
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 GOOGLE_CALLBACK_URL = os.getenv("GOOGLE_CALLBACK_URL", "")
 NOTICE_EMAIL_ENABLED = os.getenv("NOTICE_EMAIL_ENABLED", "").lower() == "true"

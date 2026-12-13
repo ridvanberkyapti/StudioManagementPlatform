@@ -30,6 +30,7 @@ class CRMTests(TestCase):
         cls.today = date(2026,12,7)
 
     def win(self, opp):
+        self.api.edit(opp,"assign-"+str(opp),owner_member_id=self.sales.pk)
         for stage in ("contacted","materials_sent","meeting","proposal","won"):
             self.api.transition(opp,stage,opp+stage)
 
@@ -99,6 +100,36 @@ class CRMTests(TestCase):
         self.api.transition(alt,"paused","pause")
         self.assertEqual(self.api.followups(today=self.today).count(),1)
 
+    def test_contact_requires_owner_in_service_and_postgres(self):
+        with self.assertRaises(ValidationError):
+            self.api.transition(self.opp, "contacted", "no-owner")
+        self.invalid("UPDATE opportunities SET stage='contacted' WHERE id=%s", [self.opp], "23514")
+        self.api.transition(self.opp, "paused", "pause-new")
+        self.api.transition(self.opp, "resume", "resume-new")
+        self.api.edit(self.opp, "assign-sales", owner_member_id=self.sales.pk)
+        self.api.transition(self.opp, "contacted", "first-contact")
+        self.api.transition(self.opp, "paused", "pause-contact")
+        with self.assertRaises(ValidationError):
+            self.api.edit(self.opp, "remove-owner", owner_member_id=None)
+        self.invalid("UPDATE opportunities SET owner_member_id=NULL WHERE id=%s", [self.opp], "23514")
+        self.invalid("UPDATE memberships SET active=false WHERE id=%s", [self.sales.pk], "23514")
+        self.invalid("UPDATE users SET is_active=false WHERE id=%s", [self.sales.user_id], "23514")
+        admin = Membership.objects.get(organization=self.org,role="admin")
+        self.api.edit(self.opp,"transfer",owner_member_id=admin.pk)
+        self.api.transition(self.opp,"resume","resume-contact")
+        self.api.transition(self.opp,"lost","close",reason="Örnek")
+        self.invalid("UPDATE opportunities SET owner_member_id=NULL WHERE id=%s", [self.opp], "23514")
+        with self.assertRaises(ValidationError):
+            self.api.edit(self.opp,"historic",owner_member_id=self.sales.pk)
+        self.assertEqual(Opportunity.objects.get(pk=self.opp).owner_member_id,admin.pk)
+
+    def test_loss_before_contact_and_foreign_owner(self):
+        other = Organization.objects.create(name="Diğer", timezone="UTC", base_currency="TRY")
+        foreign = Membership.objects.create(organization=other,user=self.sales.user,role="sales")
+        self.invalid("UPDATE opportunities SET owner_member_id=%s WHERE id=%s", [foreign.pk,self.opp], "23514")
+        self.api.transition(self.opp,"lost","lost-early",reason="İlk temas öncesi")
+        self.assertIsNone(Opportunity.objects.get(pk=self.opp).owner_member_id)
+
     def test_contact_and_access(self):
         other = Party.objects.create(organization=self.org,kind="publisher",name="Diğer")
         contact = Contact.objects.create(organization=self.org,party=other,name="İsimsiz")
@@ -126,6 +157,7 @@ class CRMTests(TestCase):
             self.api.create("cross",party_id=foreign.pk,type="codev_sale",title="Test")
 
     def test_all_stage_pairs_at_database_boundary(self):
+        self.api.edit(self.opp,"assign-pairs",owner_member_id=self.sales.pk)
         flow = ["identified","contacted","materials_sent","meeting","proposal","won"]
         for source in [*flow,"paused","lost"]:
             allowed = {source}
