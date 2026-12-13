@@ -228,5 +228,5 @@ def report(request,pk=None):
         rows=[[r["currency"]]+[amount(r[k],r["currency"]) for k in keys] for r in data],
         facts=[("Proje",p.name)]+([("Değerlenmemiş kabul edilmiş teslimatlar",data[0]["unvalued_deliveries"])] if data else []),
         page=page_links(page) if page else None,trail=project_trail(request,p),
-        actions=[link(fmt.upper()+" indir","export_report",p.organization_id,"receivables",fmt,**params) for fmt in ("csv","pdf")] if not f.errors else [],
+        actions=[link(fmt.upper()+" indir","export_report",p.organization_id,"receivables",fmt,**params) for fmt in ("csv","pdf","xlsx","json")] if not f.errors else [],
         description="Alacak ve tahsilat proje kapsamındadır."+(" Tahsis edilmemiş ödeme, firmanın tüm projelerde kalan avansıdır." if credit else ""))

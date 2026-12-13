@@ -142,7 +142,7 @@ def expense_action(request,pk,action):
 
 
 def exports(org,report,**params):
-    return [link(fmt.upper()+" indir","export_report",org,report,fmt,**params) for fmt in ("csv","pdf")]
+    return [link(fmt.upper()+" indir","export_report",org,report,fmt,**params) for fmt in ("csv","pdf","xlsx","json")]
 
 
 @screen("costs",REPORT)

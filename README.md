@@ -1,5 +1,11 @@
 # Oyun Stüdyosu Yönetim Platformu
 
+## Piksel · Faz 5
+
+[İzole demoyu açın](http://127.0.0.1:8007/). Yönetici bilgileri yerel `.env.demo-4c` dosyasındaki `ADMIN_EMAIL` ve `ADMIN_PASSWORD` alanlarındadır. **Firmalar → İçe aktar** ekranında XLSX/JSON dosyasını önizleyebilir, rapor ekranlarında aynı biçimlerde indirebilirsiniz. Google girişi yapılandırıldığında etkinleşir. Bildirim e-postası varsayılan olarak kapalıdır.
+
+Demo sunucusunu proje kökünde `.\.venv\Scripts\python.exe tools\serve_demo_5.py` ile başlatın. [Entegrasyon kurulumu ve Windows zamanlama](docs/integration-setup.md) · [Faz 5 kabul kaydı](docs/phase-5-report.md)
+
 ## Piksel · Faz 4C
 
 [Sözleşme ve müşteri demosunu açın](http://127.0.0.1:8003/). Yerel `.env.demo-4c` dosyasında stüdyo yönetimi için `ADMIN_EMAIL` ve `ADMIN_PASSWORD`, karar verebilen müşteri için `APPROVER_*`, izleyici için `CLIENT_*` ve ikinci firma için `OTHER_CLIENT_*` alanları bulunur. Finans hesabında **Örnek Piksel Stüdyosu** seçilir. Tahsilatları incelemek için **Ticari raporlar** bölümünden bir Ay İskelesi projesini açın.

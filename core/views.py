@@ -19,6 +19,10 @@ class StudioLogin(LoginView):
     redirect_authenticated_user = True
     next_page = "dashboard"
 
+    def get_context_data(self, **kwargs):
+        from integrations.google import configured
+        return super().get_context_data(google_enabled=configured(), **kwargs)
+
 
 @login_required(login_url="home")
 @require_POST

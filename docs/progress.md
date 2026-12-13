@@ -1,5 +1,9 @@
 # İlerleme kaydı · 13 Aralık 2026
 
+## 13 Aralık 2026 · Faz 5
+
+Google hesabı bağlama ve giriş, commit sonrası bildirim e-postası, firma XLSX/JSON önizleme ve aktarımı, rapor indirmeleri ve Windows CRM takip komutu tamamlandı. 11 yeni testle PostgreSQL paketi 157/157 geçti. Ders entegrasyonlarının yerel kabulü ayrıca kaydedildi. V2.0 matrisinde 156/188 doğrulanmış madde var. [Testler, veri doğrulaması ve sağlayıcı bekleyen işlemler](phase-5-report.md)
+
 ## 13 Aralık 2026 · Faz 4F
 
 Rapor, bildirim, dosya, denetim ve ayarlar ekranlarının ortak navigasyonu tamamlandı. Ayrılmış PostgreSQL veritabanında 146/146 test ve izole Chrome'da 3/3 senaryo geçti. FR-117, FR-119, FR-120 ve FR-122 kapandı. Matris 156/188 doğrulanmış gereksinim içeriyor. Kalıcı veri özeti korundu ve bekleyen migration sıfır. [Kabul kaydı ve kalan 32 madde](frontend-4f-report.md)

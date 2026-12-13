@@ -1,6 +1,6 @@
 # Gereksinim kapsamı ve açıklar
 
-13 Aralık 2026. Faz 4F sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
+13 Aralık 2026. Faz 5 sonu. Payda 125 FR + 46 DR + 17 NFR = 188. Ana matrisin [Markdown](requirements-matrix.md) ve [CSV](requirements-matrix.csv) sürümlerinde aynı kayıtlar vardır. Üç katman ayrı değerlendirildi. Alt kümede geçen bir test, o maddenin arayüzünü veya işletim şartını tamamlamaz.
 
 | Aile | Değerlendirilen | Backend VERIFIED / tüm | Bütün uygulanabilir katmanlar VERIFIED / tüm |
 | --- | ---: | ---: | ---: |
@@ -40,6 +40,8 @@
 | P2 | FR-115, NFR-08, NFR-11–15 · Tarihsel audit içeriği, dağıtım gizliliği ve modül ekranları | Faz 4/6. Yeni ticari olaylar daraltıldı; geçmiş audit değişmedi. Form ve ekran kabulü ayrı. |
 | P3 | FR-91/114 · Soru eşdeğerliği sözlüğü, takip ekranında kaydedilmiş kullanıcı filtreleri | V3/Faz 4. Davranışsal eşdeğerlik onaylanırsa eklenebilir. Mevcut rapor açıklığı için zorunlu değil. |
 
+Faz 5 sonunda açık satır sayısı 32. Yerel kabul, işletim ve ürün kararları [Faz 5 raporunda](phase-5-report.md) yer alır.
+
 ## Açık satırların iş listesi
 
 Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanın etkisine göredir. Ürün kararı, entegrasyon ve sistem doğrulaması için güncel faz dağılımı [teslim raporunda](frontend-4f-report.md) yer alır. Tablodaki önceki faz hedefleri ilgili çalışmanın başladığı dönemi gösterir.
@@ -47,7 +49,7 @@ Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanı
 | Kimlik | Genel durum | Öncelik | Gerekçe | Sonraki işlem | Faz |
 | --- | --- | --- | --- | --- | --- |
 | FR-01 | PARTIAL | P2 | Kontrollü stüdyo kurulumu ve ilk yönetici üyeliği var. İlk platform yöneticisinin işletim politikası açık. | İlk kurulum yetkisini ürün sahibiyle kesinleştir. | 4 |
-| FR-03 | PARTIAL | P2 | Yeni kullanıcı veya mevcut hesaba üyelik yönetici üzerinden açılır. Yeni kullanıcı için parola belirleme ve davet teslimi açık. | Hesap etkinleştirme ve parola oluşturma politikasını belirle. | 4/5 |
+| FR-03 | PARTIAL | P2 | OAuth yalnız mevcut hesabı bağlar. Yeni kullanıcı etkinleştirme, ilk parola ve davet teslimi ürün kararı bekliyor. | Hesap etkinleştirme ve parola oluşturma politikasını belirle. | 4/5 |
 | FR-09 | PARTIAL | P2 | Organizasyon üyeliği, rol ve proje yönetimi sınandı. Birden fazla stüdyoya bağlı global profilin güncelleme yetkisi açık. | Global kimlik güncelleme politikasını belirle. | 4 |
 | FR-13 | PARTIAL | P1 | Güncel servislerde negatif kapsam testleri var. Her rol ve komut birleşimi bağımsız sınanmadı. | Yeni endpoint eklenirken rol ve işlem testlerini genişlet. | 4/6 |
 | FR-23 | SOURCE_CONFLICT | P1 | Sahipsiz aktif proje mevcut NOT NULL yöneticisiyle temsil edilemiyor. | Etkisiz yöneticinin uyarı anlamını ürün sahibiyle belirle. | V3 |
@@ -55,21 +57,21 @@ Faz 4F sonunda 32 açık satır kaldı. Aşağıdaki öncelikler açık katmanı
 | FR-59 | POLICY_DECISION | P1 | Tavan onaylı kaynak sürümü bazında; revizyonlar arası birikimli sınır belirsiz. | Sürüm ve sözleşme tavanları arasından ürün kuralı seç. | V3 |
 | FR-106 | SOURCE_CONFLICT | P1 | Atanmamış fırsat kuyruğu için owner nullable. | DR-40 ve FR-114 ile sahiplik sözlüğünü uzlaştır. | V3 |
 | FR-115 | PARTIAL | P2 | Kritik akışlarda audit var; bütün eski olay yüklerinin alan minimizasyonu kanıtlanmadı. | Politika ile geçmiş alan erişimini ve saklamayı gözden geçir. | 6 |
-| FR-121 | DEFERRED_OPERATIONS | P1 | Altı olay ve ekran hedefleri doğrulandı. Düzenli zamanlayıcı ve teslim gözetimi açık. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 5/6 |
-| FR-123 | PARTIAL | P2 | Dosya ekranı doğrulandı. URL alanı ve bilinen sır biçimleri denetleniyor; sağlayıcıya özgü her hassas yol tanınamaz. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
+| FR-121 | DEFERRED_OPERATIONS | P1 | Windows sarmalayıcısı izole demoda iki kez geçti. Düzenli görev kaydı, teslim gözetimi ve kesinti tatbikatı açık. | Gözetimli periyodik işi kur ve kesinti sonrası teslimi doğrula. | 5/6 |
+| FR-123 | PARTIAL | P2 | Uygulama kalıcı URL ve görünürlüğü denetler. Onaylı sağlayıcı ve sağlayıcıya özgü gizli adres kuralları açık. | Onaylı sağlayıcı ve özel belge erişim modelini kararlaştır. | 5 |
 | DR-11 | SOURCE_CONFLICT | P1 | cost_snapshot mantıksal adı; PostgreSQL rate_snapshot_base ve cost_base kullanır. | Sözlüğü tekilleştir. | V3 |
 | DR-12 | SOURCE_CONFLICT | P1 | ER ve FR ek gider türü/tarih/iptal gerekçesi ister. | Zorunlu alanları birleştirilmiş sözlükte onayla. | V3 |
 | DR-16 | SOURCE_CONFLICT | P1 | Sözleşme toplamı net, vergi ve brüt alanlarına ayrılıyor. | Sürüm sözlüğünde tutarların anlamını onayla. | V3 |
 | DR-37 | SOURCE_CONFLICT | P1 | Denetleyen ve denetim zamanı uygulamada zorunlu. | Daha sıkı zorunluluğu üründe onayla. | V3 |
 | DR-40 | SOURCE_CONFLICT | P1 | owner_member_id boş olabilir; FR-114 atanmamış fırsat ister. | Atanmadan önce ve sonra izin verilen aşamaları netleştir. | V3 |
-| DR-43 | PARTIAL | P2 | Harici adres ve sağlayıcı gizliliği için bütün adres biçimleri kanıtlı değil. | Sağlayıcı ve erişim ömrü politikası belirle. | 5 |
+| DR-43 | PARTIAL | P2 | Metadata modeli korundu. Harici adres ömrü ve sağlayıcıya özgü kimlik bilgisi politikası onay bekliyor. | Sağlayıcı ve erişim ömrü politikası belirle. | 5 |
 | NFR-01 | DEFERRED_OPERATIONS | P2 | Küçük sentetik veri, indeks kullanım penceresi eksik. | Temsili hacimde plan ve pg_stat_user_indexes topla. | 6 |
 | NFR-02 | DEFERRED_OPERATIONS | P2 | Kilitte bekleme dağılımı ölçülmedi. | Yoğun karma işlemde kilit sırası ve süreleri ölç. | 6 |
 | NFR-03 | PARTIAL | P2 | Core ve Costing ekranları sayfalı. Seçim kutuları ve mevcut tam dışa aktarımlar büyük sonuçları belleğe alabilir. | Kalan modülleri sayfala ve temsilî veriyle bellek tüketimini ölç. | 4 |
 | NFR-04 | DEFERRED_OPERATIONS | P2 | Yük profili, p95 ve eşik kararlaştırılmadı. | Veri hacmi, eşzamanlılık ve hedefleri belirleyip yük koşusu yap. | 6 |
 | NFR-07 | PARTIAL | P1 | Tenant FK hatalı ilişkileri engeller. Tablo sahibi rolünün SQL okumaları için RLS yoktur. | Ayrı işletim rolü ve RLS kararını izole ortamda sına. | 6 |
 | NFR-08 | DEFERRED_OPERATIONS | P2 | İzleme ve anahtar rotasyonu işletime bağlı. | CI taraması ve dağıtımda gizli değer yönetimini doğrula. | 6 |
-| NFR-09 | DEFERRED_INTEGRATION | P1 | Daha önce açılmış harici URL sağlayıcıda yaşamaya devam edebilir. | Sağlayıcı yetkisi ve kısa ömürlü erişim doğrulaması. | 5 |
+| NFR-09 | DEFERRED_INTEGRATION | P1 | Piksel içinde güncel paylaşım denetleniyor. Önceden alınmış URL için sağlayıcı tarafında iptal doğrulaması açık. | Sağlayıcı yetkisi ve kısa ömürlü erişim doğrulaması. | 5 |
 | NFR-10 | POLICY_DECISION | P1 | Testçi açık rıza ve deneyim ekranları çalışıyor. Rıza sürümü, ortak kimlik, saklama ve yedek imhası açık. | Kişisel veri kararlarını onaylayıp sağlayıcı sürecini tanımla. | 4–6 |
 | NFR-11 | PARTIAL | P2 | Core, Costing ve ticari ekranlar iki temada altı genişlikte sınandı. Sonraki modüllerin mobil kabulü açık. | Yeni ekranları aynı genişlik ve temalarda denetle. | 4 |
 | NFR-12 | PARTIAL | P2 | Core, Costing ve ticari listelerde filtreler, sıralama, sayfalama ve boş durum sınandı. Diğer modüller açık. | Kalan modül ekranlarını aynı ölçütlerle doğrula. | 4 |

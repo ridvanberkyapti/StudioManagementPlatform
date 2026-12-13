@@ -69,13 +69,19 @@ def export_report(request, org, report, fmt):
     selected = request.session.get("studio_org")
     if selected and selected != str(org):
         raise PermissionDenied("Rapora erişmek için ilgili stüdyoyu seçin.")
-    if fmt not in ("csv","pdf"):
+    if fmt not in ("csv","pdf","xlsx","json"):
         raise Http404
     try:
         rows = report_rows(request.user,org,report,request.GET)
     except (KeyError,ValueError):
         return HttpResponseBadRequest("Rapor parametrelerini kontrol edin.")
-    if fmt == "csv":
+    if fmt == "json":
+        response = HttpResponse(json.dumps(rows, ensure_ascii=False, cls=DjangoJSONEncoder), content_type="application/json")
+    elif fmt == "xlsx":
+        from integrations.exchange import xlsx_export
+        response = HttpResponse(xlsx_export(rows, display),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    elif fmt == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response.write("\ufeff")
         writer = csv.writer(response)

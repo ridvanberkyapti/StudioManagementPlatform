@@ -53,5 +53,6 @@ def reports(request, family=None):
 
 @screen("settings", Role.values)
 def settings_page(request):
+    from integrations.google import configured
     actions = [link("Stüdyo ayarları","studio"),link("Üye yönetimi","members")] if request.studio.role=="admin" else []
-    return render(request,"common/settings.html",{**request.workspace,"page_title":"Profil ve ayarlar","actions":actions})
+    return render(request,"common/settings.html",{**request.workspace,"google_enabled":configured(), "page_title":"Profil ve ayarlar","actions":actions})

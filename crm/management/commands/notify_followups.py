@@ -1,6 +1,6 @@
 from zoneinfo import ZoneInfo
-from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.core.management.base import BaseCommand, CommandError
+from django.db import connection, transaction
 from django.utils import timezone
 from common.models import Notification
 from common.services import notification_target
@@ -25,7 +25,15 @@ def deliver_due(org_id, today):
 class Command(BaseCommand):
     help = "Etkin sahipler için organizasyonun yerel gününe göre vadesi gelen takipleri bildirir."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--expected-database", help="İş başlamadan gerçek bağlantı hedefini doğrular.")
+
     def handle(self,*args,**options):
+        if expected := options.get("expected_database"):
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT current_database()")
+                if cursor.fetchone()[0] != expected:
+                    raise CommandError("Bağlantı hedefi beklenen veritabanıyla eşleşmiyor.")
         for org in Organization.objects.only("id","timezone").iterator():
             today = timezone.localdate(timezone=ZoneInfo(org.timezone))
             transaction.on_commit(lambda org_id=org.pk, day=today: deliver_due(org_id, day))

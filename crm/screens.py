@@ -58,7 +58,7 @@ def parties(request):
     return worklist(request,"Firmalar",tenant(request,Party),["Firma","Tür","Durum"],
                     lambda p:[link(p.name,"party",p.pk),KINDS[p.kind],"Etkin" if p.active else "Pasif"],"name","name",
                     {"kind":choice("Firma türü",KINDS.items(),required=False)},{"kind":"kind"},
-                    actions=[link("Firma oluştur","party_new"),link("Fırsatlar","opportunities")])
+                    actions=[link("Firma oluştur","party_new"),link("İçe aktar","import_parties"),link("Fırsatlar","opportunities")])
 
 
 @screen("opportunities", SALES)
@@ -284,4 +284,4 @@ def pipeline_view(request):
                            r["estimated_value"],r["currency"],r["today"],r["overdue"],r["missing_action"]] for r in page],
                   "page":page_links(page),"actions":[link("Takip kuyruğu","crm_followups"),link("Fırsatlar","opportunities")],
                   "related":[link(fmt.upper()+" indir","export_report",request.studio.organization_id,"pipeline",fmt,
-                                  stage=filters.values.get("stage") or "") for fmt in ("csv","pdf")] if not filters.errors else []})
+                                  stage=filters.values.get("stage") or "") for fmt in ("csv","pdf","xlsx","json")] if not filters.errors else []})

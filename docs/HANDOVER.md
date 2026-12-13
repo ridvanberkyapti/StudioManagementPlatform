@@ -1,5 +1,11 @@
 # StudioManagementPlatform · Proje devri
 
+## 13 Aralık 2026 · Faz 5 devri
+
+`phase-5-complete` yerel kabul etiketidir. Ayrı PostgreSQL test veritabanında 157/157 test geçti. 46 iş tablosuna ek olarak `integrations.0001_initial`, Google hesap bağı ve bildirim başına e-posta denemesi için iki teknik tablo oluşturur. Kalıcı şemada 56 fiziksel tablo, 25 önceki proje migration’ı ve bir entegrasyon migration’ı vardır. İş verisi özeti aynı kaldı.
+
+`integrations/` Google OIDC, e-posta, firma içe aktarımı ve Excel serileştirmesini içerir. Rapor yetkisi `common/exports.py`, firma yazma işlemi mevcut CRM servisindedir. Yerel kabul imzalı test belirteçleri ve bellekte e-posta ile yapıldı. Gerçek Google/SMTP doğrulaması, zamanlanmış görevin işletime alınması ve harici dosya sağlayıcısı kararı açıktır. İzole demo portu 8007. [Kabul, ekranlar ve 32 açık madde](phase-5-report.md) · [Kurulum](integration-setup.md)
+
 ## 13 Aralık 2026 · Faz 4F devri
 
 Rapor merkezi, bildirimler, dosya bağlantıları, denetim ve ayarlar Piksel kabuğuna bağlıdır. Raporlar modül servislerine gider. Bildirim detayı hedefin güncel yetkisini, dosya kütüphanesi müşterinin kanıt paylaşımını ve testçinin etkin katılımını denetler. Denetim ekranı yönetici ve finans rolünde salt okunurdur.

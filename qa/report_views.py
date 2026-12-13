@@ -39,7 +39,7 @@ def report(request,pk,release=False):
                 columns=["Build","Cihaz","Açık","Kritik","Engelleyici","Önemli","Düşük"]
                 rows=[[names[r["build_id"]],r["device"],r["open_count"],r["critical"],r["blocker"],r["major"],r["minor"]] for r in data]
         params={"project":pk} if release else {"project":pk,"section":section}
-        actions=[link(fmt.upper()+" indir","export_report",org,"readiness" if release else "qa",fmt,**params) for fmt in ("csv","pdf")]
+        actions=[link(fmt.upper()+" indir","export_report",org,"readiness" if release else "qa",fmt,**params) for fmt in ("csv","pdf","xlsx","json")]
     if not release:actions.append(link("Build puanlarını karşılaştır","compare_builds",pk))
     def title(row):
         return row[0]["label"] if isinstance(row[0],dict) else row[0]
