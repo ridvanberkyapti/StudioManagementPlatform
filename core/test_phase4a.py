@@ -1,4 +1,6 @@
+from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
@@ -12,6 +14,7 @@ from contracts.models import Deliverable, DeliverableSubmission
 from contracts.reports import receivables
 from core.management.commands.seed_demo import demo_id
 from core.models import Membership, Organization, Project
+from costing.demo import DEMO_WEEK
 from costing.reports import cost_overview, project_costs
 from qa.models import TestParticipant
 
@@ -108,6 +111,48 @@ class WorkspaceTests(TestCase):
         self.assertEqual(len(first), len(more))
         self.assertEqual(len(expanded.context["costs"]), 12)
         self.assertEqual(len(expanded.context["projects"]), 12)
+
+    def test_dashboard_summary_precedes_preview_limits(self):
+        admin = self.actor("admin")
+        for i in range(14):
+            Project.objects.create(organization=self.org, manager_member=admin,
+                                   code=f"A{i:02d}", name=f"Yeni oyun {i}", kind="owned_steam", state="active")
+        response = self.client.get(reverse("dashboard"))
+        visible = Project.objects.filter(organization=self.org)
+        self.assertEqual(response.context["active_count"], visible.filter(state="active").count())
+        self.assertEqual(sum(row["count"] for row in response.context["distribution"]), visible.count())
+        self.assertContains(response, 'class="project-line"', count=5)
+        self.assertNotIn("DEMO-COST", [r["code"] for r in response.context["costs"]])
+        self.assertEqual(response.context["actual_cost"], 300)
+
+    def test_capacity_history_keeps_current_alerts_and_scope(self):
+        self.actor("member")
+        with patch("core.dashboard.timezone.localdate", return_value=DEMO_WEEK + timedelta(weeks=1)):
+            response = self.client.get(reverse("dashboard"))
+            self.assertEqual(response.context["capacity_week"], DEMO_WEEK)
+            self.assertEqual(response.context["excess"], 0)
+            self.assertEqual([r["planned_hours"] for r in response.context["bars"]], [35])
+            self.assertContains(response, "Son kayıtlı hafta gösteriliyor")
+            self.assertNotContains(response, "Gerçekleşen maliyet")
+            current = self.client.get(reverse("dashboard"), {"capacity": "current"})
+            self.assertEqual(current.context["bars"], [])
+            self.assertContains(current, "Bu hafta için kapasite veya atama kaydı yok.")
+
+    def test_navigation_groups_match_allowed_links_and_active_project(self):
+        for role in ("admin", "finance", "project_manager", "member", "sales", "client", "tester"):
+            with self.subTest(role=role):
+                self.actor(role)
+                response = self.client.get(reverse("dashboard"))
+                groups = response.context["nav_groups"]
+                self.assertCountEqual([item for group in groups for item in group["items"]],
+                                      response.context["nav_links"][1:-1])
+                if role not in ("admin", "finance"):
+                    self.assertNotContains(response, reverse("audit"))
+        self.actor("admin")
+        detail = self.client.get(reverse("project", args=[demo_id("project")]))
+        self.assertContains(detail, '<details open class="current">', count=1)
+        self.assertContains(detail, reverse("project_team", args=[demo_id("project")]))
+        self.assertContains(detail, reverse("cost_report", args=[demo_id("project")]))
 
     def test_inbox_scope_sort_pagination_and_empty(self):
         member = self.actor("member")

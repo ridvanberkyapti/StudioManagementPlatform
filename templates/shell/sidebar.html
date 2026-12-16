@@ -1,11 +1,28 @@
 <aside id="sidebar">
-  {% include "brand.html" %}
-  <nav aria-label="Çalışma alanı">{% for item in nav_links %}
-    <a href="{{ item.url }}" aria-label="{{ item.label }}"{% if item.active %} aria-current="page"{% endif %}>
-      {% include "icon.html" with i=item.icon %}<span>{{ item.label }}</span>
-    </a>{% endfor %}
+  <a class="brand-link" href="{% url 'dashboard' %}" aria-label="Piksel">{% include "brand.html" %}</a>
+  <nav aria-label="Çalışma alanı">
+    <a href="{% url 'dashboard' %}" title="Genel bakış" aria-label="Genel bakış"{% if page_name == "dashboard" %} aria-current="page"{% endif %}>
+      {% include "icon.html" with i="grid" %}<span>Genel bakış</span>
+    </a>
+    {% if member %}
+    <a href="{% url 'inbox' %}" title="Bildirimler" aria-label="Bildirimler"{% if page_name == "inbox" %} aria-current="page"{% endif %}>
+      {% include "icon.html" with i="bell" %}<span>Bildirimler</span>
+    </a>
+    <small>Çalışma alanı</small>
+    {% for group in nav_groups %}
+      <details{% if group.active %} open class="current"{% endif %}>
+        <summary title="{{ group.title }}" aria-label="{{ group.title }}">
+          {% include "icon.html" with i=group.icon %}<span>{{ group.title }}</span>{% include "icon.html" with i="down" %}
+        </summary>
+        <div>{% for item in group.items %}
+          <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}</div>
+      </details>
+    {% endfor %}
+    {% endif %}
   </nav>
-  {% if planned_modules %}<div class="upcoming"><small>Geliştirme aşamasında</small>
-    {% for label in planned_modules %}<p>{{ label }}</p>{% endfor %}
-  </div>{% endif %}
+  {% if member %}<a class="account" href="{% url 'settings' %}" aria-label="Profil ve ayarlar">
+    <i class="avatar">{{ user.full_name|slice:":1"|upper }}</i>
+    <span>{{ user.full_name }}<small>{{ role_name }}</small></span>
+  </a>{% endif %}
 </aside>

@@ -1,0 +1,19 @@
+{% load studio l10n %}
+{% if show_projects %}
+<section class="distribution">
+  <h2>Proje durumları<a class="more" href="{% url 'projects' %}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
+  {% if distribution %}
+  <div class="donut-wrap">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        {% for r in distribution %}<circle class="segment {{ r.state }}" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="{{ r.portion|unlocalize }} 100" stroke-dashoffset="{{ r.offset|unlocalize }}"/>{% endfor %}
+      </svg>
+      <div><strong>{{ project_count }}</strong><small>Proje</small></div>
+    </div>
+    <div class="legend">{% for r in distribution %}
+      <a href="{% url 'projects' %}?state={{ r.state }}"><i class="segment {{ r.state }}"></i>{{ r.state|state_label }}<b>{{ r.count }}</b></a>
+    {% endfor %}</div>
+  </div>
+  {% else %}{% include "ui/empty.html" with text="Görüntüleyebileceğin proje yok." %}{% endif %}
+</section>
+{% endif %}

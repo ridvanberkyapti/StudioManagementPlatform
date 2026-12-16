@@ -1,4 +1,10 @@
-# İlerleme kaydı · 13 Aralık 2026
+# İlerleme kaydı · 16 Aralık 2026
+
+## 16 Aralık 2026 · Faz 7A · Çalışma alanı
+
+Rol bazlı menü grupları, kapsamlı toplamlar ve sınırlı önizlemeler, proje durum halkası, haftalık kapasite sütunları, proje sekmeleri ve ortak liste/form stilleri eklendi. [Tasarım ve üç Chrome görüntüsü](design-system.md) · [Bileşen davranışları](frontend-component-library.md)
+
+İzole `test_studio_management` üzerinde `manage.py test core.test_ui core.test_phase4a core.test_work_screens common.test_center core.test_phase2a.Phase2ATests.test_scoped_access_matrix contracts.test_screens qa.test_screens crm.test_workspace integrations.test_account_decisions --keepdb --noinput` ile üç yeni regresyon dahil 55/55 geçti. Süre 22,391 sn. Chrome, salt okunur `studio_demo_4c` ile 1440 ve 390 px genişliklerde genel bakışı, proje listesini ve detayını, tema seçimini, daraltmayı, mobil menüyü ve onay iptalini doğruladı. Kontrollerde POST sayısı sıfır. Bu oturumun [yerel demosu](http://127.0.0.1:8009/) için `PIKSEL_DEMO_PORT=8009` ve `tools/serve_demo_5.py` kullanıldı.
 
 ## Faz 6B · Yerel sistem denetimi
 

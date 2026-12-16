@@ -1,0 +1,4 @@
+{% load tz %}
+{% for n in events %}
+  <div class="rowline">{% include "ui/notice.html" %}<small>{{ n.created_at|timezone:member.organization.timezone|date:"d M" }}</small></div>
+{% empty %}{% include "ui/empty.html" with text=empty_text %}{% endfor %}

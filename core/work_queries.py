@@ -35,36 +35,47 @@ def filtered(rows, values, mapping):
     return rows
 
 
-def project_team_links(request, project):
+def project_team_links(request, project, *, financial):
     from core.workspace import link
-    from core.access import financial_projects
     role=request.studio.role
-    links=[link("Genel bakış","project",project.pk)]
-    links.append(link("Dosyalar","files",project=project.pk))
+    tabs = [{"title": "Genel bakış", "url": request.path, "active": True}]
+    production, team, trade = [], [], []
+
+    def tab(title, route, *args, **query):
+        tabs.append({"title": title, "url": link(title, route, *args, **query)["url"]})
+
     if role in TASK_ROLES:
-        links.append(link("Kullanılan varlıklar","asset_catalog",project=project.pk))
-    if role in ("admin","finance","sales","project_manager"):
-        links.append(link("Satış fırsatları","opportunities",project=project.pk))
-    if role in TASK_ROLES:
-        links.append(link("Görevler","tasks",project=project.pk))
-        for title,route in [("Build arşivi","builds"),("Yayınlar","releases"),("Test oturumları","sessions"),("Hatalar","bugs")]:
-            links.append(link(title,route,project=project.pk))
-    if role in ("admin","project_manager"):
-        links.extend([link("Yayına hazırlık","release_report",project.pk),link("QA raporları","qa_report",project.pk)])
-    if role in ("admin","project_manager"):
-        links.append(link("Proje ekibi","project_team",project.pk))
-    if role in ("admin","finance","project_manager","member"):
-        links.append(link("Çalışma kayıtları","times",project=project.pk))
-        links.append(link("Kapasite ve atamalar","allocations",project=project.pk))
-    if role in ("admin","finance") or (role=="project_manager" and financial_projects(request.user,project.organization_id).filter(pk=project.pk).exists()):
-        links.append(link("Bütçe ve maliyet","cost_report",project.pk))
+        tab("Görevler", "tasks", project=project.pk)
+        if role in ("admin", "project_manager"):
+            tab("Proje ekibi", "project_team", project.pk)
+        tab("Kullanılan varlıklar", "asset_catalog", project=project.pk)
+        for title, route in [("Build arşivi", "builds"), ("Yayınlar", "releases"),
+                             ("Test oturumları", "sessions"), ("Hatalar", "bugs")]:
+            production.append(link(title, route, project=project.pk))
+        if role in ("admin", "project_manager"):
+            production.extend([link("Yayına hazırlık", "release_report", project.pk),
+                               link("QA raporları", "qa_report", project.pk)])
+    tab("Dosyalar", "files", project=project.pk)
+    if role in ("admin", "finance", "sales", "project_manager"):
+        trade.append(link("Satış fırsatları", "opportunities", project=project.pk))
+    if role in ("admin", "finance", "project_manager", "member"):
+        team.extend([link("Çalışma kayıtları", "times", project=project.pk),
+                     link("Kapasite ve atamalar", "allocations", project=project.pk)])
+    if financial:
+        team.append(link("Bütçe ve maliyet", "cost_report", project.pk))
     if project.client_party_id:
-        if role in ("admin","finance","project_manager","sales"):
-            links.extend([link("Sözleşmeler","trade_contracts",project=project.pk),link("Teklifler","trade_quotes",project=project.pk)])
+        if role in ("admin", "finance", "project_manager", "sales"):
+            trade.extend([link("Sözleşmeler", "trade_contracts", project=project.pk),
+                          link("Teklifler", "trade_quotes", project=project.pk)])
         if role != "sales":
-            links.append(link("Teslimatlar","deliveries",project=project.pk))
-        if role in ("admin","finance","project_manager"):
-            links.append(link("Ek iş talepleri","changes",project=project.pk))
-            if financial_projects(request.user,project.organization_id).filter(pk=project.pk).exists():
-                links.extend([link("Ticari durum","trade_report",project.pk),link("Alacaklar ve tahsilatlar","bills",project=project.pk)])
-    return links
+            trade.append(link("Teslimatlar", "deliveries", project=project.pk))
+        if role in ("admin", "finance", "project_manager"):
+            trade.append(link("Ek iş talepleri", "changes", project=project.pk))
+            if financial:
+                trade.extend([link("Ticari durum", "trade_report", project.pk),
+                              link("Alacaklar ve tahsilatlar", "bills", project=project.pk)])
+    return tabs, [
+        {"title": "Üretim ve kalite", "icon": "rocket", "items": production},
+        {"title": "Ekip ve maliyet", "icon": "team", "items": team},
+        {"title": "Ticari işlemler", "icon": "contract", "items": trade},
+    ]

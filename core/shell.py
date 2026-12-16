@@ -9,7 +9,20 @@ ROLE_LABELS = {
     "member": "Ekip üyesi", "sales": "Satış", "client": "Müşteri", "tester": "Testçi",
 }
 
-# Planned modules have no destination until a scoped screen is available.
+# Groups only arrange destinations that have already passed the role filters.
+GROUPS = (
+    ("Projeler ve görevler", "folder", ("projects", "tasks")),
+    ("Ekip yönetimi", "team", ("team", "members", "times")),
+    ("Finans ve maliyet", "wallet", ("costs", "expenses", "rates", "bills", "payments")),
+    ("Sözleşme ve müşteri", "contract", ("portal", "trade_contracts", "deliveries", "changes", "trade_quotes")),
+    ("Build ve yayın", "rocket", ("builds", "releases")),
+    ("Test ve kalite", "bug", ("sessions", "bugs", "tester_portal")),
+    ("Varlık kütüphanesi", "box", ("asset_catalog", "asset_risks", "files")),
+    ("Publisher CRM", "contact", ("opportunities", "parties", "crm_followups", "crm_pipeline")),
+    ("Raporlar", "chart", ("report_center", "trade_reports", "audit")),
+    ("Ayarlar", "gear", ("settings", "studio")),
+)
+
 MODULES = (
     ("Projeler", "folder", "projects", ("admin", "finance", "project_manager", "member", "sales")),
     ("Görevler", "task", "tasks", ("admin", "project_manager", "member")),
@@ -34,6 +47,10 @@ MODULES = (
     ("Test davetlerim", "task", "tester_portal", ("tester",)),
     ("Varlık kütüphanesi", "folder", "asset_catalog", ("admin", "project_manager", "member")),
     ("Satış fırsatları", "team", "opportunities", ("admin", "sales", "finance", "project_manager")),
+    ("Firmalar", "team", "parties", ("admin", "sales")),
+    ("Satış takipleri", "task", "crm_followups", ("admin", "sales")),
+    ("Satış hattı", "chart", "crm_pipeline", ("admin", "sales")),
+    ("Lisans riskleri", "alert", "asset_risks", ("admin", "project_manager")),
     ("Rapor merkezi", "grid", "report_center", ("admin", "finance", "project_manager", "sales", "member")),
     ("Dosyalar", "folder", "files", tuple(ROLE_LABELS)),
     ("Denetim kayıtları", "task", "audit", ("admin","finance")),
@@ -54,18 +71,29 @@ def shell_context(request, page):
     show_costs = bool(member and (member.role in ("admin", "finance") or (
         member.role == "project_manager" and financial_projects(request.user, member.organization_id).exists()
     )))
+    groups = []
     if member:
+        route = request.resolver_match.url_name
+        if route in ("parties", "crm_followups", "crm_pipeline", "asset_risks"):
+            page = route
+        visible = {}
         for label, icon, section, roles in MODULES:
             if member.role not in roles:
                 continue
             if section in ("costs","expenses","bills","trade_reports") and not show_costs:
                 continue
             if section:
-                links.append({"label": label, "icon": icon, "url": reverse(section), "active": page == section})
+                visible[section] = {"label": label, "icon": icon, "url": reverse(section), "active": page == section}
+                links.append(visible[section])
             else:
                 planned.append(label)
+        for title, icon, sections in GROUPS:
+            items = [visible[key] for key in sections if key in visible]
+            if items:
+                groups.append({"title": title, "icon": icon, "items": items,
+                               "active": any(item["active"] for item in items)})
         links.append({"label": "Bildirimler", "icon": "alert", "url": reverse("inbox"),
                       "active": page == "inbox"})
-    return {"memberships": memberships, "member": member, "nav_links": links,
+    return {"memberships": memberships, "member": member, "nav_links": links, "nav_groups": groups,
             "planned_modules": planned, "role_name": ROLE_LABELS.get(member.role) if member else None,
             "page_name": page, "show_costs": show_costs}

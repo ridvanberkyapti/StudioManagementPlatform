@@ -40,3 +40,10 @@ Bir modülün form veya liste ekranı `shell.html` şablonunu genişletir. Çal�
 Tablo yalnız izinli ve sıralı sayfayı alır. Kayıt yoksa üst şablon boş durum bileşenini gösterir. Kullanıcı girdileri ve hata metinleri Django’nun varsayılan HTML kaçışından geçer. Bildirim kutusundaki filtre/sıralama sunucuda çalışır, JavaScript gerektirmez.
 
 [Alanlar ve form](../templates/components.html) · [Bileşen kaynakları](../templates/ui/) · [Görsel kanıt](frontend-4a/after/)
+
+## Faz 7A · Özetler, grafikler ve kayıt satırları
+
+- `core/dashboard.py` proje durumlarını yetkili kümeden sayar. Son güncellenen beş proje ve teslim tarihi yakın beş açık görev görüntülenir. Çalışma kaydı onayları yönetilen projelerden gelir. Maliyet toplamı `costing/reports.py` içindeki AQ-01 özetinde finans erişimiyle, önizleme sınırından önce hesaplanır.
+- AQ-02, görünür çalışanlar arasından saat verisi bulunan en fazla altı kişiyi grafikte gösterir. Güncel hafta boşsa son kapasite kaydının haftası tarihiyle gösterilir. Bu haftaya geri dönülebilir. Aşım uyarısı güncel haftaya aittir. Eksik kapasite uzun çizgiyle, kısmi plan metinle belirtilir.
+- Yönetici ve finansın son aktiviteleri stüdyo denetim kayıtlarının işlem, aktör ve zaman alanlarından gelir. Diğer roller kişisel bildirim geçmişini görür. Kritik uyarılar ayrı listelenir.
+- `work/table.html` ve `workspace.js` satırın boş alanında ilk yerel bağlantıyı açar. Satırdaki bağlantılar ayrı klavye hedefleridir. Proje sekmeleri ve üretim, ekip, finans ve ticari işlem bağlantıları mevcut rol ve proje yetkilerine göre oluşturulur.

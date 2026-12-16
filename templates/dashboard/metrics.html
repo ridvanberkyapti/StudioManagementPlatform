@@ -1,0 +1,26 @@
+{% load studio %}
+<div class="stats">
+  {% if show_projects %}
+    <a href="{% url 'projects' %}?state=active"><span>Aktif projeler</span><strong>{{ active_count }}</strong><i class="sprite folder"></i></a>
+  {% endif %}
+  {% if show_tasks %}
+    <a href="{% url 'tasks' %}?queue=open"><span>Açık görevler</span><strong>{{ task_count }}</strong><i class="sprite list"></i></a>
+  {% endif %}
+  {% if review_count != None %}
+    <a href="{% url 'reviews' %}"><span>Bekleyen onaylar</span><strong>{{ review_count }}</strong><i class="sprite clock"></i></a>
+  {% elif member.role == "finance" %}
+    <a href="{% url 'reviews' %}"><span>Onay bekleyen çalışma kaydı</span><strong>{{ pending_time }}</strong><i class="sprite clock"></i></a>
+  {% elif member.role == "member" %}
+    <a href="{% url 'times' %}?status=returned"><span>İade edilen kayıtlar</span><strong>{{ returned }}</strong><i class="sprite clock"></i></a>
+  {% elif member.role == "client" %}
+    <a href="{% url 'portal' %}"><span>Onayınızı bekleyen işlemler</span><strong>{{ pending_decisions }}</strong><i class="sprite clock"></i></a>
+  {% elif member.role == "tester" %}
+    <a href="{% url 'tester_portal' %}"><span>Test davetlerim</span><strong>{{ invitation_count }}</strong><i class="sprite list"></i></a>
+  {% elif member.role == "sales" %}
+    <a href="{% url 'crm_followups' %}"><span>Bugünkü takipler</span><strong>{{ follow_today }}</strong><i class="sprite list"></i></a>
+    <a href="{% url 'crm_followups' %}"><span>Geciken takipler</span><strong>{{ follow_late }}</strong><i class="sprite clock"></i></a>
+  {% endif %}
+  {% if show_costs %}
+    <a href="{% url 'costs' %}"><span>Gerçekleşen maliyet</span><strong>{{ actual_cost|floatformat:"2g"|default:"—" }} <small>{{ member.organization.base_currency }}</small></strong><i class="sprite coins"></i></a>
+  {% endif %}
+</div>

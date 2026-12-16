@@ -1,0 +1,20 @@
+{% load l10n %}
+<section id="team">
+  <h2>Haftalık kapasite<a class="more" href="{% url 'team' %}?week={{ capacity_week|date:'Y-m-d' }}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
+  <div class="period"><span>{{ capacity_week|date:"d F Y" }} haftası</span>
+    {% if last_week %}{% if week != capacity_week %}<a href="?capacity=current#team">Bu haftaya dön</a>{% else %}<a href="?capacity=latest#team">Son kayıtlı hafta</a>{% endif %}{% endif %}
+  </div>
+  {% if bars %}
+  <div class="plot-key"><span>Planlanan</span><span>Kapasite (sa)</span></div>
+  <div class="plot">
+    {% for r in bars %}<div class="bar-pair">
+      <div class="columns">
+        <div style="--height:{{ r.planned_height|unlocalize }}%"><b><span class="visually-hidden">Planlanan saat </span>{{ r.planned_hours|floatformat:"-2" }}</b></div>
+        <div style="--height:{{ r.available_height|default:0|unlocalize }}%"><b><span class="visually-hidden">Kapasite </span>{{ r.available_hours|floatformat:"-2"|default:"—" }}</b></div>
+      </div>
+      <small>{{ r.full_name }}{% if r.partial_scope %} · Kısmi plan{% endif %}</small>
+    </div>{% endfor %}
+  </div>
+  {% if capacity_week != week %}<small>Bu hafta kayıt yok. Son kayıtlı hafta gösteriliyor.</small>{% endif %}
+  {% else %}{% include "ui/empty.html" with text="Bu hafta için kapasite veya atama kaydı yok." %}{% endif %}
+</section>

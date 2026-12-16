@@ -1,12 +1,13 @@
 <header class="bar">
   <button id="collapse" class="icon-button" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Gezinme menüsünü aç veya kapat">{% include "icon.html" with i="menu" %}</button>
-  <details class="org-menu"><summary>{{ member.organization.name|default:"Organizasyon" }}</summary>
+  <details class="org-menu"><summary>{% include "icon.html" with i="studio" %}<span>{{ member.organization.name|default:"Organizasyon" }}</span>{% include "icon.html" with i="down" %}</summary>
     <div class="popup">{% for m in memberships %}<form method="post" action="{% url 'switch_org' m.organization_id %}">{% csrf_token %}
       <button>{{ m.organization.name }}</button></form>{% empty %}Etkin üyelik yok.{% endfor %}</div>
   </details>
   <div class="right">{% include "theme.html" %}
+    {% if member %}<a class="icon-button bell" aria-label="Bildirimler" href="{% url 'inbox' %}">{% include "icon.html" with i="bell" %}{% if notices %}<i></i>{% endif %}</a>{% endif %}
     <details><summary class="avatar" aria-label="Profil">{{ user.full_name|slice:":1"|upper }}</summary>
-      <div class="popup end"><strong>{{ user.full_name }}</strong><p>{{ user.email }}</p>
+      <div class="popup end"><small>{{ role_name }}</small><strong>{{ user.full_name }}</strong><p>{{ user.email }}</p>
         {% if member %}<a href="{% url 'settings' %}">Profil ve ayarlar</a>{% endif %}
         {% if member.role == "admin" %}<a href="{% url 'components' %}">Bileşen rehberi</a>{% endif %}
         <form method="post" action="{% url 'logout' %}" data-confirm="Oturumunuz kapatılsın mı?" data-confirm-label="Çıkış yap">{% csrf_token %}<button>Çıkış yap</button></form>

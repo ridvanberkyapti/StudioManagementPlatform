@@ -1,0 +1,12 @@
+<section class="alerts">
+  <h2>{% include "icon.html" with i="alert" %} Dikkat gerekenler</h2>
+  {% if critical %}<a class="urgent" href="{% url 'bugs' %}">{{ critical }} kritik veya engelleyici hata açık.</a>{% endif %}
+  {% if unmanaged_projects %}<a class="urgent" href="{% url 'projects' %}?state=active">{{ unmanaged_projects }} aktif projenin etkin bir yöneticisi yok.</a>{% endif %}
+  {% if overdue %}<a class="urgent" href="{% url 'tasks' %}?queue=late">{{ overdue }} görevin teslim tarihi geçti.{% if blocked_overdue %} {{ blocked_overdue }} tanesi engelli.{% endif %}</a>{% endif %}
+  {% if follow_late %}<a href="{% url 'crm_followups' %}">{{ follow_late }} satış takibi gecikti.</a>{% endif %}
+  {% if excess %}<a href="{% url 'team' %}?week={{ week|date:'Y-m-d' }}&amp;sort=excess">{{ excess }} ekip üyesinde haftalık kapasite aşımı var.</a>{% endif %}
+  {% if missing %}<a href="{% url 'times' %}?rate=missing">{{ missing }} çalışma kaydının maliyet tarifesi eksik.</a>{% endif %}
+  {% if review_count %}<a href="{% url 'reviews' %}">{{ review_count }} çalışma kaydı onay bekliyor.</a>{% endif %}
+  {% if returned %}<a href="{% url 'times' %}?status=returned">{{ returned }} çalışma kaydı iade edildi.</a>{% endif %}
+  {% if not critical and not unmanaged_projects and not overdue and not follow_late and not excess and not missing and not review_count and not returned %}{% include "ui/empty.html" with text="Şu anda bekleyen bir uyarı yok." %}{% endif %}
+</section>

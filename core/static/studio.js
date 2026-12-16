@@ -10,8 +10,36 @@ if(reveal)reveal.onclick=()=>{const p=document.querySelector('#password');p.type
 const form=document.querySelector('.login-form');
 if(form)form.onsubmit=()=>{const b=form.querySelector('.primary');b.disabled=true;b.textContent='Giriş yapılıyor…'};
 const collapse=document.querySelector('#collapse'),mobile=matchMedia('(max-width:730px)');
-if(collapse){function sync(){root.classList.toggle('collapsed',!mobile.matches&&read('piksel-nav')==='small');collapse.setAttribute('aria-expanded',mobile.matches?root.classList.contains('mobile-open'):!root.classList.contains('collapsed'))}
-collapse.onclick=()=>{if(mobile.matches)root.classList.toggle('mobile-open');else save('piksel-nav',root.classList.contains('collapsed')?'wide':'small');sync()};sync();mobile.addEventListener('change',sync);document.querySelector('nav').onclick=()=>{root.classList.remove('mobile-open');sync()}}
+if (collapse) {
+  function syncNavigation() {
+    root.classList.toggle('collapsed', !mobile.matches && read('piksel-nav') === 'small');
+    if (!mobile.matches) root.classList.remove('mobile-open');
+    collapse.setAttribute('aria-expanded', mobile.matches
+      ? root.classList.contains('mobile-open') : !root.classList.contains('collapsed'));
+  }
+
+  collapse.onclick = () => {
+    if (mobile.matches) root.classList.toggle('mobile-open');
+    else save('piksel-nav', root.classList.contains('collapsed') ? 'wide' : 'small');
+    syncNavigation();
+  };
+  syncNavigation();
+  mobile.addEventListener('change', syncNavigation);
+  document.querySelector('#sidebar nav').addEventListener('click', event => {
+    const summary = event.target.closest('summary');
+    if (summary && root.classList.contains('collapsed')) {
+      event.preventDefault();
+      save('piksel-nav', 'wide');
+      syncNavigation();
+      summary.parentElement.open = true;
+      summary.scrollIntoView({block: 'nearest'});
+    }
+    if (event.target.closest('a')) {
+      root.classList.remove('mobile-open');
+      syncNavigation();
+    }
+  });
+}
 const canvas=document.querySelector('#world');
 if(canvas)drawWorld(canvas);
 

@@ -1,3 +1,13 @@
-{% extends "ui/table.html" %}
+{% extends "ui/table.html" %}{% load studio %}
 {% block columns %}{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}{% endblock %}
-{% block rows %}{% for row in rows %}<tr>{% for cell in row %}<td>{% if cell.url %}<a href="{{ cell.url }}">{{ cell.label }}</a>{% else %}{{ cell|default_if_none:"—" }}{% endif %}</td>{% endfor %}</tr>{% endfor %}{% endblock %}
+{% block rows %}
+{% for row in rows %}<tr>
+  {% for cell in row %}{% with column=columns|column_at:forloop.counter0 %}
+  <td>{% if cell.url %}
+    <a href="{{ cell.url }}">{% if page_name == "projects" and column == "Proje" %}<canvas class="cover" data-cover="{{ cell.url }}" aria-hidden="true"></canvas>{% endif %}{{ cell.label }}</a>
+  {% elif cell and column == "Durum" or cell and column == "Aşama" or cell and column == "Öncelik" %}
+    <span class="pill" data-state="{{ cell }}">{{ cell }}</span>
+  {% else %}{{ cell|default_if_none:"—" }}{% endif %}</td>
+  {% endwith %}{% endfor %}
+</tr>{% endfor %}
+{% endblock %}

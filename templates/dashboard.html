@@ -1,31 +1,50 @@
-{% extends "shell.html" %}{% load studio %}
+{% extends "shell.html" %}{% load studio tz %}
+{% block actions %}{% if member %}<span class="date">{% include "icon.html" with i="calendar" %}{{ today|date:"j F Y, l" }}</span>{% endif %}{% endblock %}
 {% block workspace %}
 {% if member %}
-<div class="panels">
-  {% if show_projects %}<section id="projects"><h2>{% include "icon.html" with i="folder" %} <a href="{% url 'projects' %}">Projeler</a> <em>{{ project_count }}</em></h2>
-    {% for p in projects %}<div class="rowline"><span><small>{{ p.code }}</small><a href="{% url 'project' p.id %}">{{ p.name }}</a></span><span class="pill">{{ p.state|state_label }}</span></div>
-    {% empty %}{% include "ui/empty.html" with text="Görüntüleyebileceğin proje yok." %}{% endfor %}</section>{% endif %}
-  {% if show_tasks %}<section id="tasks"><h2>{% include "icon.html" with i="task" %} <a href="{% url 'tasks' %}?queue=open">Açık görevler</a> <em>{{ task_count }}</em></h2>
-    {% for t in tasks %}<div class="rowline"><a href="{% url 'task' t.pk %}">{{ t.title }}</a><small>{{ t.due_date|date:"d M"|default:"Tarih yok" }}</small></div>
-    {% empty %}{% include "ui/empty.html" with text="Açık görev bulunmuyor." %}{% endfor %}</section>{% endif %}
-  <section><h2>{% include "icon.html" with i="alert" %} Dikkat gerekenler</h2>
-    {% if overdue %}<p><a href="{% url 'tasks' %}?queue=late">{{ overdue }} görevin teslim tarihi geçti.</a>{% if blocked_overdue %} <a href="{% url 'tasks' %}?queue=late&amp;status=blocked">Bunların {{ blocked_overdue }} tanesi engelli.</a>{% endif %}</p>{% endif %}
-    {% if review_count %}<p><a href="{% url 'reviews' %}">{{ review_count }} çalışma kaydı onay bekliyor.</a></p>{% endif %}
-    {% if excess %}<p><a href="{% url 'team' %}?week={{ week|date:'Y-m-d' }}&amp;sort=excess">{{ excess }} ekip üyesinde haftalık kapasite aşımı var.</a></p>{% endif %}
-    {% if missing %}<p><a href="{% url 'times' %}?rate=missing">{{ missing }} çalışma kaydının maliyet tarifesi eksik.</a></p>{% endif %}
-    {% for n in notices %}<p>{% include "ui/notice.html" %}</p>{% endfor %}
-    {% if unmanaged_projects %}<p><a href="{% url 'projects' %}">{{ unmanaged_projects }} aktif projenin etkin bir yöneticisi yok.</a></p>{% endif %}
-    <a href="{% url 'inbox' %}">Bildirim merkezini aç</a>
-    {% if not unmanaged_projects and not overdue and not excess and not missing and not notices and not review_count %}{% include "ui/empty.html" with text="Şu anda bekleyen bir uyarı yok." %}{% endif %}
-  </section>
-  {% if capacity != None %}<section id="team"><h2>{% include "icon.html" with i="team" %} <a href="{% url 'team' %}">Haftalık kapasite</a></h2><small>{{ week|date:"d F Y" }} haftası · plan / kapasite</small>
-    {% for r in capacity %}<div class="rowline">{{ r.full_name }}<span>{{ r.planned_hours|floatformat:"-2" }} / {{ r.available_hours|floatformat:"-2"|default:"—" }} sa</span></div>
-    {% empty %}{% include "ui/empty.html" with text="Bu hafta için ekip kaydı yok." %}{% endfor %}</section>{% endif %}
-  {% if show_costs %}<section id="costs"><h2>Proje maliyetleri</h2><small>Gerçekleşen maliyet · {{ member.organization.base_currency }}</small>
-    {% for r in costs %}<div class="rowline"><span><a href="{% url 'cost_report' r.id %}">{{ r.code }}</a>{% if member.role == "finance" %}<small>Bütçe · {{ r.budget_base|floatformat:2|default:"—" }}</small>{% endif %}</span><strong>{{ r.actual|floatformat:2 }}</strong></div>
-    {% empty %}{% include "ui/empty.html" %}{% endfor %}
-    {% if member.role == "finance" %}<p><a href="{% url 'reviews' %}">Onay bekleyen çalışma kaydı · {{ pending_time }}</a></p>{% endif %}</section>{% endif %}
-  {% include "dashboard/role_sections.html" %}
+{% include "dashboard/metrics.html" %}
+<div class="board panels">
+  {% if show_projects %}
+    <section id="projects">
+      <h2>Güncel projeler<a class="more" href="{% url 'projects' %}">Tüm projeler {% include "icon.html" with i="arrow" %}</a></h2>
+      {% for p in projects|slice:":5" %}
+        <a class="project-line" href="{% url 'project' p.id %}">
+          <canvas class="cover" data-cover="{{ p.id }}" aria-hidden="true"></canvas>
+          <span>{{ p.name }}</span><small>{{ p.kind|state_label }}</small>
+          <span class="pill" data-state="{{ p.state }}">{{ p.state|state_label }}</span>
+        </a>
+      {% empty %}{% include "ui/empty.html" with text="Görüntüleyebileceğin proje yok." %}{% endfor %}
+    </section>
+    {% include "dashboard/charts.html" %}
+  {% endif %}
+  <div class="stack">
+    {% if show_tasks %}<section id="tasks">
+      <h2>Açık görevler<a class="more" href="{% url 'tasks' %}?queue=open">Tüm görevler {% include "icon.html" with i="arrow" %}</a></h2>
+      {% for t in tasks %}<a class="task-line" href="{% url 'task' t.pk %}">
+        {% include "icon.html" with i="task" %}<span>{{ t.title }}</span><span class="pill" data-state="{{ t.status }}">{{ t.status|state_label }}</span>
+        <small{% if t.due_date and t.due_date < today %} class="late"{% endif %}>{{ t.due_date|date:"d M"|default:"Tarih yok" }}</small></a>
+      {% empty %}{% include "ui/empty.html" with text="Açık görev bulunmuyor." %}{% endfor %}
+    </section>{% endif %}
+    {% if capacity != None %}{% include "dashboard/capacity.html" %}{% endif %}
+    {% if member.role == "admin" or member.role == "finance" %}
+    <section><h2>Son aktiviteler<a class="more" href="{% url 'audit' %}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
+      {% for event in activity %}<a class="rowline" href="{% url 'audit_detail' event.pk %}"><span>{{ event.action|activity_label }}<small>{{ event.actor_member__user__full_name|default:"Sistem" }}</small></span><small>{{ event.happened_at|timezone:member.organization.timezone|date:"d M · H:i" }}</small></a>
+      {% empty %}{% include "ui/empty.html" %}{% endfor %}
+    </section>{% endif %}
+  </div>
+  <div class="stack">
+    {% if show_projects %}{% include "dashboard/alerts.html" %}{% endif %}
+    <section>
+      <h2>{% if activity != None %}Bildirimler{% else %}Son aktiviteler{% endif %}<a class="more" href="{% url 'inbox' %}">Bildirim merkezi {% include "icon.html" with i="arrow" %}</a></h2>
+      {% if activity != None %}{% include "dashboard/events.html" with events=notices empty_text="Okunmamış bildirimin yok." %}
+      {% else %}{% include "dashboard/events.html" with events=recent_events empty_text="Henüz bir etkinlik yok." %}{% endif %}
+    </section>
+    {% if show_costs %}<section id="costs"><h2>Proje maliyetleri<a class="more" href="{% url 'costs' %}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
+      <small>Gerçekleşen maliyet · {{ member.organization.base_currency }}</small>
+      {% for r in costs|slice:":4" %}<a class="rowline" href="{% url 'cost_report' r.id %}"><span>{{ r.code }}{% if member.role == "finance" %}<small>Bütçe · {{ r.budget_base|floatformat:2|default:"—" }}</small>{% endif %}</span><strong>{{ r.actual|floatformat:"2g" }}</strong></a>
+      {% empty %}{% include "ui/empty.html" %}{% endfor %}</section>{% endif %}
+  </div>
 </div>
+<div class="panels role-panels">{% include "dashboard/role_sections.html" %}</div>
 {% else %}<p>Etkin bir stüdyo üyeliğin bulunmuyor. Erişim için stüdyo yöneticinle görüş.</p>{% endif %}
 {% endblock %}

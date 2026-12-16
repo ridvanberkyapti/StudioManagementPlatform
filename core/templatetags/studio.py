@@ -26,3 +26,26 @@ LABELS = {
 @register.filter
 def state_label(value):
     return LABELS.get(value, value)
+
+
+@register.filter
+def activity_label(action):
+    return {
+        "core.project_state": "Proje durumu değiştirildi",
+        "core.create_project": "Proje oluşturuldu",
+        "core.edit_project": "Proje düzenlendi",
+        "core.task": "Görev kaydedildi",
+        "core.edit_studio": "Stüdyo güncellendi",
+        "core.membership": "Üyelik güncellendi",
+        "time.approve": "Çalışma kaydı onaylandı",
+        "time.return": "Çalışma kaydı iade edildi",
+        "contracts.submit": "Teslimat gönderildi",
+        "contracts.decide": "Müşteri kararı kaydedildi",
+        "crm.party_create": "Firma oluşturuldu",
+        "qa.invite": "Test daveti gönderildi",
+    }.get(action, action)
+
+
+@register.filter
+def column_at(columns, index):
+    return columns[index] if index < len(columns) else ""

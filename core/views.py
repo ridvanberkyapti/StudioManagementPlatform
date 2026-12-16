@@ -37,7 +37,8 @@ def switch_org(request, org):
 def dashboard(request):
     context = shell_context(request, "dashboard")
     if context["member"]:
-        context.update(workspace_summary(request.user, context["member"].organization_id))
+        context.update(workspace_summary(request.user, context["member"].organization_id,
+                                         current_only=request.GET.get("capacity") == "current"))
     return render(request, "dashboard.html", context)
 
 

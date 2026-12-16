@@ -13,7 +13,10 @@ SQL = Path(__file__).with_name("sql")
 def _rows(filename, parameters, *, summary=None):
     query = (SQL / filename).read_text(encoding="utf-8").strip().rstrip(";")
     if summary:
-        query = f"SELECT report.*, {summary} FROM ({query}) report ORDER BY full_name, member_id LIMIT 12"
+        query = f"""SELECT report.*, {summary} FROM ({query}) report
+                    ORDER BY (available_hours IS NOT NULL OR planned_hours > 0) DESC,
+                             excess_hours DESC NULLS LAST, planned_hours DESC, full_name, member_id
+                    LIMIT 12"""
     with connection.cursor() as cursor:
         cursor.execute(query, parameters)
         names = [column.name for column in cursor.description]
@@ -43,8 +46,15 @@ def _capacity_parameters(user, org, week_start):
 
 
 def weekly_capacity(user, org, week_start, *, overview=False):
-    return _rows("aq02.sql", _capacity_parameters(user,org,week_start),
-                 summary="count(*) FILTER (WHERE excess_hours > 0) OVER () AS excess_count" if overview else None)
+    # Resolve the last recorded capacity week across all visible staff before the preview limit.
+    summary = """
+        count(*) FILTER (WHERE excess_hours > 0) OVER () AS excess_count,
+        max((SELECT max(c.week_start) FROM capacity_weeks c
+             WHERE c.member_id = report.member_id AND c.organization_id = %(org)s
+               AND c.week_start < %(week)s)) OVER () AS last_capacity_week
+    """
+    return _rows("aq02.sql", _capacity_parameters(user, org, week_start),
+                 summary=summary if overview else None)
 
 
 def capacity_page(user, org, week, number, size, sort):
@@ -71,7 +81,8 @@ def cost_overview(user, org):
     report = report.replace("%(projects)s::uuid[]", "ARRAY(SELECT id FROM allowed)").replace("%(org)s", "%s")
     query = f"""WITH allowed AS ({scope})
         SELECT report.*, sum(missing_rate_entries) OVER () AS total_missing,
-               sum(awaiting_approval) OVER () AS total_pending
+               sum(awaiting_approval) OVER () AS total_pending,
+               sum(actual) OVER () AS total_actual
         FROM ({report}) report ORDER BY code, id LIMIT 12"""
     with connection.cursor() as cursor:
         cursor.execute(query, (*arguments, org))

@@ -59,7 +59,8 @@ def project(request,pk):
         count=accessible_tasks(request.user,p.organization_id).filter(project=p).aggregate(total=Count("pk"),
             late=Count("pk",filter=Q(due_date__lt=today(request))&~Q(status__in=("done","cancelled"))))
         facts.extend([("Yetkili görevler",count["total"]),("Geciken görevler",count["late"])])
-    if financial_projects(request.user,p.organization_id).filter(pk=pk).exists():
+    financial = financial_projects(request.user,p.organization_id).filter(pk=pk).exists()
+    if financial:
         report=project_costs(request.user,p.organization_id,pk)[0]
         facts.extend([("Bütçe · "+p.organization.base_currency,report["budget_base"]),
                       ("Gerçekleşen · "+p.organization.base_currency,report["actual"])])
@@ -72,7 +73,9 @@ def project(request,pk):
                             link("Görev oluştur","task_create",pk)])
         if role in TASK_ROLES:
             actions.append(link("Süre gir","time_create",pk))
-    return show(request,p.name,facts=facts,actions=actions,related=project_team_links(request,p)[1:],
+    tabs, groups = project_team_links(request, p, financial=financial)
+    return show(request,p.name,facts=facts,actions=actions,project_key=p.pk,tabs=tabs,
+                project_tools=[group for group in groups if group["items"]],
                 trail=[link("Projeler","projects")],description="Arşivlenmiş proje · salt okunur" if p.state=="archived" else None)
 
 
