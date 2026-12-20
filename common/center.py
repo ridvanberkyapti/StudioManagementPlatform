@@ -32,7 +32,8 @@ def reports(request, family=None):
         for key, (title, description, route, _, scope, _) in visible.items():
             item = link(title,"report_pick",key) if scope else link(title,route)
             families.append({**item,"description":description})
-        return render(request,"common/reports.html",{**request.workspace,"page_title":"Rapor merkezi","families":families})
+        extra_actions = [link("Toplu veri aktarımı", "import_hub")] if member.role in ("admin", "sales") else []
+        return render(request,"common/reports.html",{**request.workspace,"page_title":"Rapor merkezi","families":families,"extra_actions":extra_actions})
     if family not in visible:
         raise PermissionDenied
     title, _, route, _, scope, params = visible[family]
@@ -53,6 +54,44 @@ def reports(request, family=None):
 
 @screen("settings", Role.values)
 def settings_page(request):
+    from django.urls import reverse
     from integrations.google import configured
+    from integrations.models import GoogleIdentity, SocialAccount
+    from integrations.social import provider_configured
+
+    linked = list(SocialAccount.objects.filter(user=request.user).order_by("provider"))
+    by_provider = {sa.provider: sa for sa in linked}
+    has_google_legacy = GoogleIdentity.objects.filter(user=request.user).exists()
+    if "google" not in by_provider and has_google_legacy:
+        linked.append({"provider": "google", "get_provider_display": "Google", "provider_email": request.user.email})
+
+    google_ok = configured()
+    github_ok = provider_configured("github")
+    discord_ok = provider_configured("discord")
+    provider_flags = {"google": google_ok, "github": github_ok, "discord": discord_ok}
+    oauth_providers = []
+    for key, label in (("google", "Google"), ("github", "GitHub"), ("discord", "Discord")):
+        sa = by_provider.get(key)
+        is_linked = bool(sa) or (key == "google" and has_google_legacy)
+        email = sa.provider_email if sa else (request.user.email if is_linked else "")
+        oauth_providers.append({
+            "key": key,
+            "label": label,
+            "configured": provider_flags[key],
+            "linked": is_linked,
+            "provider_email": email,
+            "start_url": reverse(f"{key}_start"),
+            "callback_path": f"/giris/{key}/donus/",
+        })
+
     actions = [link("Stüdyo ayarları","studio"),link("Üye yönetimi","members")] if request.studio.role=="admin" else []
-    return render(request,"common/settings.html",{**request.workspace,"google_enabled":configured(), "page_title":"Profil ve ayarlar","actions":actions})
+    return render(request,"common/settings.html",{
+        **request.workspace,
+        "google_enabled": google_ok,
+        "github_enabled": github_ok,
+        "discord_enabled": discord_ok,
+        "social_accounts": linked,
+        "oauth_providers": oauth_providers,
+        "page_title": "Profil ve ayarlar",
+        "actions": actions,
+    })

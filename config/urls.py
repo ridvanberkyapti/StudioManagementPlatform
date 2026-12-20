@@ -5,6 +5,7 @@ from core import views
 from common import exports, inbox
 
 urlpatterns = [
+    path("healthz/", views.healthz, name="healthz"),
     path("", include("integrations.urls")),
     path("", include("common.urls")),
     path("", include("assets.urls")),

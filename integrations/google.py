@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import GoogleIdentity
+from .models import GoogleIdentity, SocialAccount
 
 ISSUER = "https://accounts.google.com"
 
@@ -92,6 +92,12 @@ def callback(request):
                     return denied()
                 identity, _ = GoogleIdentity.objects.get_or_create(user=user, defaults={"subject": sub})
                 if identity.subject != sub:
+                    return denied()
+                sa, _ = SocialAccount.objects.get_or_create(
+                    user=user, provider="google",
+                    defaults={"provider_uid": sub, "provider_email": email},
+                )
+                if sa.provider_uid != sub:
                     return denied()
                 return redirect("settings")
             user = get_user_model().objects.select_for_update(of=("self",)).get(googleidentity__subject=sub, is_active=True)

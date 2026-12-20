@@ -62,3 +62,9 @@ class Priority(TextChoices):
     NORMAL = "normal"
     HIGH = "high"
     URGENT = "urgent"
+
+
+class ThemePreset(TextChoices):
+    PIKSEL = "piksel", "Piksel Varsayılan (Mor)"
+    MAGNA_MATER = "magna_mater", "Magna Mater Editorial (Obsidyen & Magenta)"
+    GDA_TECH = "gda_tech", "GDA Tech Hub (Siyah & Neon Mor/Cyan)"

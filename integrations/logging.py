@@ -4,7 +4,14 @@ import logging
 class CallbackPrivacy(logging.Filter):
     def filter(self, record):
         # Django's development access log contains the entire request target.
-        if "/giris/google/donus/" in record.getMessage():
+        message = record.getMessage()
+        if "/giris/google/donus/" in message:
             record.msg = "Google giriş dönüşü"
+            record.args = ()
+        elif "/giris/github/donus/" in message:
+            record.msg = "GitHub giriş dönüşü"
+            record.args = ()
+        elif "/giris/discord/donus/" in message:
+            record.msg = "Discord giriş dönüşü"
             record.args = ()
         return True

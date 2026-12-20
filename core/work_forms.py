@@ -4,7 +4,7 @@ from django import forms
 from django.db.models import Q
 
 from contracts.models import ChangeRequest, Deliverable
-from core.choices import Platform, Priority, ProjectKind, ProjectRole, Role, TaskStatus
+from core.choices import Platform, Priority, ProjectKind, ProjectRole, Role, TaskStatus, ThemePreset
 from core.models import Membership, Party
 from core.workspace import CommandForm, choice, choices, day, money, options
 
@@ -27,6 +27,7 @@ class StudioForm(CommandForm):
     name = forms.CharField(label="Organizasyon adı",max_length=255)
     base_currency = forms.RegexField(r"^[A-Z]{3}$",label="Temel para birimi",max_length=3,help_text="Üç harfli kod, ör. TRY.")
     timezone = forms.ChoiceField(label="Saat dilimi",choices=[(tz,tz) for tz in sorted(available_timezones())])
+    theme_preset = choice("Stüdyo özel tema paketi", ThemePreset.choices, required=False)
 
 
 class MemberForm(CommandForm):

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -21,6 +22,18 @@ ALLOWED_HOSTS = [
     host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    _render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -41,6 +54,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "integrations.middleware.ImportBodyLimit",
@@ -64,17 +78,39 @@ TEMPLATES = [{
     ]},
 }]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": required_env("POSTGRES_DB"),
-        "USER": required_env("POSTGRES_USER"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
-        "HOST": required_env("POSTGRES_HOST"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "OPTIONS": {"connect_timeout": 5},
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    _db = urlsplit(DATABASE_URL)
+    _db_options = {"connect_timeout": 5}
+    for _k, _v in parse_qsl(_db.query):
+        if _k in {"sslmode", "channel_binding", "application_name", "options"}:
+            _db_options[_k] = _v
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(_db.path.lstrip("/")),
+            "USER": unquote(_db.username or ""),
+            "PASSWORD": unquote(_db.password or ""),
+            "HOST": _db.hostname or "",
+            "PORT": str(_db.port or 5432),
+            "OPTIONS": _db_options,
+        }
     }
-}
+else:
+    _pg_options = {"connect_timeout": 5}
+    if os.getenv("POSTGRES_SSLMODE"):
+        _pg_options["sslmode"] = os.getenv("POSTGRES_SSLMODE")
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": required_env("POSTGRES_DB"),
+            "USER": required_env("POSTGRES_USER"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+            "HOST": required_env("POSTGRES_HOST"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "OPTIONS": _pg_options,
+        }
+    }
 
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -91,14 +127,26 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
-ACCOUNT_PUBLIC_ORIGIN = os.getenv("ACCOUNT_PUBLIC_ORIGIN", "http://127.0.0.1:8000")
-ACCOUNT_EMAIL_BACKEND = os.getenv("ACCOUNT_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
-ACCOUNT_CONFIRM_SECONDS = 3600
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 GOOGLE_CALLBACK_URL = os.getenv("GOOGLE_CALLBACK_URL", "")
+GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID", "")
+GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET", "")
+GITHUB_CALLBACK_URL = os.getenv("GITHUB_CALLBACK_URL", "")
+DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID", "")
+DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET", "")
+DISCORD_CALLBACK_URL = os.getenv("DISCORD_CALLBACK_URL", "")
+ACCOUNT_PUBLIC_ORIGIN = os.getenv("ACCOUNT_PUBLIC_ORIGIN") or (
+    f"https://{RENDER_EXTERNAL_HOSTNAME}" if RENDER_EXTERNAL_HOSTNAME else "http://127.0.0.1:8000"
+)
+ACCOUNT_EMAIL_BACKEND = os.getenv("ACCOUNT_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+ACCOUNT_CONFIRM_SECONDS = 3600
 NOTICE_EMAIL_ENABLED = os.getenv("NOTICE_EMAIL_ENABLED", "").lower() == "true"
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "piksel@example.invalid")
@@ -106,12 +154,14 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = True
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() in {"1", "true", "yes"}
 EMAIL_TIMEOUT = 10
 SECURE_SSL_REDIRECT = os.getenv("DJANGO_HTTPS_ONLY", "").lower() in {"1", "true"}
 if SECURE_SSL_REDIRECT:
     SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
-if SECURE_SSL_REDIRECT or GOOGLE_CALLBACK_URL.startswith("https://"):
+if SECURE_SSL_REDIRECT or any(
+    url.startswith("https://") for url in (GOOGLE_CALLBACK_URL, GITHUB_CALLBACK_URL, DISCORD_CALLBACK_URL)
+):
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 
 LOGGING = {

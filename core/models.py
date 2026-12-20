@@ -7,6 +7,7 @@ from django.db.models.functions import Lower
 from common.models import OrganizationScopedModel, TimestampedModel
 from core.choices import (
     PartyKind, Platform, Priority, ProjectKind, ProjectRole, ProjectState, Role, TaskStatus,
+    ThemePreset,
 )
 
 
@@ -15,6 +16,9 @@ class Organization(TimestampedModel):
     base_currency = models.CharField(max_length=3)
     currency_locked_at = models.DateTimeField(null=True, editable=False)
     timezone = models.CharField(max_length=64)
+    theme_preset = models.CharField(
+        max_length=24, choices=ThemePreset, default=ThemePreset.PIKSEL
+    )
 
     class Meta:
         db_table = "organizations"

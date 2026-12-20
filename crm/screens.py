@@ -288,4 +288,4 @@ def pipeline_view(request):
                            r["estimated_value"],r["currency"],r["today"],r["overdue"],r["missing_action"]] for r in page],
                   "page":page_links(page),"actions":[link("Takip kuyruğu","crm_followups"),link("Fırsatlar","opportunities")],
                   "related":[link(fmt.upper()+" indir","export_report",request.studio.organization_id,"pipeline",fmt,
-                                  stage=filters.values.get("stage") or "") for fmt in ("csv","pdf","xlsx","json")] if not filters.errors else []})
+                                  stage=filters.values.get("stage") or "") for fmt in ("csv","pdf","xlsx","json","xml")] if not filters.errors else []})

@@ -4,8 +4,56 @@
 <dl class="work-facts"><div><dt>Ad soyad</dt><dd>{{ user.full_name }}</dd></div><div><dt>E-posta</dt><dd>{{ user.email }}</dd></div>
 <div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div><div><dt>Rol</dt><dd>{{ role_name }}</dd></div>
 <div><dt>Saat dilimi</dt><dd>{{ member.organization.timezone }}</dd></div><div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div></dl>
-{% if google_enabled %}<form method="post" action="{% url 'google_start' %}" class="surface work-form">{% csrf_token %}
-<input type="hidden" name="mode" value="link"><label for="confirm-password">Google hesabını bağlamak için Piksel parolanız <span aria-hidden="true">*</span></label>
-<input id="confirm-password" type="password" name="password" required autocomplete="current-password">
-<button class="btn secondary">Google hesabımı bağla</button></form>{% endif %}
+
+<section class="surface work-list mt-3">
+  <h2>Sosyal Hesap Bağlantıları (OAuth 2.0)</h2>
+  <p class="work-note">Kapalı stüdyo kuralı gereği önce Piksel hesabınızla eşleşen doğrulanmış e-posta adresine sahip bir sağlayıcı hesabı bağlayabilirsiniz.</p>
+  <div class="table-scroll" role="region" aria-label="Sosyal Hesap Bağlantıları" tabindex="0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Sağlayıcı</th>
+          <th scope="col">Durum</th>
+          <th scope="col">İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in oauth_providers %}
+        <tr>
+          <td><strong>{{ p.label }}</strong></td>
+          <td>
+            {% if p.linked %}
+              <span class="pill" data-state="active">Bağlı</span>
+              {% if p.provider_email %}<small class="muted"> · {{ p.provider_email }}</small>{% endif %}
+            {% elif p.configured %}
+              <span class="pill">Hazır — bağlanabilir</span>
+            {% else %}
+              <span class="pill" data-state="paused">Yapılandırma bekleniyor</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if p.linked %}
+              <form method="post" action="{% url 'social_unlink' %}" class="oauth-inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="provider" value="{{ p.key }}">
+                <button class="btn secondary">Bağlantıyı kaldır</button>
+              </form>
+            {% elif p.configured %}
+              <form method="post" action="{{ p.start_url }}" class="oauth-inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="mode" value="link">
+                <label class="visually-hidden" for="oauth-password-{{ p.key }}">{{ p.label }} bağlantısı için Piksel parolanız</label>
+                <input id="oauth-password-{{ p.key }}" type="password" name="password" required autocomplete="current-password" placeholder="Piksel parolanız">
+                <button class="btn secondary">{{ p.label }} hesabımı bağla</button>
+              </form>
+            {% else %}
+              <span class="muted"><code>.env</code> anahtarı eksik · Callback: <code>{{ p.callback_path }}</code></span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}

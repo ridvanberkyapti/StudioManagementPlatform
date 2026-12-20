@@ -9,6 +9,16 @@ ROLE_LABELS = {
     "member": "Ekip üyesi", "sales": "Satış", "client": "Müşteri", "tester": "Testçi",
 }
 
+STUDIO_THEMES = {
+    "magna_mater": [
+        ("magna_mater", "Magna Mater · Editorial"),
+        ("gda_tech", "GDA · Tech Hub"),
+    ],
+    "gda_tech": [
+        ("gda_tech", "GDA · Tech Hub"),
+    ],
+}
+
 # Groups only arrange destinations that have already passed the role filters.
 GROUPS = (
     ("Projeler ve görevler", "folder", ("projects", "tasks")),
@@ -19,7 +29,7 @@ GROUPS = (
     ("Test ve kalite", "bug", ("sessions", "bugs", "tester_portal")),
     ("Varlık kütüphanesi", "box", ("asset_catalog", "asset_risks", "files")),
     ("Publisher CRM", "contact", ("opportunities", "parties", "crm_followups", "crm_pipeline")),
-    ("Raporlar", "chart", ("report_center", "trade_reports", "audit")),
+    ("Raporlar", "chart", ("report_center", "trade_reports", "import_hub", "audit")),
     ("Ayarlar", "gear", ("settings", "studio")),
 )
 
@@ -52,6 +62,7 @@ MODULES = (
     ("Satış hattı", "chart", "crm_pipeline", ("admin", "sales")),
     ("Lisans riskleri", "alert", "asset_risks", ("admin", "project_manager")),
     ("Rapor merkezi", "grid", "report_center", ("admin", "finance", "project_manager", "sales", "member")),
+    ("Toplu veri aktarımı", "folder", "import_hub", ("admin", "sales")),
     ("Dosyalar", "folder", "files", tuple(ROLE_LABELS)),
     ("Denetim kayıtları", "task", "audit", ("admin","finance")),
     ("Profil ve ayarlar", "menu", "settings", tuple(ROLE_LABELS)),
@@ -74,8 +85,8 @@ def shell_context(request, page):
     groups = []
     if member:
         route = request.resolver_match.url_name
-        if route in ("parties", "crm_followups", "crm_pipeline", "asset_risks"):
-            page = route
+        if route in ("parties", "crm_followups", "crm_pipeline", "asset_risks", "import_hub", "import_entity"):
+            page = "import_hub" if route in ("import_hub", "import_entity") else route
         visible = {}
         for label, icon, section, roles in MODULES:
             if member.role not in roles:
@@ -94,6 +105,9 @@ def shell_context(request, page):
                                "active": any(item["active"] for item in items)})
         links.append({"label": "Bildirimler", "icon": "alert", "url": reverse("inbox"),
                       "active": page == "inbox"})
+    studio_themes = STUDIO_THEMES.get(member.organization.theme_preset, []) if member else []
+    allowed_themes = ",".join(["light", "dark", "system", *[key for key, _ in studio_themes]])
     return {"memberships": memberships, "member": member, "nav_links": links, "nav_groups": groups,
             "planned_modules": planned, "role_name": ROLE_LABELS.get(member.role) if member else None,
-            "page_name": page, "show_costs": show_costs}
+            "page_name": page, "show_costs": show_costs,
+            "studio_themes": studio_themes, "allowed_themes": allowed_themes}

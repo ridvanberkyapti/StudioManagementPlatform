@@ -15,8 +15,14 @@ from common.models import AuditEvent, Notification
 from .models import MailAttempt
 
 log = logging.getLogger(__name__)
-EVENTS = {"qa.invite": {"tester"}, "contracts.submit": {"client"},
-          "contracts.decide": {"admin", "project_manager"}}
+EVENTS = {
+    "qa.invite": {"tester"},
+    "contracts.submit": {"client"},
+    "contracts.decide": {"admin", "project_manager"},
+    "time.approve": {"member"},
+    "time.return": {"member"},
+    "release.preparing": {"admin", "project_manager"},
+}
 
 
 def eligible(notice):
@@ -24,8 +30,9 @@ def eligible(notice):
     if not member.active or not member.user.is_active or not member.user.email:
         return False
     if not notice.event_key.startswith("crm.followup:"):
+        raw_key = notice.event_key.removeprefix("costing:")
         try:
-            event_id = UUID(notice.event_key)
+            event_id = UUID(raw_key)
         except ValueError:
             return False
         action = AuditEvent.objects.filter(organization_id=notice.organization_id, pk=event_id).values_list("action", flat=True).first()

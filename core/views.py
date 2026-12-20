@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
@@ -21,7 +22,19 @@ class StudioLogin(LoginView):
 
     def get_context_data(self, **kwargs):
         from integrations.google import configured
-        return super().get_context_data(google_enabled=configured(), **kwargs)
+        from integrations.social import provider_configured
+        return super().get_context_data(
+            google_enabled=configured(),
+            github_enabled=provider_configured("github"),
+            discord_enabled=provider_configured("discord"),
+            **kwargs,
+        )
+
+
+@require_GET
+def healthz(request):
+    """Lightweight liveness check (zero DB queries so serverless DBs stay asleep)."""
+    return HttpResponse("ok", content_type="text/plain")
 
 
 @login_required(login_url="home")

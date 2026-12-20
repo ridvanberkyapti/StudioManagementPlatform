@@ -1,9 +1,9 @@
 {% load static %}<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr" data-org="{{ member.organization_id|default:'' }}" data-allowed-themes="{{ allowed_themes|default:'light,dark,system' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>{% block title %}Giriş{% endblock %} · Piksel — Oyun Stüdyosu Yönetim Platformu</title>
-<script>try{let t=localStorage.getItem('piksel-theme');document.documentElement.dataset.bsTheme=t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}</script>
+<script>try{let r=document.documentElement,o=r.dataset.org||'',a=(r.dataset.allowedThemes||'light,dark,system').split(','),t=(o&&localStorage.getItem('piksel-theme:'+o))||localStorage.getItem('piksel-theme')||'light';if(!a.includes(t))t='light';if(t==='magna_mater'||t==='gda_tech'){r.dataset.bsTheme='dark';r.dataset.studioTheme=t}else{delete r.dataset.studioTheme;r.dataset.bsTheme=t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}}catch{}</script>
 <link rel="stylesheet" href="{% static 'bootstrap-utilities.min.css' %}">
-<link rel="stylesheet" href="{% static 'studio.css' %}">
+<link rel="stylesheet" href="{% static 'studio.css' %}?v=2">
 
-<script defer src="{% static 'studio.js' %}"></script>{% block assets %}{% endblock %}</head>
+<script defer src="{% static 'studio.js' %}?v=2"></script>{% block assets %}{% endblock %}</head>
 <body>{% include "symbols.html" %}{% block content %}{% endblock %}</body></html>

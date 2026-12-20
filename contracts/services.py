@@ -2,10 +2,11 @@
 import json
 from functools import wraps
 from inspect import signature
+from uuid import uuid4
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connection, transaction
 from django.db.models import Max
 from django.utils import timezone
 
@@ -337,8 +338,15 @@ class CommercialProject(CustomerPayments):
 
     @command(*FINANCE)
     def allocate(self, payment_id, billing_item_id, amount):
-        return self._create(PaymentAllocation, payment=self._payment(payment_id),
-                           billing_item=self._get(BillingItem, billing_item_id), allocated_original=amount)
+        payment = self._payment(payment_id)
+        bill = self._get(BillingItem, billing_item_id)
+        alloc_id = uuid4()
+        with connection.cursor() as cur:
+            cur.execute(
+                "CALL sp_allocate_payment(%s, %s, %s, %s, %s)",
+                [self.org, payment.pk, bill.pk, amount, alloc_id],
+            )
+        return PaymentAllocation.objects.get(pk=alloc_id)
 
     @command(*FINANCE)
     def reverse_allocation(self, allocation_id, reason):

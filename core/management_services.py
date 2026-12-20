@@ -4,13 +4,13 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.core.exceptions import PermissionDenied, ValidationError
 
 from common.commands import OrganizationCommands
-from core.choices import Platform, ProjectKind, ProjectRole
+from core.choices import Platform, ProjectKind, ProjectRole, ThemePreset
 from core.models import Membership, Organization, Party, ProjectMember, ProjectPlatform
 from core.services import ProjectWorkflow
 
 
 class OrganizationSettings(OrganizationCommands):
-    def save(self, key, *, name, base_currency, timezone, create=False):
+    def save(self, key, *, name, base_currency, timezone, theme_preset="", create=False):
         def authorize(actor):
             if create and not self.user.is_superuser:
                 raise PermissionDenied
@@ -20,21 +20,26 @@ class OrganizationSettings(OrganizationCommands):
                 ZoneInfo(timezone)
             except (ZoneInfoNotFoundError, ValueError):
                 raise ValidationError("Geçerli bir IANA saat dilimi girin.") from None
-            data = dict(name=name, base_currency=base_currency, timezone=timezone)
+            if theme_preset and theme_preset not in ThemePreset.values:
+                raise ValidationError("Geçerli bir stüdyo tema ön ayarı seçin.")
             if create:
+                preset = theme_preset or ThemePreset.PIKSEL
+                data = dict(name=name, base_currency=base_currency, timezone=timezone, theme_preset=preset)
                 studio = Organization.objects.create(**data)
                 Membership.objects.create(organization=studio, user=actor.user, role="admin")
                 return studio, None, data
             studio = Organization.objects.select_for_update().get(pk=actor.organization_id)
             if studio.currency_locked_at and base_currency != studio.base_currency:
                 raise ValidationError("Mali kayıtlar nedeniyle temel para birimi kilitli.")
+            preset = theme_preset or studio.theme_preset
+            data = dict(name=name, base_currency=base_currency, timezone=timezone, theme_preset=preset)
             old = {k:getattr(studio,k) for k in data}
             for field,value in data.items():
                 setattr(studio,field,value)
             studio.save(update_fields=[*data,"updated_at"])
             return studio, old, data
         action = "core.new_studio" if create else "core.edit_studio"
-        return self.command(("admin",), action, key, [name,base_currency,timezone], change, authorize)
+        return self.command(("admin",), action, key, [name,base_currency,timezone,theme_preset or ""], change, authorize)
 
 
 class ProjectSetup(ProjectWorkflow):

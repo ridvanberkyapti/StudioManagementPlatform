@@ -175,7 +175,7 @@ html[data-bs-theme=dark] .shell { --green: #70d7b1; --amber: #f4ba76; --purple: 
 .bar .popup button, .bar .popup a { display: block; width: 100%; text-align: left; padding: 8px 6px; border-radius: 5px; }
 .bar .popup :is(a,button):hover { background: var(--hover); }
 .bar .theme { color: var(--quiet); }
-.bar .theme select { max-width: 120px; }
+.bar .theme select { max-width: 195px; }
 .bell { position: relative; }
 .bell i { position: absolute; right: 6px; top: 7px; width: 7px; height: 7px; background: var(--accent); border: 1px solid var(--surface); border-radius: 50%; }
 .content { padding: 27px clamp(22px,2.6vw,46px) 50px; max-width: 1510px; }
@@ -382,4 +382,117 @@ dialog p { color: var(--quiet,var(--ink)); }
 @media(max-width:370px) {
   .stats .sprite:not(.coins) { width: 25px; height: 25px; }
   .project-line .cover { display: none; }
+}
+
+/* Per-studio theme options & interactive polish */
+.shell {
+  accent-color: var(--accent);
+  background: var(--bg);
+  color: var(--ink);
+}
+#sidebar .brand svg rect { fill: var(--accent); }
+.shell .stats > a,
+.shell .report-item {
+  transition: border-color .16s ease, transform .16s ease, background-color .16s ease;
+}
+.shell .stats > a:hover,
+.shell .report-item:hover {
+  transform: translateY(-2px);
+}
+.shell .stats > a:hover {
+  background: color-mix(in oklab, var(--accent) 4%, var(--surface));
+}
+
+html[data-studio-theme="magna_mater"] {
+  --bg: #0D0D10;
+  --surface: #141419;
+  --ink: #FAFAFC;
+  --muted: #9E9EA8;
+  --line: #272730;
+  --accent: #FF2E7E;
+  --soft: #361223;
+  --on: #0D0D10;
+  --radius: 2px;
+  color-scheme: dark;
+}
+html[data-studio-theme="magna_mater"] .shell {
+  --radius: 2px;
+  --hover: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --purple: #FF2E7E;
+  --mint: #FF6FA3;
+  --gold: #F4BA76;
+}
+html[data-studio-theme="magna_mater"] .bar {
+  border-top: 3px solid #FF2E7E;
+}
+html[data-studio-theme="magna_mater"] #sidebar nav a[aria-current=page] {
+  border-left: 3px solid #FF2E7E;
+}
+html[data-studio-theme="magna_mater"] .btn,
+html[data-studio-theme="magna_mater"] .stats > a,
+html[data-studio-theme="magna_mater"] .surface,
+html[data-studio-theme="magna_mater"] .panels section,
+html[data-studio-theme="magna_mater"] .pill,
+html[data-studio-theme="magna_mater"] .work-filters {
+  border-radius: 2px;
+}
+html[data-studio-theme="magna_mater"] .heading h1,
+html[data-studio-theme="magna_mater"] .panels h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+html[data-studio-theme="gda_tech"] {
+  --bg: #050508;
+  --surface: #101016;
+  --ink: #F4F6FA;
+  --muted: #98A0B3;
+  --line: #242430;
+  --accent: #38BDF8;
+  --soft: #0F2536;
+  --on: #050508;
+  --radius: 12px;
+  color-scheme: dark;
+}
+html[data-studio-theme="gda_tech"] .shell {
+  --radius: 12px;
+  --hover: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --purple: #A78BFA;
+  --mint: #38BDF8;
+  --blue: #60A5FA;
+}
+html[data-studio-theme="gda_tech"] .bar {
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #7C3AED, #38BDF8, #A855F7) 1;
+}
+html[data-studio-theme="gda_tech"] .btn {
+  border-radius: 999px;
+}
+html[data-studio-theme="gda_tech"] .stats > a {
+  border-top: 2px solid color-mix(in oklab, var(--accent) 75%, var(--surface));
+}
+html[data-studio-theme="gda_tech"] #sidebar nav a[aria-current=page] {
+  border-radius: 999px;
+}
+
+.oauth-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.oauth-inline-form input[type="password"] {
+  min-height: var(--control);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 150px;
+  flex: 1 1 160px;
+}
+@media (forced-colors: active) {
+  .stats > a, .surface, .btn {
+    border: 1px solid ButtonText;
+  }
 }

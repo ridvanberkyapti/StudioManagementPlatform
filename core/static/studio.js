@@ -2,9 +2,13 @@ const root=document.documentElement;
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const theme=document.querySelector('#theme'),system=matchMedia('(prefers-color-scheme: dark)');
-theme.value=read('piksel-theme')||'light';
-function apply(){root.dataset.bsTheme=theme.value==='system'?(system.matches?'dark':'light'):theme.value}
-theme.onchange=()=>{save('piksel-theme',theme.value);apply()};system.addEventListener('change',apply);
+const themeOrg=theme.dataset.org||'';
+const validThemes=new Set([...theme.options].map(o=>o.value));
+const savedTheme=(themeOrg&&read('piksel-theme:'+themeOrg))||read('piksel-theme')||'light';
+theme.value=validThemes.has(savedTheme)?savedTheme:'light';
+function apply(){if(theme.value==='magna_mater'||theme.value==='gda_tech'){root.dataset.bsTheme='dark';root.dataset.studioTheme=theme.value}else{delete root.dataset.studioTheme;root.dataset.bsTheme=theme.value==='system'?(system.matches?'dark':'light'):theme.value}}
+apply();
+theme.onchange=()=>{save(themeOrg?'piksel-theme:'+themeOrg:'piksel-theme',theme.value);if(theme.value==='light'||theme.value==='dark'||theme.value==='system')save('piksel-theme',theme.value);apply()};system.addEventListener('change',apply);
 const reveal=document.querySelector('#reveal');
 if(reveal)reveal.onclick=()=>{const p=document.querySelector('#password');p.type=p.type==='password'?'text':'password';reveal.setAttribute('aria-pressed',p.type==='text');reveal.setAttribute('aria-label',p.type==='text'?'Parolayı gizle':'Parolayı göster')};
 const form=document.querySelector('.login-form');

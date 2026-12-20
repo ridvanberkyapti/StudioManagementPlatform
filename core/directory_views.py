@@ -33,6 +33,7 @@ def studio(request):
         actions.append(link("Stüdyo oluştur","studio_create"))
     return show(request,org.name,actions=actions,facts=[
         ("Temel para birimi",org.base_currency),("Saat dilimi",org.timezone),
+        ("Stüdyo özel tema paketi",org.get_theme_preset_display()),
         ("Etkin üyeler",Membership.objects.filter(organization=org,active=True,user__is_active=True).count()),
         ("Para birimi durumu","Mali kayıtlar nedeniyle kilitli" if org.currency_locked_at else "Düzenlenebilir")])
 
@@ -42,7 +43,8 @@ def studio_form(request,create=False):
     org=request.studio.organization
     if create and not request.user.is_superuser:
         raise PermissionDenied
-    form=StudioForm(form_data(request),initial={} if create else dict(name=org.name,timezone=org.timezone,base_currency=org.base_currency))
+    form=StudioForm(form_data(request),initial={} if create else dict(
+        name=org.name,timezone=org.timezone,base_currency=org.base_currency,theme_preset=org.theme_preset))
     if org.currency_locked_at and not create:
         form.fields["base_currency"].disabled=True
         form.fields["base_currency"].help_text="İlk mali kayıttan sonra temel para birimi kilitlenir."

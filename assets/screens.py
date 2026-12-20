@@ -253,5 +253,5 @@ def risks(request):
                 rows=[[link(r["name"]+" · "+r["version_label"],"asset_version",r["version_id"]),STATUS[r["reuse_status"]],r["owner"],
                        "Var" if r["permission_recorded"] else "Yok",", ".join(p["project"] for p in r["projects"])] for r in page],
                 actions=[link(fmt.upper()+" indir","export_report",request.studio.organization_id,"licenses",fmt,
-                              status=filters.values.get("status") or "") for fmt in ("csv","pdf","xlsx","json")] if not filters.errors else [],
+                              status=filters.values.get("status") or "") for fmt in ("csv","pdf","xlsx","json","xml")] if not filters.errors else [],
                 trail=[link("Katalog","asset_catalog")])

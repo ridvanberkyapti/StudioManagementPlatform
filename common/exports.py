@@ -2,16 +2,19 @@
 import csv
 import json
 import os
+import re
 from datetime import date
 from io import BytesIO
 from pathlib import Path
 from uuid import UUID
+from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.utils import timezone
 from django.views.decorators.http import require_GET
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.pdfbase import pdfmetrics
@@ -63,13 +66,46 @@ def display(value):
     return "" if value is None else str(value)
 
 
+def xml_tag(name):
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "_", str(name)) or "field"
+    if cleaned[0].isdigit() or cleaned[0] in ".-":
+        return "_" + cleaned
+    return cleaned
+
+
+def xml_export(report, org, rows):
+    root = ET.Element("report", {
+        "name": str(report),
+        "organization": str(org),
+        "exportedAt": timezone.now().isoformat(),
+    })
+    for index, row in enumerate(rows, start=1):
+        row_el = ET.SubElement(root, "row", {"index": str(index)})
+        for key, value in row.items():
+            col_el = ET.SubElement(row_el, xml_tag(key))
+            if value is None:
+                col_el.set("nil", "true")
+            else:
+                col_el.text = display(value)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def safe_spreadsheet_text(value, text):
+    if isinstance(value, str) and (
+        text.startswith(("=", "+", "-", "@", "\t", "\r"))
+        or text.lstrip().startswith(("=", "+", "-", "@"))
+    ):
+        return "'" + text
+    return text
+
+
 @login_required(login_url="home")
 @require_GET
 def export_report(request, org, report, fmt):
     selected = request.session.get("studio_org")
     if selected and selected != str(org):
         raise PermissionDenied("Rapora erişmek için ilgili stüdyoyu seçin.")
-    if fmt not in ("csv","pdf","xlsx","json"):
+    if fmt not in ("csv","pdf","xlsx","json","xml"):
         raise Http404
     try:
         rows = report_rows(request.user,org,report,request.GET)
@@ -77,6 +113,8 @@ def export_report(request, org, report, fmt):
         return HttpResponseBadRequest("Rapor parametrelerini kontrol edin.")
     if fmt == "json":
         response = HttpResponse(json.dumps(rows, ensure_ascii=False, cls=DjangoJSONEncoder), content_type="application/json")
+    elif fmt == "xml":
+        response = HttpResponse(xml_export(report, org, rows), content_type="application/xml; charset=utf-8")
     elif fmt == "xlsx":
         from integrations.exchange import xlsx_export
         response = HttpResponse(xlsx_export(rows, display),
@@ -88,12 +126,7 @@ def export_report(request, org, report, fmt):
         if rows:
             writer.writerow(rows[0].keys())
         for row in rows:
-            values = []
-            for value in row.values():
-                text = display(value)
-                if isinstance(value,str) and text.lstrip().startswith(("=","+","-","@")):
-                    text = "'" + text
-                values.append(text)
+            values = [safe_spreadsheet_text(value, display(value)) for value in row.values()]
             writer.writerow(values)
     else:
         buffer = BytesIO()

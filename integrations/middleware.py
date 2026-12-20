@@ -9,7 +9,9 @@ class ImportBodyLimit:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method == "POST" and request.path_info == "/firmalar/aktar/":
+        if request.method == "POST" and (
+            request.path_info == "/firmalar/aktar/" or request.path_info.startswith("/veri-aktar/")
+        ):
             try:
                 size = int(request.META.get("CONTENT_LENGTH") or 0)
             except ValueError:

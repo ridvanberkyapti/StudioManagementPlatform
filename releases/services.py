@@ -186,10 +186,17 @@ class ReleaseProject:
 
     @command(MANAGERS,"Yayın durumu değişti.")
     def release_state(self,release_id,state,store_url=None):
+        row = self._get(Release,release_id)
+        if state == "ready" and store_url is None:
+            self.before = self.snapshot(row)
+            with connection.cursor() as cur:
+                cur.execute("CALL sp_mark_release_ready(%s, %s)", [self.org, row.pk])
+            row.refresh_from_db()
+            return row
         fields = {"state":state}
         if store_url is not None:
             fields["store_url"] = store_url
-        return self._update(self._get(Release,release_id),**fields)
+        return self._update(row,**fields)
 
     @command(MANAGERS,"Yayın kontrolü eklendi.")
     def add_check(self,release_id,title,category,required=True,owner_id=None,due_date=None):

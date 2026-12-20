@@ -16,7 +16,7 @@ from django.utils.crypto import salted_hmac
 
 from common.models import AuditEvent
 from core.models import Membership, User
-from .models import AccountConfirmation, GoogleIdentity
+from .models import AccountConfirmation, GoogleIdentity, SocialAccount
 
 
 def stamp(user):
@@ -121,6 +121,7 @@ def consume(token, purpose, actor, data):
         user.email = confirmation.destination
         user.save(update_fields=["email", "updated_at"])
         GoogleIdentity.objects.filter(user=user).delete()
+        SocialAccount.objects.filter(user=user).delete()
     AuditEvent.objects.create(organization_id=member.organization_id, actor_member=member, action="account."+purpose,
         entity_type="users", entity_id=uid, request_id=str(confirmation.pk))
     confirmation.delete()

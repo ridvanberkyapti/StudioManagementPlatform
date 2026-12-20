@@ -2,4 +2,6 @@
 {% block heading %}Rapor merkezi{% endblock %}
 {% block workspace %}<nav class="report-grid" aria-label="Yetkili raporlar">
 {% for item in families %}<a class="surface report-item" href="{{ item.url }}"><strong>{{ item.label }}</strong><span>{{ item.description }}</span></a>{% endfor %}
-</nav>{% endblock %}
+</nav>
+{% if extra_actions %}<section class="mt-3">{% for item in extra_actions %}<a class="btn secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</section>{% endif %}
+{% endblock %}
