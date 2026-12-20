@@ -31,7 +31,7 @@ class StudioLogin(LoginView):
         )
 
 
-@require_GET
+@require_http_methods(["GET", "HEAD"])
 def healthz(request):
     """Lightweight liveness check (zero DB queries so serverless DBs stay asleep)."""
     return HttpResponse("ok", content_type="text/plain")

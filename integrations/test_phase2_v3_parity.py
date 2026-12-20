@@ -563,5 +563,7 @@ class Phase2ParityTests(TestCase):
     def test_healthz_endpoint_uses_zero_db_queries(self):
         with self.assertNumQueries(0):
             res = self.client.get(reverse("healthz"))
+            head_res = self.client.head(reverse("healthz"))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.content, b"ok")
+        self.assertEqual(head_res.status_code, 200)
