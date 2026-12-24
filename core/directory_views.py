@@ -1,8 +1,10 @@
 from django.core.exceptions import PermissionDenied
 from django.db.models import Exists, OuterRef, Q
-from integrations.models import AccountConfirmation
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+
+from integrations.drive import drive_configured, drive_connection_for
+from integrations.models import AccountConfirmation
 
 from core.choices import Role
 from core.management_services import OrganizationSettings
@@ -31,11 +33,22 @@ def studio(request):
     actions=[link("Ayarları düzenle","studio_edit"),link("Üyeler","members")]
     if request.user.is_superuser:
         actions.append(link("Stüdyo oluştur","studio_create"))
-    return show(request,org.name,actions=actions,facts=[
-        ("Temel para birimi",org.base_currency),("Saat dilimi",org.timezone),
-        ("Stüdyo vurgu rengi",org.get_theme_preset_display()),
-        ("Etkin üyeler",Membership.objects.filter(organization=org,active=True,user__is_active=True).count()),
-        ("Para birimi durumu","Mali kayıtlar nedeniyle kilitli" if org.currency_locked_at else "Düzenlenebilir")])
+    drive_conn = drive_connection_for(org.pk)
+    return render(request, "core/studio.html", {
+        **request.workspace,
+        "page_title": org.name,
+        "actions": actions,
+        "facts": [
+            ("Temel para birimi", org.base_currency),
+            ("Saat dilimi", org.timezone),
+            ("Stüdyo vurgu rengi", org.get_theme_preset_display()),
+            ("Etkin üyeler", Membership.objects.filter(organization=org, active=True, user__is_active=True).count()),
+            ("Para birimi durumu", "Mali kayıtlar nedeniyle kilitli" if org.currency_locked_at else "Düzenlenebilir"),
+        ],
+        "drive_conn": drive_conn,
+        "drive_ready": drive_configured(),
+        "drive_callback_path": "/studyo/drive/donus/",
+    })
 
 
 @screen("studio",("admin",),write=True)

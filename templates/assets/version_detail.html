@@ -1,0 +1,85 @@
+{% extends "work/page.html" %}{% load static studio %}
+{% block assets %}{{ block.super }}{% if media and media.model_size %}<script type="module" src="{% static 'vendor/model-viewer.min.js' %}?v=5"></script>{% endif %}{% endblock %}
+{% block workspace %}
+
+<section class="surface asset-showcase">
+  <div class="asset-showcase-head">
+    <div>
+      <h2>{% if media and media.model_size %}3D Model İnceleyici &amp; Drive Klasörü{% else %}Görsel Önizleme &amp; Drive Klasörü{% endif %}</h2>
+      <p class="asset-folder-path mono">{% include "icon.html" with i="folder" %}<span>{{ expected_folder }}</span></p>
+    </div>
+    <div class="asset-showcase-actions">
+      {% if media and media.drive_file_url %}
+        <a class="btn secondary" href="{{ media.drive_file_url }}" target="_blank" rel="noopener noreferrer">Drive'da aç</a>
+      {% endif %}
+      {% if media and media.drive_file_id %}
+        <a class="btn primary" href="{% url 'asset_media_drive_download' media.pk %}">{% include "icon.html" with i="download" %}<span>Yetkili indir</span></a>
+      {% elif media and media.model_size %}
+        <a class="btn secondary" href="{% url 'asset_media_file' media.pk %}">{% include "icon.html" with i="download" %}<span>.glb indir</span></a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if media and media.model_size or media and media.preview_mime %}
+    <div class="asset-stage-grid{% if media.model_size and media.preview_mime %} has-both{% endif %}">
+      {% if media.model_size %}
+        <div class="model-stage">
+          <model-viewer
+            src="{% url 'asset_media_model' media.pk %}"
+            {% if media.preview_mime %}poster="{% url 'asset_media_preview' media.pk %}"{% endif %}
+            alt="{{ version.asset.name }} 3D modeli"
+            camera-controls
+            auto-rotate
+            rotation-per-second="18deg"
+            shadow-intensity="0.85"
+            exposure="1.05"
+            interaction-prompt="none">
+          </model-viewer>
+          <p class="model-hint">Sürükle: 360° döndür · Kaydır: yakınlaştır · <code class="code-chip">{{ media.model_filename|default:"model.glb" }}</code> ({{ media.model_size|filesizeformat }})</p>
+        </div>
+      {% endif %}
+      {% if media.preview_mime %}
+        <figure class="preview-stage">
+          <img src="{% url 'asset_media_preview' media.pk %}" alt="{{ version.asset.name }} 2D önizlemesi">
+          <figcaption>2D katalog önizlemesi ({{ media.preview_mime }})</figcaption>
+        </figure>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="work-note">Bu sürüm için henüz 2D önizleme veya 3D <code>.glb</code> modeli yüklenmedi. Aşağıdan hemen ekleyebilirsiniz.</p>
+  {% endif %}
+
+  {% if can_edit_media %}
+    <div class="asset-media-forms">
+      <form class="inline-upload-box" method="post" action="{% url 'asset_version_media' version.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+        <h3>2D / 3D Önizleme Yükle</h3>
+        <div class="inline-upload-fields">
+          <label><span>2D Önizleme (PNG/JPG/WebP · maks. 512 KB)</span><input type="file" name="preview_image" accept="image/png,image/jpeg,image/webp"></label>
+          <label><span>3D Model (.glb · maks. 4 MB)</span><input type="file" name="model_glb" accept=".glb,model/gltf-binary"></label>
+        </div>
+        <button class="btn secondary" type="submit">{% include "icon.html" with i="upload" %}<span>Önizlemeyi kaydet</span></button>
+      </form>
+
+      <form class="inline-upload-box" method="post" action="{% url 'asset_version_drive_sync' version.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+        <h3>Google Drive Otomatik Klasörleme</h3>
+        {% if drive_conn %}
+          <p class="field-hint">Hedef: <code class="code-chip">{{ expected_folder }}</code> · Hesap: <span class="mono">{{ drive_conn.account_email }}</span></p>
+          <div class="inline-upload-fields">
+            <label><span>Kaynak paket (opsiyonel · .fbx, .blend, .unitypackage, .uasset, .zip · maks. 20 MB)</span><input type="file" name="drive_file"></label>
+          </div>
+          <button class="btn primary" type="submit">{% include "icon.html" with i="upload" %}<span>Drive'a aktar</span></button>
+        {% else %}
+          <p class="field-hint">Otomatik klasörlü Drive yüklemesi için Stüdyo Ayarları'ndan Google Drive hesabını bağlayın.</p>
+          {% if member.role == "admin" %}<a class="btn secondary" href="{% url 'studio' %}">Stüdyo ayarlarına git</a>{% endif %}
+        {% endif %}
+      </form>
+    </div>
+  {% endif %}
+</section>
+
+{{ block.super }}
+{% endblock %}

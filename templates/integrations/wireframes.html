@@ -1,0 +1,81 @@
+{% extends "shell.html" %}{% load studio %}
+{% block heading %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a><span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
+{% block workspace %}
+
+<section class="wf-controls surface">
+  <div class="wf-controls-top">
+    <div>
+      <strong>Oyun türüne göre hazır UI şablonları</strong>
+      <p class="work-note">Mobil (9:16) ve Steam/PC (16:9) için Interface In Game / Game UI Database yaklaşımıyla hazırlanan başlangıç ekran taslaklarını inceleyin ve seçtiklerinizi tek tıkla proje görevlerine dönüştürün.</p>
+    </div>
+    <div class="view-switch" role="group" aria-label="Hedef platform">
+      {% for code, label in platforms %}
+        <a class="view-btn{% if active_platform == code %} is-active{% endif %}" href="?platform={{ code }}&amp;genre={{ active_genre.slug }}"{% if active_platform == code %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <nav class="engine-tabs wf-genre-tabs" aria-label="Oyun türleri">
+    {% for g in genres %}
+      <a class="engine-tab{% if g.slug == active_genre.slug %} is-active{% endif %}" href="?platform={{ active_platform }}&amp;genre={{ g.slug }}"{% if g.slug == active_genre.slug %} aria-current="page"{% endif %}>
+        <span>{{ g.name }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="wf-genre-meta">
+    <span class="tag-chip">{{ active_genre.reference }}</span>
+    <span class="wf-genre-summary">{{ active_genre.summary }}</span>
+  </div>
+</section>
+
+<form method="post" action="{% url 'wireframe_export_tasks' %}">
+  {% csrf_token %}
+  <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+  <input type="hidden" name="platform" value="{{ active_platform }}">
+  <input type="hidden" name="genre" value="{{ active_genre.slug }}">
+
+  <section class="wf-grid wf-grid-{{ active_platform }}" aria-label="Ekran şablonları">
+    {% for scr in screens %}
+      <article class="wf-card surface">
+        <div class="wf-card-head">
+          <label class="wf-select-label">
+            {% if can_export %}
+              <input type="checkbox" name="screens" value="{{ scr.id }}" checked>
+            {% endif %}
+            <span>{{ scr.title }}</span>
+          </label>
+          <code class="code-chip">{{ scr.estimate_minutes }} dk</code>
+        </div>
+        <div class="wf-preview-frame">{{ scr.svg }}</div>
+        <ul class="wf-checklist">
+          {% for item in scr.checklist %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% endfor %}
+  </section>
+
+  {% if can_export %}
+    <section class="surface wf-export-bar">
+      {% if open_projects %}
+        <div class="wf-export-field">
+          <label for="wf-project">Hedef proje</label>
+          <select id="wf-project" name="project_id" required>
+            {% for proj in open_projects %}
+              <option value="{{ proj.pk }}">{{ proj.code }} · {{ proj.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn primary" type="submit">{% include "icon.html" with i="task" %}<span>Seçili ekranları projeye görev olarak aktar</span></button>
+      {% else %}
+        <p class="work-note">Görev aktarımı için açık bir proje bulunamadı.</p>
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="work-note">Şablonları inceleyebilirsiniz. Ekranları projeye görev olarak aktarma yetkisi proje yöneticisi ve yöneticilere aittir.</p>
+  {% endif %}
+</form>
+{% endblock %}

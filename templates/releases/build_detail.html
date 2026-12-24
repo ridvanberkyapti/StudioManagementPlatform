@@ -1,0 +1,81 @@
+{% extends "work/page.html" %}{% load studio %}
+{% block workspace %}
+{{ block.super }}
+
+<section class="surface build-feedback-section" aria-labelledby="build-fb-heading">
+  <div class="build-fb-head">
+    <div>
+      <h2 id="build-fb-heading">Build Hızlı Geri Bildirim Akışı</h2>
+      <p class="work-note">Bu sürüme ait oynanış, görsel/3D, arayüz ve performans gözlemlerini hızlıca kaydedin; kritik teknik engeller için resmi <a href="{% url 'bug_new' build_obj.pk %}">Hata bildir</a> akışını kullanın.</p>
+    </div>
+    <div class="build-fb-stats">
+      <span class="pill" data-tone="{% if open_feedback_count %}info{% else %}positive{% endif %}">{{ open_feedback_count }} açık not</span>
+      {% if avg_rating %}<span class="tag-chip mono">Ort. {{ avg_rating }}/5</span>{% endif %}
+    </div>
+  </div>
+
+  {% if can_post_feedback %}
+    <form class="build-fb-form" method="post" action="{% url 'build_feedback_create' build_obj.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+      <div class="build-fb-field">
+        <label for="fb-category">Kategori</label>
+        <select id="fb-category" name="category">
+          {% for code, lbl in feedback_categories %}
+            <option value="{{ code }}">{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="build-fb-field is-rating">
+        <label for="fb-rating">Puan</label>
+        <select id="fb-rating" name="rating">
+          <option value="">—</option>
+          <option value="5">5 / 5</option>
+          <option value="4">4 / 5</option>
+          <option value="3">3 / 5</option>
+          <option value="2">2 / 5</option>
+          <option value="1">1 / 5</option>
+        </select>
+      </div>
+      <div class="build-fb-field is-note">
+        <label for="fb-note">Hızlı gözlem / geri bildirim</label>
+        <input id="fb-note" type="text" name="note" maxlength="2000" required placeholder="Örn. Fener ışığı hastane koridorunda çok parlak; shader yoğunluğu %15 azaltılabilir.">
+      </div>
+      <button class="btn primary" type="submit">Not ekle</button>
+    </form>
+  {% else %}
+    <p class="work-note">Bu build salt okunur olduğu için yeni geri bildirim eklenemez.</p>
+  {% endif %}
+
+  {% if feedbacks %}
+    <ul class="build-fb-list">
+      {% for fb in feedbacks %}
+        <li class="build-fb-item{% if fb.resolved %} is-resolved{% endif %}">
+          <div class="build-fb-item-top">
+            <div class="build-fb-meta">
+              <i class="mini-avatar" aria-hidden="true">{{ fb.author_member.user.full_name|initial_letter }}</i>
+              <strong>{{ fb.author_member.user.full_name }}</strong>
+              <span class="tag-chip">{{ fb.get_category_display }}</span>
+              {% if fb.rating %}<code class="code-chip">{{ fb.rating }}/5</code>{% endif %}
+              <span class="pill" data-tone="{% if fb.resolved %}positive{% else %}info{% endif %}">{% if fb.resolved %}Çözüldü{% else %}Açık{% endif %}</span>
+              <span class="mono build-fb-date">{{ fb.created_at|fmt_date }}</span>
+            </div>
+            {% if can_post_feedback %}
+              {% if is_manager or fb.author_member_id == member.pk %}
+                <form method="post" action="{% url 'build_feedback_toggle' build_obj.pk fb.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+                  <button class="btn secondary btn-xs" type="submit">{% if fb.resolved %}Yeniden aç{% else %}Çözüldü işaretle{% endif %}</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+          <p class="build-fb-note">{{ fb.note }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="work-note">Bu build için henüz hızlı geri bildirim eklenmedi.</p>
+  {% endif %}
+</section>
+{% endblock %}

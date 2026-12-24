@@ -1,0 +1,28 @@
+{% extends "shell.html" %}{% load studio %}
+{% block heading %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a>{% for item in trail %}<span>/</span><a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}<span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
+{% block workspace %}
+
+<section class="surface quick-upload-banner">
+  <div>
+    <strong>Tek adımda görsel galeri + oyun bazlı Drive klasörleme</strong>
+    <p class="work-note">Varlık, sürüm, 2D önizleme ve 3D <code>.glb</code> modeli tek formdan kaydedilir. Google Drive bağlıysa dosya otomatik olarak <code class="code-chip">Piksel / &lt;Proje&gt; / &lt;Motor&gt; / &lt;Kategori&gt;</code> altına klasörlenir.</p>
+  </div>
+  {% if drive_conn %}
+    <span class="pill" data-tone="positive">Drive bağlı · {{ drive_conn.account_email }}</span>
+  {% else %}
+    <a class="btn secondary" href="{% url 'studio' %}">Google Drive bağla</a>
+  {% endif %}
+</section>
+
+<form class="surface work-form" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+  {% if form.errors %}{% include "ui/feedback.html" with level="error" text="Varlık yüklenemedi. İşaretli alanları kontrol edin." %}{{ form.non_field_errors }}{% endif %}
+  {% for field in form.visible_fields %}{% include "ui/field.html" %}{% endfor %}
+  <div class="dialog-actions">
+    <a class="btn secondary" href="{% url 'asset_catalog' %}">Vazgeç</a>
+    <button class="btn primary" type="submit">{% include "icon.html" with i="upload" %}<span>Varlığı kaydet</span></button>
+  </div>
+</form>
+{% endblock %}

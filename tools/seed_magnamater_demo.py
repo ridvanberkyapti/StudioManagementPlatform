@@ -36,6 +36,8 @@ from core.models import Contact, Membership, Organization, Party, Project, Proje
 from core.services import ProjectWorkflow
 from costing.services import decide as cost_decide, save_expense, save_time, set_allocation, set_capacity, set_rate, submit_time
 from crm.services import PublisherCRM
+from integrations.media import build_drive_folder_path, make_demo_glb, make_demo_preview_png
+from integrations.models import AssetMedia, BuildFeedback
 from qa.services import PlaytestProject
 from releases.services import WorkflowError
 
@@ -100,7 +102,7 @@ def main():
         org = Organization.objects.create(
             id=demo_id("org"),
             name="Magna Mater Studio",
-            base_currency="TRY",
+            base_currency="USD",
             timezone="Europe/Istanbul",
             theme_preset=ThemePreset.PIKSEL,
         )
@@ -238,32 +240,32 @@ def main():
             proj.refresh_from_db()
             return proj
 
-        # --- 9 Magna Mater Studio Projects ---
+        # --- 9 Magna Mater Studio Projects (USD Base Currency) ---
         curselink = make_project(
             "MM-CURSE", "CURSELINK", ProjectKind.CLIENT_CODEV, ProjectState.ACTIVE,
-            [Platform.STEAM], client_party=p_kuzey, budget=480000, rem=145000,
+            [Platform.STEAM], client_party=p_kuzey, budget=28000, rem=8500,
             start_offset=-75, target_offset=65, finance_pm=True,
         )
         nutrevolt = make_project(
             "MM-NUTR", "Nut Revolt: Pantry Panic", ProjectKind.OWNED_MOBILE, ProjectState.ACTIVE,
-            [Platform.ANDROID, Platform.IOS], budget=320000, rem=95000,
+            [Platform.ANDROID, Platform.IOS], budget=18500, rem=5200,
             start_offset=-60, target_offset=45, finance_pm=True,
         )
         uppercart = make_project(
             "MM-UPPR", "Uppercart", ProjectKind.OWNED_STEAM, ProjectState.ACTIVE,
-            [Platform.STEAM], budget=260000, rem=180000, start_offset=-30, target_offset=120,
+            [Platform.STEAM], budget=15000, rem=9800, start_offset=-30, target_offset=120,
         )
         fullcourt = make_project(
             "MM-FULL", "FULLCOURT", ProjectKind.OWNED_MOBILE, ProjectState.ACTIVE,
-            [Platform.ANDROID, Platform.IOS], budget=210000, rem=80000, start_offset=-45, target_offset=50,
+            [Platform.ANDROID, Platform.IOS], budget=12000, rem=4500, start_offset=-45, target_offset=50,
         )
         gridrush = make_project(
             "MM-GRID", "Grid Rush", ProjectKind.OWNED_MOBILE, ProjectState.PLANNED,
-            [Platform.ANDROID, Platform.IOS], budget=190000, start_offset=10, target_offset=150,
+            [Platform.ANDROID, Platform.IOS], budget=9500, start_offset=10, target_offset=150,
         )
         gool = make_project(
             "MM-GOOL", "GOOL", ProjectKind.OWNED_MOBILE, ProjectState.PLANNED,
-            [Platform.ANDROID, Platform.IOS], budget=140000, start_offset=15, target_offset=120,
+            [Platform.ANDROID, Platform.IOS], budget=7500, start_offset=15, target_offset=120,
         )
         crystal = make_project(
             "MM-CRYS", "Crystal Front", ProjectKind.OWNED_MOBILE, ProjectState.IDEA,
@@ -271,11 +273,11 @@ def main():
         )
         weapon = make_project(
             "MM-WEAP", "Weapon Kick", ProjectKind.OWNED_MOBILE, ProjectState.PAUSED,
-            [Platform.ANDROID, Platform.IOS], budget=110000, start_offset=-40, target_offset=90,
+            [Platform.ANDROID, Platform.IOS], budget=6000, start_offset=-40, target_offset=90,
         )
         pickcup = make_project(
             "MM-PICK", "Pick the Cup — Co-Dev Edition", ProjectKind.CLIENT_CODEV, ProjectState.PLANNED,
-            [Platform.ANDROID, Platform.IOS], client_party=p_vortex, budget=175000,
+            [Platform.ANDROID, Platform.IOS], client_party=p_vortex, budget=11000,
             start_offset=5, target_offset=100,
         )
 
@@ -327,8 +329,8 @@ def main():
         )
 
         # --- Costing: Rates, Time Entries (triggers costing_approve_time), Expenses, Capacity ---
-        set_rate(finance.user, org.pk, dev.pk, rate_start, None, Decimal("450.00"))
-        set_rate(finance.user, org.pk, pm.pk, rate_start, None, Decimal("550.00"))
+        set_rate(finance.user, org.pk, dev.pk, rate_start, None, Decimal("24.00"))
+        set_rate(finance.user, org.pk, pm.pk, rate_start, None, Decimal("30.00"))
 
         def add_approved_time(project, member_obj, work_date, minutes, task_id, note, req_tag):
             eid = save_time(member_obj.user, org.pk, project.pk, work_date, minutes, task_id=task_id, note=note)
@@ -346,28 +348,28 @@ def main():
         submit_time(dev.user, org.pk, curselink.pk, pending_t)
         save_time(dev.user, org.pk, fullcourt.pk, this_monday, 120, note="Basketbol AI taslak notları")
 
-        # External expenses (EUR / USD / TRY)
+        # External expenses (EUR / USD / TRY converted cleanly to USD base currency)
         e1 = save_expense(
             finance.user, org.pk, curselink.pk, expense_type="license", incurred_on=prev_monday,
             description="FMOD Ses Motoru Ticari Lisansı", currency="EUR",
-            amount_original=Decimal("450.00"), fx_rate=Decimal("37.500000"), fx_date=prev_monday,
-            fx_source="TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-014",
+            amount_original=Decimal("450.00"), fx_rate=Decimal("1.080000"), fx_date=prev_monday,
+            fx_source="ECB / TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-014",
         )
         cost_decide(finance.user, org.pk, e1, "expense.approve", rid("exp:1"))
 
         e2 = save_expense(
             finance.user, org.pk, curselink.pk, expense_type="external_service", incurred_on=prev_monday + timedelta(days=2),
             description="Steam Fragman ve Ses Tasarımı Dış Hizmeti", currency="USD",
-            amount_original=Decimal("900.00"), fx_rate=Decimal("35.000000"), fx_date=prev_monday,
-            fx_source="TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-019",
+            amount_original=Decimal("900.00"), fx_rate=Decimal("1.000000"), fx_date=prev_monday,
+            fx_source="Baz para birimi (USD)", document_ref="CLONE-INV-2026-019",
         )
         cost_decide(finance.user, org.pk, e2, "expense.approve", rid("exp:2"))
 
         e3 = save_expense(
             finance.user, org.pk, nutrevolt.pk, expense_type="equipment", incurred_on=this_monday,
             description="Mobil test cihazı (orta segment Android)", currency="TRY",
-            amount_original=Decimal("14500.00"), fx_rate=Decimal("1.000000"), fx_date=this_monday,
-            fx_source="Baz para birimi", document_ref="CLONE-INV-2026-022",
+            amount_original=Decimal("14500.00"), fx_rate=Decimal("0.028500"), fx_date=this_monday,
+            fx_source="TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-022",
         )
         cost_decide(finance.user, org.pk, e3, "expense.approve", rid("exp:3"))
 
@@ -375,8 +377,8 @@ def main():
         save_expense(
             finance.user, org.pk, uppercart.pk, expense_type="license", incurred_on=this_monday,
             description="3D araç ses kütüphanesi (taslak)", currency="USD",
-            amount_original=Decimal("220.00"), fx_rate=Decimal("35.000000"), fx_date=this_monday,
-            fx_source="TCMB Gösterge (Klon)",
+            amount_original=Decimal("220.00"), fx_rate=Decimal("1.000000"), fx_date=this_monday,
+            fx_source="Baz para birimi (USD)",
         )
 
         # Weekly capacity & allocations (current week — triggers dashboard chart!)
@@ -512,11 +514,40 @@ def main():
         )
         qa_full.new_build(rid("b:f09"), "android", "v0.9.4-demo", 9, f_full.pk, notes="Kariyer modu demo build")
 
+        # --- Build Quick Feedback Stream (CURSELINK v0.8.2) ---
+        BuildFeedback.objects.create(
+            organization=org,
+            build_id=b_82,
+            author_member=pm,
+            category="visual",
+            rating=5,
+            note="Korku feneri (lantern) gölgeleri ve sis geçişleri harika oturmuş; sadece koridor sonunda ışık yoğunluğu %15 azaltılabilir.",
+            resolved=False,
+        )
+        BuildFeedback.objects.create(
+            organization=org,
+            build_id=b_82,
+            author_member=dev,
+            category="ui",
+            rating=4,
+            note="720p çözünürlükte pause menüsündeki 'Ayrıl' butonu için wireframe şablonuna göre responsive grid uygulandı, test onayı bekliyor.",
+            resolved=False,
+        )
+        BuildFeedback.objects.create(
+            organization=org,
+            build_id=b_82,
+            author_member=admin,
+            category="gameplay",
+            rating=5,
+            note="4 oyunculu co-op lobi geçiş süresi 1.2 saniyeye indi; Steam Demo için hazır.",
+            resolved=True,
+        )
+
         # --- Commercial / Contracts / Deliverables / Billing / Payments ---
         comm_admin = CommercialProject(admin.user, org.pk, curselink.pk)
         comm_fin = CommercialProject(finance.user, org.pk, curselink.pk)
         comm_client = CommercialProject(approver.user, org.pk, curselink.pk)
-        fx_eur = dict(currency="EUR", fx_rate=Decimal("37.500000"), fx_date=prev_monday, fx_source="TCMB Gösterge (Klon)")
+        fx_eur = dict(currency="USD", fx_rate=Decimal("1.000000"), fx_date=prev_monday, fx_source="Baz para birimi (USD)")
 
         contract = comm_admin.create_contract(rid("ctr:curse"), "CURSELINK Co-Dev & Publishing Sözleşmesi")["id"]
         comm_admin.contract_status(rid("ctr:active"), contract, "active")
@@ -604,14 +635,15 @@ def main():
         # Partial allocation via sp_allocate_payment (leaves 1500 EUR unallocated & 4700 EUR open!)
         comm_fin.allocate(rid("alloc:1"), pay1, b1, Decimal("2500.00"))
 
-        # --- Asset Library & Licensing ---
+        # --- Asset Library, Visual 2D/3D Props & Licensing ---
         lib = AssetLibrary(admin.user, org.pk)
         tag_ids = {}
-        for tname in ("PC / Steam", "Mobile Casual", "Horror", "Audio", "3D Model", "UI / UX"):
+        for tname in ("PC / Steam", "Mobile Casual", "Horror", "Prop", "3D Model", "UI / UX"):
             tag_ids[tname] = lib.create_tag(tname, rid(f"tag:{tname}"))
 
         def seed_asset(tag_key, name, category, desc, file_name, ext_url, vref, engine, vlabel,
-                       tags, status, owner_party, project, purpose, exc_reason="", perm_note=""):
+                       tags, status, owner_party, project, purpose, exc_reason="", perm_note="",
+                       prop_kind="", model_filename=""):
             aid = lib.create_asset(rid(f"asset:{tag_key}"), name=name, category=category, description=desc)
             for tn in tags:
                 lib.tag(aid, tag_ids[tn], rid(f"atag:{tag_key}:{tn}"))
@@ -627,34 +659,57 @@ def main():
                     client_permission_note=perm_note,
                 )
             lib.link(project.pk, vid, rid(f"alink:{tag_key}"), purpose=purpose, exception_reason=exc_reason)
+            if prop_kind:
+                glb_data = make_demo_glb(prop_kind)
+                png_data = make_demo_preview_png(prop_kind)
+                AssetMedia.objects.create(
+                    organization=org,
+                    asset_id=aid,
+                    asset_version_id=vid,
+                    preview_bytes=png_data,
+                    preview_mime="image/png",
+                    model_bytes=glb_data,
+                    model_filename=model_filename or f"{prop_kind}.glb",
+                    model_size=len(glb_data),
+                    drive_folder_path=build_drive_folder_path(project, engine, category),
+                )
 
         seed_asset(
-            "audio_horror", "CURSELINK Korku Ortam Ses Paketi", "audio",
-            "Rüzgar, adım ve hastane ambiyans efektleri.", "curselink_audio_v1.zip",
-            "https://assets.example.invalid/curselink/audio-v1", "rev-1.0", "FMOD / Steam", "1.0",
-            ["PC / Steam", "Horror", "Audio"], "allowed", p_audio, curselink,
-            "Korku haritası ambiyans katmanı", perm_note="Ticari kullanım onaylandı (klon izin).",
+            "curse_lantern", "CURSELINK Korku Feneri (3D Prop)", "model",
+            "Co-op korku haritası için düşük poligonlu demir gövdeli ve kehribar ışıklı el feneri prop modeli.",
+            "curselink_lantern_v1.glb",
+            "https://assets.example.invalid/curselink/lantern-v1", "rev-1.0", "Unreal Engine 5.4", "v1.0",
+            ["PC / Steam", "Horror", "3D Model", "Prop"], "allowed", p_gda, curselink,
+            "Oyuncu ana el feneri ve ortam ışığı prop'u", perm_note="Özgün stüdyo 3D varlığı.",
+            prop_kind="lantern", model_filename="curselink_lantern.glb",
         )
         seed_asset(
-            "hamster_rig", "Nut Revolt Hamster Karakter Rig & Animasyon", "animation",
-            "Ana karakter ve sezonluk kostüm animasyon seti.", "nutrevolt_hamster_v1_2.zip",
-            "https://assets.example.invalid/nutrevolt/hamster-v1.2", "rev-1.2", "Mobile", "1.2",
-            ["Mobile Casual", "3D Model"], "allowed", p_gda, nutrevolt,
-            "Ana karakter oynanış animasyonları", perm_note="Özgün stüdyo IP'si.",
+            "nut_crate", "Nut Revolt Meşe Palamudu Sandığı", "model",
+            "Kiler bölümleri için stilize ahşap erzak sandığı ve altın palamut ödül prop modeli.",
+            "nutrevolt_acorn_crate_v1_2.glb",
+            "https://assets.example.invalid/nutrevolt/acorn-crate-v1.2", "rev-1.2", "Unity 6 URP", "v1.2",
+            ["Mobile Casual", "3D Model", "Prop"], "allowed", p_gda, nutrevolt,
+            "Seviye ödül sandığı ve kiler dekoru", perm_note="Özgün stüdyo IP'si.",
+            prop_kind="acorn_crate", model_filename="nutrevolt_acorn_crate.glb",
         )
         seed_asset(
-            "ist_street", "İstanbul Şehir Caddesi 3D Modül Seti", "model",
-            "Boğaz ve şehir yarış rotaları için modüler binalar.", "gridrush_city_v0_9.zip",
-            "https://assets.example.invalid/gridrush/city-v0.9", "rev-0.9", "Mobile", "0.9",
-            ["Mobile Casual", "3D Model"], "restricted", p_audio, gridrush,
-            "Prototip pist düzeni", exc_reason="Ticari yayın öncesi alt lisans güncellemesi planlandı.",
+            "court_hoop", "FULLCOURT Basketbol Potası & Top Seti", "model",
+            "Kariyer ve sokak sahaları için cam panyalı, turuncu çemberli düşük poligonlu pota modülü.",
+            "fullcourt_hoop_v0_9.glb",
+            "https://assets.example.invalid/fullcourt/hoop-v0.9", "rev-0.9", "Unity 6 Mobile", "v0.9",
+            ["Mobile Casual", "3D Model", "Prop"], "unknown", None, fullcourt,
+            "Ana maç sahası pota prop'u", exc_reason="Üçüncü parti PBR doku lisansı doğrulaması sürüyor.",
+            prop_kind="hoop", model_filename="fullcourt_hoop.glb",
         )
         seed_asset(
-            "court_shader", "Basketbol Stadyum Shader Paketi", "code",
-            "Parke yansıması ve projektör ışığı shader dosyaları.", "fullcourt_shaders_v0_4.zip",
-            "https://assets.example.invalid/fullcourt/shaders-v0.4", "rev-0.4", "Mobile", "0.4",
-            ["Mobile Casual", "UI / UX"], "unknown", None, fullcourt,
-            "İç prototip görsel testi", exc_reason="Üçüncü parti lisans doğrulaması sürüyor.",
+            "ist_streetlamp", "Grid Rush İstanbul Çift Fenerli Sokak Lambası", "model",
+            "Boğaz ve gece yarışı rotaları için modüler taş kaideli, çift lambalı çevre prop modeli.",
+            "gridrush_streetlamp_v0_8.glb",
+            "https://assets.example.invalid/gridrush/streetlamp-v0.8", "rev-0.8", "Godot 4.3", "v0.8",
+            ["Mobile Casual", "3D Model", "Prop"], "restricted", p_audio, gridrush,
+            "İstanbul gece yarışı pist kenarı aydınlatma prop'u",
+            exc_reason="Ticari yayın öncesi alt lisans güncellemesi planlandı.",
+            prop_kind="streetlamp", model_filename="gridrush_streetlamp.glb",
         )
 
         # --- Publisher CRM ---

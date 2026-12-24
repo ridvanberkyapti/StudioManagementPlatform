@@ -1,0 +1,43 @@
+{% extends "work/page.html" %}{% load static studio %}
+{% block assets %}{{ block.super }}{% if media and media.model_size %}<script type="module" src="{% static 'vendor/model-viewer.min.js' %}?v=5"></script>{% endif %}{% endblock %}
+{% block workspace %}
+{% if media and media.model_size or media and media.preview_mime %}
+<section class="surface asset-showcase">
+  <div class="asset-showcase-head">
+    <div>
+      <h2>{% if media.model_size %}3D İnteraktif Model &amp; Önizleme{% else %}2D Varlık Önizlemesi{% endif %}</h2>
+      {% if expected_folder %}<p class="asset-folder-path mono">{% include "icon.html" with i="folder" %}<span>{{ expected_folder }}</span></p>{% endif %}
+    </div>
+    <div class="asset-showcase-actions">
+      {% if latest_version %}<a class="btn secondary" href="{% url 'asset_version' latest_version.pk %}">Son sürüm medyası ve Drive</a>{% endif %}
+      {% if media.drive_file_id %}<a class="btn secondary" href="{% url 'asset_media_drive_download' media.pk %}">{% include "icon.html" with i="download" %}<span>Drive'dan indir</span></a>{% endif %}
+    </div>
+  </div>
+  <div class="asset-stage-grid{% if media.model_size and media.preview_mime %} has-both{% endif %}">
+    {% if media.model_size %}
+      <div class="model-stage">
+        <model-viewer
+          src="{% url 'asset_media_model' media.pk %}"
+          {% if media.preview_mime %}poster="{% url 'asset_media_preview' media.pk %}"{% endif %}
+          alt="{{ asset.name }} 3D modeli"
+          camera-controls
+          auto-rotate
+          rotation-per-second="18deg"
+          shadow-intensity="0.85"
+          exposure="1.05"
+          interaction-prompt="none">
+        </model-viewer>
+        <p class="model-hint">Sürükle: döndür · Tekerlek: yakınlaştır · <code class="code-chip">{{ media.model_filename|default:"model.glb" }}</code></p>
+      </div>
+    {% endif %}
+    {% if media.preview_mime %}
+      <figure class="preview-stage">
+        <img src="{% url 'asset_media_preview' media.pk %}" alt="{{ asset.name }} 2D önizlemesi">
+        <figcaption>2D katalog önizlemesi</figcaption>
+      </figure>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -1,10 +1,18 @@
+from uuid import uuid4
+
 from django import forms
-from django.urls import reverse
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from common.models import AuditEvent
 from core.models import ProjectPlatform
 from core.work_queries import projects, project_for, project_filter
 from core.workspace import link, show, screen, day, choice
 from core.task_views import project_picker
+from integrations.models import BuildFeedback
 from releases.models import Build, Release, ReleaseCheck
 from releases.services import ReleaseProject, TEAM, MANAGERS
 from releases.reports import readiness
@@ -38,10 +46,123 @@ def build(request,pk):
                  link("Yayın hazırla","release_new",pk),link("Test oturumu aç","session_new",pk)])
     if request.studio.role in MANAGERS:
         actions.append(link("QA raporları","qa_report",b.project_id))
-    return show(request,b.version_label,facts=[("Proje",b.project.name),("Platform",b.platform),("Build no",b.build_number),
-        ("Durum",label(b.status)),("Oluşturulma",b.built_at),("Commit",b.commit_ref),("Notlar",b.notes),
-        ("Müşteri paylaşımı","Açık" if b.client_visible else "Kapalı")],actions=actions,
-        related=[{"label":b.file.name,"url":b.file.external_url}] if not b.file.archived_at else [],trail=[link("Build arşivi","builds")])
+    feedbacks = list(
+        BuildFeedback.objects.filter(organization_id=request.studio.organization_id, build=b)
+        .select_related("author_member__user")
+        .order_by("resolved", "-created_at")
+    )
+    ratings = [fb.rating for fb in feedbacks if fb.rating]
+    avg_rating = round(sum(ratings) / len(ratings), 1) if ratings else None
+    can_post_feedback = b.project.state != "archived" and b.status == "available"
+    return render(
+        request,
+        "releases/build_detail.html",
+        {
+            **request.workspace,
+            "page_title": b.version_label,
+            "build_obj": b,
+            "facts": [
+                ("Proje", b.project.name),
+                ("Platform", b.platform),
+                ("Build no", b.build_number),
+                ("Durum", label(b.status)),
+                ("Oluşturulma", b.built_at),
+                ("Commit", b.commit_ref),
+                ("Notlar", b.notes),
+                ("Müşteri paylaşımı", "Açık" if b.client_visible else "Kapalı"),
+            ],
+            "actions": actions,
+            "related": [{"label": b.file.name, "url": b.file.external_url}] if not b.file.archived_at else [],
+            "trail": [link("Build arşivi", "builds")],
+            "feedbacks": feedbacks,
+            "feedback_categories": BuildFeedback.CATEGORIES,
+            "open_feedback_count": sum(1 for fb in feedbacks if not fb.resolved),
+            "avg_rating": avg_rating,
+            "can_post_feedback": can_post_feedback,
+            "is_manager": request.studio.role in MANAGERS,
+        },
+    )
+
+
+@screen("builds", TEAM, write=True)
+def build_feedback_create(request, pk):
+    if request.method != "POST":
+        return redirect("build", pk=pk)
+    b = record(request, Build, pk)
+    if b.project.state == "archived" or b.status == "retired":
+        raise PermissionDenied("Arşivlenmiş proje veya emekliye ayrılmış build'e geri bildirim eklenemez.")
+    category = request.POST.get("category", "general")
+    if category not in dict(BuildFeedback.CATEGORIES):
+        category = "general"
+    raw_rating = (request.POST.get("rating") or "").strip()
+    rating = None
+    if raw_rating:
+        try:
+            rating = int(raw_rating)
+            if not 1 <= rating <= 5:
+                raise ValueError
+        except ValueError:
+            messages.error(request, "Puan 1 ile 5 arasında olmalıdır.")
+            return redirect("build", pk=pk)
+    note = (request.POST.get("note") or "").strip()
+    if not note:
+        messages.error(request, "Lütfen kısa bir geri bildirim notu girin.")
+        return redirect("build", pk=pk)
+    if len(note) > 2000:
+        note = note[:2000]
+    with transaction.atomic():
+        fb = BuildFeedback.objects.create(
+            organization_id=request.studio.organization_id,
+            build=b,
+            author_member=request.studio,
+            category=category,
+            rating=rating,
+            note=note,
+        )
+        AuditEvent.objects.create(
+            organization_id=request.studio.organization_id,
+            actor_member=request.studio,
+            action="build.feedback",
+            entity_type="build_feedbacks",
+            entity_id=fb.pk,
+            after_json={"build_id": str(b.pk), "category": category, "rating": rating},
+            request_id=f"build-fb:{uuid4().hex}",
+        )
+    messages.success(request, "Build geri bildirimi kaydedildi.")
+    return redirect("build", pk=pk)
+
+
+@screen("builds", TEAM, write=True)
+def build_feedback_toggle(request, pk, feedback_id):
+    if request.method != "POST":
+        return redirect("build", pk=pk)
+    b = record(request, Build, pk)
+    if b.project.state == "archived" or b.status == "retired":
+        raise PermissionDenied("Arşivlenmiş proje veya emekliye ayrılmış build geri bildirimleri salt okunurdur.")
+    fb = get_object_or_404(
+        BuildFeedback,
+        pk=feedback_id,
+        build=b,
+        organization_id=request.studio.organization_id,
+    )
+    if request.studio.role not in MANAGERS and fb.author_member_id != request.studio.pk:
+        raise PermissionDenied("Yalnızca yöneticiler veya geri bildirimi yazan kişi durumu değiştirebilir.")
+    with transaction.atomic():
+        before = fb.resolved
+        fb.resolved = not fb.resolved
+        fb.save(update_fields=["resolved", "updated_at"])
+        AuditEvent.objects.create(
+            organization_id=request.studio.organization_id,
+            actor_member=request.studio,
+            action="build.feedback_toggle",
+            entity_type="build_feedbacks",
+            entity_id=fb.pk,
+            before_json={"resolved": before},
+            after_json={"resolved": fb.resolved},
+            request_id=f"build-fb-toggle:{uuid4().hex}",
+        )
+    messages.success(request, "Geri bildirim çözüldü olarak işaretlendi." if fb.resolved else "Geri bildirim yeniden açıldı.")
+    return redirect("build", pk=pk)
 
 @screen("builds",TEAM,write=True)
 def build_form(request,pk,mode):

@@ -1,0 +1,115 @@
+{% extends "shell.html" %}{% load studio %}
+{% block heading %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a><span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
+{% block actions %}{% for item in actions %}<a class="btn {% if forloop.first %}primary{% else %}secondary{% endif %}" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}{% endblock %}
+{% block workspace %}
+
+<section class="asset-toolbar" aria-label="Motor grupları ve görünüm">
+  <nav class="engine-tabs" aria-label="Oyun motoru filtresi">
+    {% for tab in engine_tabs %}
+      <a class="engine-tab{% if tab.active %} is-active{% endif %}" href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}>
+        <span>{{ tab.label }}</span>
+        <span class="engine-count mono">{{ tab.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="asset-toolbar-right">
+    {% if drive_conn %}
+      <a class="drive-status-pill is-connected" href="{% if member.role == 'admin' %}{% url 'studio' %}{% else %}#{% endif %}" title="Bağlı Google Drive hesabı: {{ drive_conn.account_email }}">
+        {% include "icon.html" with i="folder" %}
+        <span>Drive bağlı</span>
+      </a>
+    {% elif member.role == "admin" %}
+      <a class="drive-status-pill" href="{% url 'studio' %}" title="Otomatik oyun klasörlemesi için Google Drive bağlayın">
+        {% include "icon.html" with i="folder" %}
+        <span>Drive bağla</span>
+      </a>
+    {% endif %}
+    <div class="view-switch" role="group" aria-label="Görünüm biçimi">
+      <a class="view-btn{% if view_mode == 'gallery' %} is-active{% endif %}" href="{{ gallery_url }}"{% if view_mode == 'gallery' %} aria-current="true"{% endif %}>
+        {% include "icon.html" with i="grid" %}<span>Galeri</span>
+      </a>
+      <a class="view-btn{% if view_mode == 'table' %} is-active{% endif %}" href="{{ table_url }}"{% if view_mode == 'table' %} aria-current="true"{% endif %}>
+        {% include "icon.html" with i="menu" %}<span>Tablo</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% if filters %}{% with fg=filters|filter_groups %}
+<form class="filter-bar work-filters" method="get">
+  {% if view_mode != "gallery" %}<input type="hidden" name="view" value="{{ view_mode }}">{% endif %}
+  {% if engine_group != "all" %}<input type="hidden" name="engine_group" value="{{ engine_group }}">{% endif %}
+  {{ filters.non_field_errors }}
+  {% for field in fg.primary %}<div class="filter-item{% if field.name == 'q' or field.name == 'search' %} is-search{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+  <div class="filter-actions"><button class="btn primary">Uygula</button><a class="btn secondary filter-clear" href="{{ request.path }}">Temizle</a></div>
+  {% if fg.extra %}<details class="filter-drawer"{% if fg.open_extra %} open{% endif %}><summary class="btn secondary">{% include "icon.html" with i="filter" %}<span>Filtreler</span>{% if fg.extra_active %}<b class="filter-count">{{ fg.extra_active }}</b>{% endif %}</summary><div class="filter-extra-grid">{% for field in fg.extra %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div></details>{% endif %}
+</form>
+{% endwith %}{% endif %}
+
+{% if view_mode == "table" %}
+  <section class="surface work-list">
+    {% if rows %}{% include "work/table.html" with label=page_title hide_caption=True %}{% else %}{% include "ui/empty.html" with text="Bu seçimle eşleşen varlık yok." %}{% endif %}
+    {% include "ui/pagination.html" %}
+  </section>
+{% else %}
+  {% if cards %}
+    <section class="asset-grid" aria-label="Varlık ve prop galerisi">
+      {% for card in cards %}
+        <article class="asset-card surface">
+          <a class="asset-thumb" href="{% if card.latest_version %}{% url 'asset_version' card.latest_version.pk %}{% else %}{% url 'asset' card.asset.pk %}{% endif %}" tabindex="-1">
+            {% if card.has_preview %}
+              <img src="{% url 'asset_media_preview' card.media.pk %}" alt="{{ card.asset.name }} önizleme" loading="lazy">
+            {% else %}
+              <div class="asset-thumb-placeholder" aria-hidden="true">
+                {% include "icon.html" with i="box" %}
+                <span>{{ card.category_label }}</span>
+              </div>
+            {% endif %}
+            <div class="asset-thumb-badges">
+              {% if card.has_model %}<span class="badge-3d">3D GLB</span>{% endif %}
+              {% if card.has_drive %}<span class="badge-drive">Drive</span>{% endif %}
+            </div>
+          </a>
+
+          <div class="asset-card-body">
+            <div class="asset-card-head">
+              <h2><a href="{% url 'asset' card.asset.pk %}">{{ card.asset.name }}</a></h2>
+              <span class="pill" data-state="{{ card.license_status }}" data-tone="{{ card.license_status|semantic_tone:'asset_catalog|Güncel lisans' }}">{{ card.license_status }}</span>
+            </div>
+
+            {% if card.asset.description %}<p class="asset-card-desc">{{ card.asset.description|truncatechars:92 }}</p>{% endif %}
+
+            <div class="asset-card-meta">
+              <span class="tag-chip">{{ card.engine_label }}</span>
+              <span class="tag-chip">{{ card.category_label }}</span>
+              {% if card.latest_version %}<code class="code-chip">{{ card.latest_version.version_label }}</code>{% endif %}
+              {% for code in card.projects %}<code class="code-chip">{{ code }}</code>{% endfor %}
+            </div>
+
+            {% if card.folder_path %}
+              <p class="asset-folder-path mono" title="{{ card.folder_path }}">{% include "icon.html" with i="folder" %}<span>{{ card.folder_path }}</span></p>
+            {% endif %}
+
+            <div class="asset-card-foot">
+              <span class="asset-date mono">{{ card.asset.updated_at|fmt_date }}</span>
+              <div class="asset-card-links">
+                {% if card.latest_version %}
+                  <a class="asset-action-link" href="{% url 'asset_version' card.latest_version.pk %}">{% if card.has_model %}3D İncele{% else %}Sürüm{% endif %}</a>
+                {% endif %}
+                {% if card.has_drive and card.media.drive_file_url %}
+                  <a class="asset-action-link" href="{% url 'asset_media_drive_download' card.media.pk %}">İndir</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+    {% include "ui/pagination.html" %}
+  {% else %}
+    <section class="surface">{% include "ui/empty.html" with text="Bu seçimle eşleşen varlık yok." %}</section>
+  {% endif %}
+{% endif %}
+{% endblock %}

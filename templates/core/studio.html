@@ -1,0 +1,51 @@
+{% extends "work/page.html" %}{% load studio %}
+{% block workspace %}
+{{ block.super }}
+
+<section class="surface drive-panel" aria-labelledby="drive-panel-heading">
+  <div class="drive-panel-head">
+    <div>
+      <h2 id="drive-panel-heading">{% include "icon.html" with i="folder" %}<span>Google Drive Otomatik Varlık Klasörleme</span></h2>
+      <p class="work-note">Varlık kütüphanesine yüklenen 2D/3D modeller ve kaynak paketler stüdyonun kendi Drive hesabında otomatik olarak <code class="code-chip">Piksel / &lt;Proje&gt; / &lt;Motor&gt; / &lt;Kategori&gt;</code> klasör ağacına yerleşir. Dosyalar herkese açılmaz; yetkili ekip üyeleri güvenli proxy üzerinden indirir.</p>
+    </div>
+    {% if drive_conn %}
+      <span class="pill" data-tone="positive">Bağlı</span>
+    {% elif drive_ready %}
+      <span class="pill" data-tone="info">Hazır — bağlanabilir</span>
+    {% else %}
+      <span class="pill" data-tone="warning">Yapılandırma bekleniyor</span>
+    {% endif %}
+  </div>
+
+  {% if drive_conn %}
+    <dl class="work-facts drive-facts">
+      <div><dt>Bağlı Google hesabı</dt><dd class="mono">{{ drive_conn.account_email }}</dd></div>
+      <div><dt>Kök klasör</dt><dd>{% if drive_conn.root_folder_url %}<a href="{{ drive_conn.root_folder_url }}" target="_blank" rel="noopener noreferrer">Piksel (Google Drive'da aç)</a>{% else %}Piksel{% endif %}</dd></div>
+      <div><dt>Oluşturulan klasör sayısı</dt><dd class="mono">{{ drive_conn.folder_map_json|length }}</dd></div>
+      <div><dt>Son bağlantı</dt><dd class="mono">{{ drive_conn.updated_at|fmt_date }}</dd></div>
+    </dl>
+    <div class="drive-panel-actions">
+      <a class="btn secondary" href="{% url 'asset_quick_upload' %}">Varlık yükle</a>
+      <form method="post" action="{% url 'drive_disconnect' %}" data-confirm="Google Drive bağlantısı kaldırılsın mı? Mevcut 2D/3D önizlemeler silinmez." data-confirm-label="Bağlantıyı kaldır">
+        {% csrf_token %}
+        <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+        <button class="btn secondary" type="submit">Bağlantıyı kaldır</button>
+      </form>
+    </div>
+  {% elif drive_ready %}
+    <div class="drive-panel-actions">
+      <form method="post" action="{% url 'drive_connect' %}">
+        {% csrf_token %}
+        <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+        <button class="btn primary" type="submit">{% include "icon.html" with i="folder" %}<span>Google Drive'ı Bağla (drive.file)</span></button>
+      </form>
+    </div>
+  {% else %}
+    <div class="drive-setup-note">
+      <p>Canlı Google Drive bağlantısını açmak için Google Cloud Console'da OAuth 2.0 istemcisinde yetkili yönlendirme adresine <code class="code-chip">{{ drive_callback_path }}</code> ekleyin ve sunucuda şu ortam değişkenlerini tanımlayın:</p>
+      <p class="mono"><code>GOOGLE_DRIVE_CLIENT_ID</code> · <code>GOOGLE_DRIVE_CLIENT_SECRET</code> · <code>GOOGLE_DRIVE_CALLBACK_URL</code></p>
+      <p class="field-hint">Drive bağlı olmasa bile 2D önizlemeler ve 3D <code>.glb</code> modeller PostgreSQL üzerinde güvenle saklanır ve tarayıcıda incelenebilir.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

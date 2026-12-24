@@ -11,6 +11,7 @@ __pycache__/
 staticfiles/
 .vscode/
 .idea/
+docs/superpowers/
 
 # Personal identifiers in the original course documents
 /docs/reference/grp_B_7ReqAnalyV1.1.pdf
