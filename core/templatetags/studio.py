@@ -115,7 +115,7 @@ MONEY_COLUMN_KEYWORDS = (
 NUMERIC_COLUMNS = {
     "Süre (dk)", "Tahmin (dk)", "Build no", "Sıra", "Gönderim", "Son gönderim",
     "Kapasite (sa)", "Planlanan (sa)", "Boş (sa)", "Aşım (sa)", "Doluluk (%)",
-    "Görev tahmini (dk)", "Fırsat", "Bugün", "Gecikmiş", "Aksiyon eksik",
+    "Görev tahmini (dk)", "Bugün", "Gecikmiş", "Aksiyon eksik",
     "Miktar", "Efor (dk)", "Örneklem", "Ortalama puan", "Katılımcı",
     "Tamamladı", "Tamamlanmadı", "Zorunlu yanıtı eksik", "Açık", "Kritik",
     "Engelleyici", "Önemli", "Düşük", "Zorunlu", "Eksik", "Eski kanıt",
@@ -292,7 +292,9 @@ def is_money_column(column):
 
 
 @register.filter
-def is_numeric_column(column):
+def is_numeric_column(column, page_name=""):
+    if column == "Fırsat":
+        return page_name == "crm_pipeline"
     return column in NUMERIC_COLUMNS or is_money_column(column)
 
 

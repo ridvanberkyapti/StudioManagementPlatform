@@ -788,8 +788,15 @@ dialog {
 }
 
 .project-line-kind {
-  width: 24%;
+  flex: 0 0 185px;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+.project-line .pill {
+  min-width: 102px;
+  justify-content: center;
+  flex: none;
 }
 
 .task-line span:first-of-type {
@@ -1164,7 +1171,7 @@ dialog {
 .project-tools {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 14px;
   margin-top: 16px;
 }
@@ -1300,6 +1307,13 @@ dialog {
   font: inherit;
   font-size: 0.875rem;
   transition: border-color 0.12s ease;
+}
+
+.filter-bar select,
+.form-field select:not([multiple]) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+  height: var(--control);
 }
 
 .form-field :is(input, textarea, select):hover,
@@ -1505,6 +1519,33 @@ dialog {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+.work-list .data-table .platform-tags {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.settings-facts div {
+  flex: 1 1 200px;
+}
+
+.settings-facts .email-fact {
+  flex: 1.5 1 260px;
+}
+
+.settings-facts .email-fact dd {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.theme-jump {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+
+.theme-jump:hover {
+  text-decoration: underline !important;
 }
 
 .member-cell {
@@ -2125,6 +2166,10 @@ dialog p {
   }
   .work-list .data-table {
     min-width: 480px;
+  }
+  .settings-facts .email-fact dd {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .table-scroll {
     overscroll-behavior-x: contain;

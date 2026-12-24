@@ -1,5 +1,5 @@
 {% extends "ui/table.html" %}{% load studio %}
-{% block columns %}{% for column in columns %}<th scope="col"{% if column|is_numeric_column %} class="num"{% endif %}>{{ column }}</th>{% endfor %}{% endblock %}
+{% block columns %}{% for column in columns %}<th scope="col"{% if column|is_numeric_column:page_name %} class="num"{% endif %}>{{ column }}</th>{% endfor %}{% endblock %}
 {% block rows %}
 {% for row in rows %}<tr>
   {% for cell in row %}{% with column=columns|column_at:forloop.counter0 %}{% with hint=page_name|add:"|"|add:column %}
@@ -25,7 +25,7 @@
     <td class="num mono nowrap{% if column == 'Açık alacak' and cell|is_positive_money %} amount-warn{% endif %}">{{ cell|fmt_money }}</td>
   {% elif column == "Gecikmiş" or column == "Aksiyon eksik" or column == "Aşım (sa)" %}
     <td class="num mono{% if cell|is_positive_num %} count-danger{% endif %}">{{ cell|default_if_none:"—" }}</td>
-  {% elif column|is_numeric_column %}
+  {% elif column|is_numeric_column:page_name %}
     <td class="num mono">{{ cell|default_if_none:"—" }}</td>
   {% elif cell|is_date_value %}
     <td class="mono nowrap{% if cell|is_past_due:column and not row|is_row_closed %} late{% endif %}">{{ cell|fmt_date }}</td>

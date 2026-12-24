@@ -170,6 +170,11 @@
     });
 
     cmdInput.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        palette.close();
+        return;
+      }
       if (!filtered.length) return;
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -197,6 +202,16 @@
       }
     });
   }
+  // Smoothly focus and open header theme selector from "Tema tercihini değiştir" link
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('a[href="#theme"]');
+    if (!trigger) return;
+    const select = document.getElementById('theme');
+    if (!select) return;
+    event.preventDefault();
+    select.focus({ preventScroll: true });
+    try { select.showPicker?.(); } catch {}
+  });
 })();
 
 // Keep the original links for keyboard navigation, modifiers and secondary actions.

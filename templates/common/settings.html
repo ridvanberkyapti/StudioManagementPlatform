@@ -1,12 +1,12 @@
 {% extends "work/page.html" %}
 {% block workspace %}
-<dl class="work-facts">
+<dl class="work-facts settings-facts">
   <div><dt>Ad soyad</dt><dd>{{ user.full_name }}</dd></div>
-  <div><dt>E-posta</dt><dd class="mono">{{ user.email }}</dd></div>
+  <div class="email-fact"><dt>E-posta</dt><dd class="mono">{{ user.email }}</dd></div>
   <div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div>
   <div><dt>Rol</dt><dd><span class="tag-chip">{{ role_name }}</span></dd></div>
   <div><dt>Saat dilimi</dt><dd class="mono">{{ member.organization.timezone }}</dd></div>
-  <div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div>
+  <div><dt>Görünüm</dt><dd><a href="#theme" class="theme-jump">Tema tercihini değiştir</a></dd></div>
 </dl>
 
 <section class="surface work-list oauth-card">
