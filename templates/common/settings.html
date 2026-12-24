@@ -1,13 +1,19 @@
 {% extends "work/page.html" %}
 {% block workspace %}
-<a class="btn secondary" href="{% url 'edit_profile' %}">Profilimi düzenle</a>
-<dl class="work-facts"><div><dt>Ad soyad</dt><dd>{{ user.full_name }}</dd></div><div><dt>E-posta</dt><dd>{{ user.email }}</dd></div>
-<div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div><div><dt>Rol</dt><dd>{{ role_name }}</dd></div>
-<div><dt>Saat dilimi</dt><dd>{{ member.organization.timezone }}</dd></div><div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div></dl>
+<dl class="work-facts">
+  <div><dt>Ad soyad</dt><dd>{{ user.full_name }}</dd></div>
+  <div><dt>E-posta</dt><dd class="mono">{{ user.email }}</dd></div>
+  <div><dt>Stüdyo</dt><dd>{{ member.organization.name }}</dd></div>
+  <div><dt>Rol</dt><dd><span class="tag-chip">{{ role_name }}</span></dd></div>
+  <div><dt>Saat dilimi</dt><dd class="mono">{{ member.organization.timezone }}</dd></div>
+  <div><dt>Görünüm</dt><dd><a href="#theme">Tema tercihini değiştir</a></dd></div>
+</dl>
 
-<section class="surface work-list mt-3">
-  <h2>Sosyal Hesap Bağlantıları (OAuth 2.0)</h2>
-  <p class="work-note">Kapalı stüdyo kuralı gereği önce Piksel hesabınızla eşleşen doğrulanmış e-posta adresine sahip bir sağlayıcı hesabı bağlayabilirsiniz.</p>
+<section class="surface work-list oauth-card">
+  <div class="card-head">
+    <h2>Sosyal Hesap Bağlantıları (OAuth 2.0)</h2>
+    <p class="work-note">Kapalı stüdyo kuralı gereği önce Piksel hesabınızla eşleşen doğrulanmış e-posta adresine sahip bir sağlayıcı hesabı bağlayabilirsiniz.</p>
+  </div>
   <div class="table-scroll" role="region" aria-label="Sosyal Hesap Bağlantıları" tabindex="0">
     <table class="data-table">
       <thead>
@@ -23,12 +29,12 @@
           <td><strong>{{ p.label }}</strong></td>
           <td>
             {% if p.linked %}
-              <span class="pill" data-state="active">Bağlı</span>
-              {% if p.provider_email %}<small class="muted"> · {{ p.provider_email }}</small>{% endif %}
+              <span class="pill" data-state="active" data-tone="positive">Bağlı</span>
+              {% if p.provider_email %}<small class="muted mono"> · {{ p.provider_email }}</small>{% endif %}
             {% elif p.configured %}
-              <span class="pill">Hazır — bağlanabilir</span>
+              <span class="pill" data-tone="info">Hazır — bağlanabilir</span>
             {% else %}
-              <span class="pill" data-state="paused">Yapılandırma bekleniyor</span>
+              <span class="pill" data-state="paused" data-tone="warning">Yapılandırma bekleniyor</span>
             {% endif %}
           </td>
           <td>
@@ -47,7 +53,7 @@
                 <button class="btn secondary">{{ p.label }} hesabımı bağla</button>
               </form>
             {% else %}
-              <span class="muted"><code>.env</code> anahtarı eksik · Callback: <code>{{ p.callback_path }}</code></span>
+              <span class="muted"><code>.env</code> anahtarı eksik · Callback: <code class="code-chip">{{ p.callback_path }}</code></span>
             {% endif %}
           </td>
         </tr>

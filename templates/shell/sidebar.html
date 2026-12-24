@@ -8,8 +8,8 @@
     <a href="{% url 'inbox' %}" title="Bildirimler" aria-label="Bildirimler"{% if page_name == "inbox" %} aria-current="page"{% endif %}>
       {% include "icon.html" with i="bell" %}<span>Bildirimler</span>
     </a>
-    <small>Çalışma alanı</small>
     {% for group in nav_groups %}
+      {% ifchanged group.section %}<small>{{ group.section }}</small>{% endifchanged %}
       <details{% if group.active %} open class="current"{% endif %}>
         <summary title="{{ group.title }}" aria-label="{{ group.title }}">
           {% include "icon.html" with i=group.icon %}<span>{{ group.title }}</span>{% include "icon.html" with i="down" %}

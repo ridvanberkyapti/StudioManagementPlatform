@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Kayıt bulunamadı{% endblock %}
-{% block content %}<main class="content">{% include "theme.html" %}<h1>Kayıt bulunamadı</h1>
-<p>Bağlantı değişmiş veya kayıt paylaşımı kapanmış olabilir.</p>
-<a class="btn secondary" href="{% url 'dashboard' %}">Genel bakışa dön</a></main>{% endblock %}
+{% block content %}<main class="error-page"><header class="error-page-bar">{% include "brand.html" %}{% include "theme.html" %}</header><section class="error-card"><span class="error-code">404</span><h1>Kayıt bulunamadı</h1>
+<p class="muted">Bağlantı değişmiş veya kayıt paylaşımı kapanmış olabilir.</p>
+<a class="btn secondary" href="{% url 'dashboard' %}">Genel bakışa dön</a></section></main>{% endblock %}

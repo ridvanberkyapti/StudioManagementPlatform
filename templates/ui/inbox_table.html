@@ -1,5 +1,5 @@
-{% extends "ui/table.html" %}
+{% extends "ui/table.html" %}{% load studio %}
 {% block columns %}<th scope="col">Bildirim</th>
 <th scope="col" aria-sort="{% if sort == 'newest' %}descending{% else %}ascending{% endif %}"><a href="{% if sort == 'newest' %}{% querystring sort='oldest' page=None %}{% else %}{% querystring sort='newest' page=None %}{% endif %}">Tarih {% if sort == "newest" %}↓{% else %}↑{% endif %}</a></th>
 <th scope="col">Durum</th>{% endblock %}
-{% block rows %}{% for n in page %}<tr><td>{% include "ui/notice.html" %}</td><td>{{ n.created_at|date:"d.m.Y H:i" }}</td><td><span class="pill">{% if n.read_at %}Okunmuş{% else %}Okunmamış{% endif %}</span></td></tr>{% endfor %}{% endblock %}
+{% block rows %}{% for n in page %}<tr><td>{% include "ui/notice.html" %}</td><td class="mono nowrap">{{ n.created_at|fmt_date }}</td><td>{% if n.read_at %}<span class="pill" data-tone="neutral">Okunmuş</span>{% else %}<span class="pill" data-tone="warning">Okunmamış</span>{% endif %}</td></tr>{% endfor %}{% endblock %}

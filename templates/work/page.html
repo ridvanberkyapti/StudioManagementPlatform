@@ -1,13 +1,14 @@
-{% extends "shell.html" %}
+{% extends "shell.html" %}{% load studio %}
 {% block heading %}{% if project_key %}<canvas class="cover" data-cover="{{ project_key }}" aria-hidden="true"></canvas>{% endif %}{{ page_title }}{% endblock %}
 {% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a>
 {% for item in trail %}<span>/</span><a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}<span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
-{% block actions %}{% for item in actions %}<a class="btn {% if forloop.first %}primary{% else %}secondary{% endif %}" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}{% endblock %}
+{% block actions %}{% split_page_actions actions related as bar %}{% for item in bar.actions %}<a class="btn {% if forloop.first %}primary{% else %}secondary{% endif %}" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}{% if bar.exports %}<details class="export-menu"><summary class="btn secondary">{% include "icon.html" with i="download" %}<span>Dışa aktar</span>{% include "icon.html" with i="down" %}</summary><div class="popup end">{% for exp in bar.exports %}<a href="{{ exp.url }}">{{ exp.label }}</a>{% endfor %}</div></details>{% endif %}{% endblock %}
 {% block workspace %}
+{% split_page_actions actions related as bar %}
 {% if tabs %}{% include "ui/tabs.html" with label="Proje bölümleri" %}{% endif %}
 {% if description %}<p class="work-note">{{ description }}</p>{% endif %}
 {% if project_key %}<section class="overview"><h2>Proje bilgileri</h2>{% endif %}
-{% if facts %}<dl class="work-facts">{% for label,value in facts %}<div><dt>{{ label }}</dt><dd>{% if label == "Durum" or label == "Öncelik" %}<span class="pill" data-state="{{ value }}">{{ value }}</span>{% else %}{{ value|default_if_none:"—" }}{% endif %}</dd></div>{% endfor %}</dl>{% endif %}
+{% if facts %}<dl class="work-facts">{% for label,value in facts %}<div><dt>{{ label }}</dt><dd>{% with hint=page_name|add:"|"|add:label %}{% if value != None and value != "" and label|is_pill_column %}<span class="pill" data-state="{{ value }}" data-tone="{{ value|semantic_tone:hint }}">{{ value }}</span>{% elif value and label == "Platformlar" or value and label == "Platform" %}<span class="platform-tags">{% for p in value|split_platforms %}<span class="tag-chip">{{ p }}</span>{% endfor %}</span>{% elif value and label == "Stüdyo vurgu rengi" %}<span class="accent-display"><i class="swatch-dot" style="--swatch:{{ value|accent_swatch }}" aria-hidden="true"></i>{{ value }}</span>{% elif value == "Mali kayıtlar nedeniyle kilitli" and label == "Para birimi durumu" %}<span class="pill lock-pill" data-tone="neutral">{% include "icon.html" with i="lock" %}{{ value }}</span>{% elif value and label|is_code_column %}<code class="code-chip">{{ value }}</code>{% elif value != None and label|is_money_column %}<span class="mono">{{ value|fmt_money }}</span>{% elif value|is_date_value %}<span class="mono">{{ value|fmt_date }}</span>{% else %}{{ value|default_if_none:"—" }}{% endif %}{% endwith %}</dd></div>{% endfor %}</dl>{% endif %}
 {% if project_key %}</section>
 <div class="project-tools">{% for group in project_tools %}
   <section class="surface"><h2>{% include "icon.html" with i=group.icon %}{{ group.title }}</h2>
@@ -15,12 +16,17 @@
   </section>
 {% endfor %}</div>
 {% endif %}
-{% if related %}<nav class="work-links" aria-label="İlgili işlemler">{% for item in related %}<a class="btn secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>{% endif %}
-{% if filters %}<form class="filter-bar work-filters" method="get">{{ filters.non_field_errors }}
-{% for field in filters %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-<button class="btn secondary">Uygula</button><a href="{{ request.path }}">Temizle</a></form>{% endif %}
+{% if bar.week_links or bar.related %}<div class="related-bar">
+{% if bar.week_links %}<nav class="week-nav" aria-label="Hafta gezgini">{% for item in bar.week_links %}<a class="btn secondary" href="{{ item.url }}">{% if item.label == "Önceki hafta" %}{% include "icon.html" with i="left" %}{% endif %}<span>{{ item.label }}</span>{% if item.label == "Sonraki hafta" %}{% include "icon.html" with i="right" %}{% endif %}</a>{% endfor %}</nav>{% endif %}
+{% if bar.related %}<nav class="work-links" aria-label="İlgili işlemler">{% for item in bar.related %}<a class="btn secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>{% endif %}
+</div>{% endif %}
+{% if filters %}{% with fg=filters|filter_groups %}<form class="filter-bar work-filters" method="get">{{ filters.non_field_errors }}
+{% for field in fg.primary %}<div class="filter-item{% if field.name == 'q' or field.name == 'search' %} is-search{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<div class="filter-actions"><button class="btn primary">Uygula</button><a class="btn secondary filter-clear" href="{{ request.path }}">Temizle</a></div>
+{% if fg.extra %}<details class="filter-drawer"{% if fg.open_extra %} open{% endif %}><summary class="btn secondary">{% include "icon.html" with i="filter" %}<span>Filtreler</span>{% if fg.extra_active %}<b class="filter-count">{{ fg.extra_active }}</b>{% endif %}</summary><div class="filter-extra-grid">{% for field in fg.extra %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div></details>{% endif %}
+</form>{% endwith %}{% endif %}
 {% if columns %}<section class="surface work-list">
-{% if summary %}<p class="work-note">{{ summary }}</p>{% endif %}
+{% if summary %}<p class="summary-strip">{{ summary }}</p>{% endif %}
 {% if rows %}{% include "work/table.html" with label=page_title hide_caption=True %}{% else %}{% include "ui/empty.html" with text="Bu seçimle eşleşen kayıt yok." %}{% endif %}
 {% include "ui/pagination.html" %}</section>{% endif %}
 {% if form %}<form class="surface work-form" method="post"{% if confirm %} data-confirm="{{ confirm }}" data-confirm-label="{{ submit_label|default:'Onayla' }}"{% endif %}>

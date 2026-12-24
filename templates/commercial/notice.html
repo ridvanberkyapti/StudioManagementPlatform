@@ -1,6 +1,6 @@
-{% extends "shell.html" %}
+{% extends "shell.html" %}{% load studio %}
 {% block heading %}Bildirim{% endblock %}
-{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'inbox' %}">Bildirimler</a> / <span aria-current="page">Bildirim</span></nav>{% endblock %}
-{% block workspace %}<section class="surface"><p>{{ notice.message }}</p><p>{{ notice.created_at }} · {% if notice.read_at %}Okundu{% else %}Okunmadı{% endif %}</p>
+{% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'inbox' %}">Bildirimler</a> <span>/</span> <span aria-current="page">Bildirim</span></nav>{% endblock %}
+{% block workspace %}<section class="surface notice-detail"><p class="notice-body">{{ notice.message }}</p><div class="notice-meta"><span class="mono">{{ notice.created_at|fmt_date }}</span>{% if notice.read_at %}<span class="pill" data-tone="neutral">Okunmuş</span>{% else %}<span class="pill" data-tone="warning">Okunmamış</span>{% endif %}</div>
 <div class="work-links">{% if target %}<a class="btn secondary" href="{{ target }}">İlgili kaydı aç</a>{% endif %}
 {% if not notice.read_at %}<form method="post" action="{% url 'notification_read' member.organization_id notice.pk %}">{% csrf_token %}<input type="hidden" name="workspace_id" value="{{ member.organization_id }}"><button class="btn primary">Okundu olarak işaretle</button></form>{% endif %}</div></section>{% endblock %}

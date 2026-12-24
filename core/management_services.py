@@ -21,7 +21,7 @@ class OrganizationSettings(OrganizationCommands):
             except (ZoneInfoNotFoundError, ValueError):
                 raise ValidationError("Geçerli bir IANA saat dilimi girin.") from None
             if theme_preset and theme_preset not in ThemePreset.values:
-                raise ValidationError("Geçerli bir stüdyo tema ön ayarı seçin.")
+                raise ValidationError("Geçerli bir stüdyo vurgu rengi seçin.")
             if create:
                 preset = theme_preset or ThemePreset.PIKSEL
                 data = dict(name=name, base_currency=base_currency, timezone=timezone, theme_preset=preset)

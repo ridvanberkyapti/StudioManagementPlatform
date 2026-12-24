@@ -84,7 +84,9 @@ def settings_page(request):
             "callback_path": f"/giris/{key}/donus/",
         })
 
-    actions = [link("Stüdyo ayarları","studio"),link("Üye yönetimi","members")] if request.studio.role=="admin" else []
+    actions = [link("Profilimi düzenle", "edit_profile")]
+    if request.studio.role == "admin":
+        actions.extend([link("Stüdyo ayarları", "studio"), link("Üye yönetimi", "members")])
     return render(request,"common/settings.html",{
         **request.workspace,
         "google_enabled": google_ok,

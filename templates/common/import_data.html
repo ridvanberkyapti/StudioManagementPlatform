@@ -2,13 +2,15 @@
 {% block workspace %}
 {% if mode == "hub" %}
 <p class="work-note">En fazla 200 kayıt ve 512 KiB sınırıyla JSON, CSV, XML (XXE/DTD korumalı) veya tek sayfalı formülsüz Excel (.xlsx) yükleyin. Tüm aktarımlar 2 aşamalı önizleme ve atomik kayıtla çalışır.</p>
-<div class="report-grid mt-3">
+<div class="import-grid">
   {% for item in entities %}
-  <article class="surface report-item">
-    <strong><a href="{{ item.url }}">{{ item.label }}</a></strong>
-    <span>Zorunlu: <code>{{ item.required }}</code></span>
-    <span>İsteğe bağlı: <code>{{ item.optional }}</code></span>
-    <div class="mt-2">
+  <article class="surface import-card">
+    <div class="import-card-body">
+      <strong><a href="{{ item.url }}">{{ item.label }}</a></strong>
+      <div class="import-meta"><span>Zorunlu:</span> <code>{{ item.required }}</code></div>
+      <div class="import-meta"><span>İsteğe bağlı:</span> <code>{{ item.optional }}</code></div>
+    </div>
+    <div class="template-grid">
       {% for tpl in item.templates %}
       <a class="btn secondary" href="{{ tpl.url }}">{{ tpl.fmt }} şablon</a>
       {% endfor %}
@@ -19,18 +21,20 @@
 {% else %}
 <form method="post" enctype="multipart/form-data" class="surface work-form">
   {% csrf_token %}<input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
-  <label for="bulk-file">{{ spec.label }} dosyası <span aria-hidden="true">*</span></label>
-  <p id="bulk-guide" class="work-note">Zorunlu alanlar: <code>{{ required_text }}</code> · İsteğe bağlı: <code>{{ optional_text }}</code>. Biçimler: <code>.xlsx</code>, <code>.xml</code>, <code>.csv</code>, <code>.json</code> (en çok 200 kayıt, 512 KiB).</p>
-  <p class="work-note">Örnek şablon: {% for tpl in templates %}<a href="{{ tpl.url }}">{{ tpl.fmt }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-  <input id="bulk-file" name="file" type="file" accept=".xlsx,.xml,.csv,.json" required aria-describedby="bulk-guide">
-  <div class="dialog-actions"><button class="btn secondary">Önizle</button></div>
+  <div class="form-field">
+    <label for="bulk-file">{{ spec.label }} dosyası <span aria-hidden="true">*</span></label>
+    <p id="bulk-guide" class="work-note">Zorunlu alanlar: <code>{{ required_text }}</code> · İsteğe bağlı: <code>{{ optional_text }}</code>. Biçimler: <code>.xlsx</code>, <code>.xml</code>, <code>.csv</code>, <code>.json</code> (en çok 200 kayıt, 512 KiB).</p>
+    <p class="work-note">Örnek şablon: {% for tpl in templates %}<a href="{{ tpl.url }}">{{ tpl.fmt }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <input id="bulk-file" name="file" type="file" accept=".xlsx,.xml,.csv,.json" required aria-describedby="bulk-guide">
+  </div>
+  <div class="dialog-actions"><button class="btn primary">Önizle</button></div>
 </form>
-{% if duplicate_batch %}<p role="status" class="work-note mt-2">Uyarı: Aynı dosya içeriği (<code>{{ batch_hash }}...</code>) daha önce içe aktarılmış görünüyor.</p>{% endif %}
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{% if rows %}<section class="surface work-list mt-3"><h2>Önizleme · {{ rows|length }} kayıt</h2>
-<div class="table-scroll" role="region" aria-label="İçe aktarma önizlemesi" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Sıra</th><th scope="col">Kayıt</th><th scope="col">Özet</th><th scope="col">Kontrol</th></tr></thead>
-<tbody>{% for row in rows %}<tr><td>{{ row.number }}</td><td>{{ row.label }}</td><td>{{ row.summary }}</td><td>{{ row.error|default:"Hazır" }}</td></tr>{% endfor %}</tbody></table></div>
-{% if key %}<form method="post">{% csrf_token %}
+{% if duplicate_batch %}<p role="status" class="feedback warning mt-3">Uyarı: Aynı dosya içeriği (<code>{{ batch_hash }}...</code>) daha önce içe aktarılmış görünüyor.</p>{% endif %}
+{% if error %}<p role="alert" class="feedback error mt-3">{{ error }}</p>{% endif %}
+{% if rows %}<section class="surface work-list mt-3"><div class="card-head"><h2>Önizleme · {{ rows|length }} kayıt</h2></div>
+<div class="table-scroll" role="region" aria-label="İçe aktarma önizlemesi" tabindex="0"><table class="data-table"><thead><tr><th scope="col" class="num">Sıra</th><th scope="col">Kayıt</th><th scope="col">Özet</th><th scope="col">Kontrol</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td class="num mono">{{ row.number }}</td><td>{{ row.label }}</td><td>{{ row.summary }}</td><td>{% if row.error %}<span class="pill" data-tone="danger">{{ row.error }}</span>{% else %}<span class="pill" data-tone="positive">Hazır</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if key %}<form method="post" class="card-foot">{% csrf_token %}
 <input type="hidden" name="workspace_id" value="{{ member.organization_id }}"><input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="step" value="confirm">
 <div class="dialog-actions"><button class="btn primary">{{ rows|length }} kaydı atomik olarak kaydet</button></div></form>{% endif %}</section>{% endif %}
 {% endif %}

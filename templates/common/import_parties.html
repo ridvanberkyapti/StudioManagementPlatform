@@ -2,17 +2,19 @@
 {% block workspace %}
 <form method="post" enctype="multipart/form-data" class="surface work-form">
   {% csrf_token %}<input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
-  <label for="party-file">Firma dosyası <span aria-hidden="true">*</span></label>
-  <p id="file-guide" class="work-note">En fazla 200 firma içeren JSON, CSV, XML veya tek sayfalı Excel (.xlsx) seçin. Dosya boyutu en çok 512 KiB olabilir.</p>
-  <details><summary>Dosya biçimi ve firma türleri</summary><p>Firma adını <code>name</code>, türünü <code>kind</code> alanına yazın. Tür için <code>client</code>, <code>publisher</code>, <code>supplier</code>, <code>studio</code> veya <code>other</code> kullanın. Diğer varlık türleri için <a href="{% url 'import_hub' %}">Toplu veri aktarımı</a> merkezini kullanın.</p></details>
-  <input id="party-file" name="file" type="file" accept=".json,.xlsx,.xml,.csv" required aria-describedby="file-guide">
-  <div class="dialog-actions"><button class="btn secondary">Önizle</button></div>
+  <div class="form-field">
+    <label for="party-file">Firma dosyası <span aria-hidden="true">*</span></label>
+    <p id="file-guide" class="work-note">En fazla 200 firma içeren JSON, CSV, XML veya tek sayfalı Excel (.xlsx) seçin. Dosya boyutu en çok 512 KiB olabilir.</p>
+    <details class="inline-help"><summary>Dosya biçimi ve firma türleri</summary><p>Firma adını <code>name</code>, türünü <code>kind</code> alanına yazın. Tür için <code>client</code>, <code>publisher</code>, <code>supplier</code>, <code>studio</code> veya <code>other</code> kullanın. Diğer varlık türleri için <a href="{% url 'import_hub' %}">Toplu veri aktarımı</a> merkezini kullanın.</p></details>
+    <input id="party-file" name="file" type="file" accept=".json,.xlsx,.xml,.csv" required aria-describedby="file-guide">
+  </div>
+  <div class="dialog-actions"><button class="btn primary">Önizle</button></div>
 </form>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{% if rows %}<section class="surface work-list mt-3"><h2>Önizleme · {{ rows|length }} kayıt</h2>
-<div class="table-scroll" role="region" aria-label="Firma önizlemesi" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Sıra</th><th scope="col">Firma</th><th scope="col">Tür</th><th scope="col">Kontrol</th></tr></thead>
-<tbody>{% for row in rows %}<tr><td>{{ row.number }}</td><td>{{ row.name }}</td><td>{{ row.kind }}</td><td>{{ row.error|default:"Hazır" }}</td></tr>{% endfor %}</tbody></table></div>
-{% if key %}<form method="post">{% csrf_token %}
+{% if error %}<p role="alert" class="feedback error mt-3">{{ error }}</p>{% endif %}
+{% if rows %}<section class="surface work-list mt-3"><div class="card-head"><h2>Önizleme · {{ rows|length }} kayıt</h2></div>
+<div class="table-scroll" role="region" aria-label="Firma önizlemesi" tabindex="0"><table class="data-table"><thead><tr><th scope="col" class="num">Sıra</th><th scope="col">Firma</th><th scope="col">Tür</th><th scope="col">Kontrol</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td class="num mono">{{ row.number }}</td><td>{{ row.name }}</td><td><span class="tag-chip">{{ row.kind }}</span></td><td>{% if row.error %}<span class="pill" data-tone="danger">{{ row.error }}</span>{% else %}<span class="pill" data-tone="positive">Hazır</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if key %}<form method="post" class="card-foot">{% csrf_token %}
 <input type="hidden" name="workspace_id" value="{{ member.organization_id }}"><input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="step" value="confirm">
 <div class="dialog-actions"><button class="btn primary">{{ rows|length }} firmayı kaydet</button></div></form>{% endif %}</section>{% endif %}
 {% endblock %}

@@ -10,8 +10,9 @@
       {% for p in projects|slice:":5" %}
         <a class="project-line" href="{% url 'project' p.id %}">
           <canvas class="cover" data-cover="{{ p.id }}" aria-hidden="true"></canvas>
-          <span>{{ p.name }}</span><small>{{ p.kind|state_label }}</small>
-          <span class="pill" data-state="{{ p.state }}">{{ p.state|state_label }}</span>
+          <span class="project-line-title"><strong>{{ p.name }}</strong><code class="code-chip">{{ p.code }}</code></span>
+          <small class="project-line-kind">{{ p.kind|state_label }}</small>
+          <span class="pill" data-state="{{ p.state }}" data-tone="{{ p.state|semantic_tone:'projects|Durum' }}">{{ p.state|state_label }}</span>
         </a>
       {% empty %}{% include "ui/empty.html" with text="Görüntüleyebileceğin proje yok." %}{% endfor %}
     </section>
@@ -21,14 +22,14 @@
     {% if show_tasks %}<section id="tasks">
       <h2>Açık görevler<a class="more" href="{% url 'tasks' %}?queue=open">Tüm görevler {% include "icon.html" with i="arrow" %}</a></h2>
       {% for t in tasks %}<a class="task-line" href="{% url 'task' t.pk %}">
-        {% include "icon.html" with i="task" %}<span>{{ t.title }}</span><span class="pill" data-state="{{ t.status }}">{{ t.status|state_label }}</span>
-        <small{% if t.due_date and t.due_date < today %} class="late"{% endif %}>{{ t.due_date|date:"d M"|default:"Tarih yok" }}</small></a>
+        {% include "icon.html" with i="task" %}<span>{{ t.title }}</span><span class="pill" data-state="{{ t.status }}" data-tone="{{ t.status|semantic_tone:'tasks|Durum' }}">{{ t.status|state_label }}</span>
+        <small class="mono{% if t.due_date and t.due_date < today %} late{% endif %}">{{ t.due_date|fmt_date|default:"Tarih yok" }}</small></a>
       {% empty %}{% include "ui/empty.html" with text="Açık görev bulunmuyor." %}{% endfor %}
     </section>{% endif %}
     {% if capacity != None %}{% include "dashboard/capacity.html" %}{% endif %}
     {% if member.role == "admin" or member.role == "finance" %}
     <section><h2>Son aktiviteler<a class="more" href="{% url 'audit' %}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
-      {% for event in activity %}<a class="rowline" href="{% url 'audit_detail' event.pk %}"><span>{{ event.action|activity_label }}<small>{{ event.actor_member__user__full_name|default:"Sistem" }}</small></span><small>{{ event.happened_at|timezone:member.organization.timezone|date:"d M · H:i" }}</small></a>
+      {% for event in activity %}<a class="rowline" href="{% url 'audit_detail' event.pk %}"><span>{{ event.action|activity_label }}<small>{{ event.actor_member__user__full_name|default:"Sistem" }}</small></span><small class="mono">{{ event.happened_at|timezone:member.organization.timezone|fmt_date }}</small></a>
       {% empty %}{% include "ui/empty.html" %}{% endfor %}
     </section>{% endif %}
   </div>
@@ -41,7 +42,7 @@
     </section>
     {% if show_costs %}<section id="costs"><h2>Proje maliyetleri<a class="more" href="{% url 'costs' %}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
       <small>Gerçekleşen maliyet · {{ member.organization.base_currency }}</small>
-      {% for r in costs|slice:":4" %}<a class="rowline" href="{% url 'cost_report' r.id %}"><span>{{ r.code }}{% if member.role == "finance" %}<small>Bütçe · {{ r.budget_base|floatformat:2|default:"—" }}</small>{% endif %}</span><strong>{{ r.actual|floatformat:"2g" }}</strong></a>
+      {% for r in costs|slice:":4" %}<a class="rowline" href="{% url 'cost_report' r.id %}"><span><code class="code-chip">{{ r.code }}</code>{% if member.role == "finance" %}<small>Bütçe · {{ r.budget_base|fmt_money|default:"—" }}</small>{% endif %}</span><strong class="mono">{{ r.actual|fmt_money }}</strong></a>
       {% empty %}{% include "ui/empty.html" %}{% endfor %}</section>{% endif %}
   </div>
 </div>

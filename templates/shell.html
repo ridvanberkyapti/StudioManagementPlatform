@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block assets %}<link rel="stylesheet" href="{% static 'workspace.css' %}?v=2"><script defer src="{% static 'workspace.js' %}?v=2"></script>{% endblock %}
+{% block assets %}<link rel="stylesheet" href="{% static 'workspace.css' %}?v=3"><script defer src="{% static 'workspace.js' %}?v=3"></script>{% endblock %}
 {% block title %}{{ page_title|default:"Genel bakış" }}{% endblock %}
 {% block content %}
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -18,4 +18,16 @@
   </div>
 </div>
 {% include "ui/confirmation.html" %}
+{% if member %}
+<dialog id="command-palette" class="cmd-dialog" closedby="any" aria-labelledby="cmd-title">
+  <div class="cmd-head">
+    {% include "icon.html" with i="search" %}
+    <h1 id="cmd-title" class="visually-hidden">Hızlı geçiş</h1>
+    <input type="search" id="cmd-input" autocomplete="off" placeholder="Ekran veya işlem ara…" aria-label="Ekran veya işlem ara" autofocus>
+    <button type="button" class="icon-button cmd-close" data-cmd-close aria-label="Kapat">{% include "icon.html" with i="x" %}</button>
+  </div>
+  <div id="cmd-results" class="cmd-list" role="listbox" aria-label="Yetkili ekranlar"></div>
+  <div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> Gezin</span><span><kbd>Enter</kbd> Aç</span><span><kbd>Esc</kbd> Kapat</span></div>
+</dialog>
+{% endif %}
 {% endblock %}

@@ -1,9 +1,10 @@
 {% load static %}<!doctype html>
-<html lang="tr" data-org="{{ member.organization_id|default:'' }}" data-allowed-themes="{{ allowed_themes|default:'light,dark,system' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<html lang="tr" data-accent="{{ studio_accent|default:'piksel' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>{% block title %}Giriş{% endblock %} · Piksel — Oyun Stüdyosu Yönetim Platformu</title>
-<script>try{let r=document.documentElement,o=r.dataset.org||'',a=(r.dataset.allowedThemes||'light,dark,system').split(','),t=(o&&localStorage.getItem('piksel-theme:'+o))||localStorage.getItem('piksel-theme')||'light';if(!a.includes(t))t='light';if(t==='magna_mater'||t==='gda_tech'){r.dataset.bsTheme='dark';r.dataset.studioTheme=t}else{delete r.dataset.studioTheme;r.dataset.bsTheme=t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}}catch{}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2318191D' stroke='%232D303B'/%3E%3Crect x='7.5' y='5.5' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='12' y='5.5' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='16.5' y='5.5' width='3.6' height='3.6' rx='.7' fill='%2310B981'/%3E%3Crect x='7.5' y='10' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='21' y='10' width='3.6' height='3.6' rx='.7' fill='%2338BDF8'/%3E%3Crect x='7.5' y='14.5' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='21' y='14.5' width='3.6' height='3.6' rx='.7' fill='%23F59E0B'/%3E%3Crect x='7.5' y='19' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='12' y='19' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3Crect x='16.5' y='19' width='3.6' height='3.6' rx='.7' fill='%23F97316'/%3E%3Crect x='7.5' y='23.5' width='3.6' height='3.6' rx='.7' fill='%23FFF'/%3E%3C/svg%3E">
+<script>try{let r=document.documentElement,m=document.querySelector('meta[name="color-scheme"]'),t=localStorage.getItem('piksel-theme')||'light';if(!['light','dark','system'].includes(t))t='light';let resolved=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;r.dataset.bsTheme=resolved;if(m)m.content=t==='system'?'light dark':t}catch{}</script>
 <link rel="stylesheet" href="{% static 'bootstrap-utilities.min.css' %}">
-<link rel="stylesheet" href="{% static 'studio.css' %}?v=2">
-
-<script defer src="{% static 'studio.js' %}?v=2"></script>{% block assets %}{% endblock %}</head>
+<link rel="stylesheet" href="{% static 'fonts/fonts.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'studio.css' %}?v=3">
+<script defer src="{% static 'studio.js' %}?v=3"></script>{% block assets %}{% endblock %}</head>
 <body>{% include "symbols.html" %}{% block content %}{% endblock %}</body></html>

@@ -102,7 +102,7 @@ def main():
             name="Magna Mater Studio",
             base_currency="TRY",
             timezone="Europe/Istanbul",
-            theme_preset=ThemePreset.MAGNA_MATER,
+            theme_preset=ThemePreset.PIKSEL,
         )
         second_org = Organization.objects.create(
             id=demo_id("4c/foreign"),

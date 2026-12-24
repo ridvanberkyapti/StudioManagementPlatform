@@ -65,6 +65,8 @@ class Priority(TextChoices):
 
 
 class ThemePreset(TextChoices):
-    PIKSEL = "piksel", "Piksel Varsayılan (Mor)"
-    MAGNA_MATER = "magna_mater", "Magna Mater Editorial (Obsidyen & Magenta)"
-    GDA_TECH = "gda_tech", "GDA Tech Hub (Siyah & Neon Mor/Cyan)"
+    PIKSEL = "piksel", "Varsayılan Monokrom"
+    MAGENTA = "magenta", "Magenta"
+    CYAN = "cyan", "Cyan"
+    ORANGE = "orange", "Turuncu"
+    EMERALD = "emerald", "Zümrüt"

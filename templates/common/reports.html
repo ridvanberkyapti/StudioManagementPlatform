@@ -1,7 +1,11 @@
-{% extends "shell.html" %}
+{% extends "shell.html" %}{% load studio %}
 {% block heading %}Rapor merkezi{% endblock %}
 {% block workspace %}<nav class="report-grid" aria-label="Yetkili raporlar">
-{% for item in families %}<a class="surface report-item" href="{{ item.url }}"><strong>{{ item.label }}</strong><span>{{ item.description }}</span></a>{% endfor %}
+{% for item in families %}<a class="surface report-item" href="{{ item.url }}">
+  <div class="report-item-top"><i class="report-icon" aria-hidden="true">{% include "icon.html" with i=item.label|report_icon %}</i><span class="report-arrow" aria-hidden="true">{% include "icon.html" with i="arrow" %}</span></div>
+  <strong>{{ item.label }}</strong>
+  <span>{{ item.description }}</span>
+</a>{% endfor %}
 </nav>
-{% if extra_actions %}<section class="mt-3">{% for item in extra_actions %}<a class="btn secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</section>{% endif %}
+{% if extra_actions %}<section class="report-extra">{% for item in extra_actions %}<a class="btn secondary" href="{{ item.url }}">{% include "icon.html" with i="upload" %}<span>{{ item.label }}</span></a>{% endfor %}</section>{% endif %}
 {% endblock %}

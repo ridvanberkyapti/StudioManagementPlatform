@@ -33,7 +33,7 @@ def studio(request):
         actions.append(link("Stüdyo oluştur","studio_create"))
     return show(request,org.name,actions=actions,facts=[
         ("Temel para birimi",org.base_currency),("Saat dilimi",org.timezone),
-        ("Stüdyo özel tema paketi",org.get_theme_preset_display()),
+        ("Stüdyo vurgu rengi",org.get_theme_preset_display()),
         ("Etkin üyeler",Membership.objects.filter(organization=org,active=True,user__is_active=True).count()),
         ("Para birimi durumu","Mali kayıtlar nedeniyle kilitli" if org.currency_locked_at else "Düzenlenebilir")])
 

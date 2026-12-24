@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 
 from core.task_views import project_picker
-from core.templatetags.studio import state_label as label
+from core.templatetags.studio import format_tr_money, state_label as label
 from core.work_queries import filtered, project_filter, search
 from core.workspace import CommandForm, ListFilter, allow_open, choice, choices, day, form_data, link, listing, options, posted, screen, show, today
 from costing.models import CostRate, Expense, ExpenseStatus, ExpenseType
@@ -76,7 +76,7 @@ def expenses(request):
     return listing(request,"Dış giderler",rows,f,f.values.get("sort") or "-incurred_on",
         ["Açıklama","Proje","Gider türü","Tarih","Özgün tutar","Baz tutar · "+request.studio.organization.base_currency,"Durum"],
         lambda e:[link(e.description,"expense",e.pk),link(e.project.code,"project",e.project_id),label(e.expense_type),e.incurred_on,
-        f"{e.amount_original} {e.currency}",e.amount_base,label(e.status)],actions=[link("Gider oluştur","expense_pick")])
+        format_tr_money(e.amount_original, e.currency),e.amount_base,label(e.status)],actions=[link("Gider oluştur","expense_pick")])
 
 
 @screen("expenses",REPORT)
@@ -101,9 +101,9 @@ def expense(request,pk):
             actions.append(link("Gideri iptal et","expense_action",pk,"void"))
     return show(request,e.description,actions=actions,trail=[link("Dış giderler","expenses"),link(e.project.name,"project",e.project_id)],
         facts=[("Durum",label(e.status)),("Gider türü",label(e.expense_type)),("Gider tarihi",e.incurred_on),
-               ("Belge",e.document_ref or None),("Özgün tutar",f"{e.amount_original} {e.currency}"),
+               ("Belge",e.document_ref or None),("Özgün tutar",format_tr_money(e.amount_original, e.currency)),
                ("Kur",e.fx_rate),("Kur tarihi",e.fx_date),("Kaynak",e.fx_source),
-               ("Baz tutar",f"{e.amount_base} {request.studio.organization.base_currency}"),("İptal gerekçesi",e.void_reason)])
+               ("Baz tutar",format_tr_money(e.amount_base, request.studio.organization.base_currency)),("İptal gerekçesi",e.void_reason)])
 
 
 @screen("expenses",REPORT,write=True)
@@ -137,7 +137,7 @@ def expense_action(request,pk,action):
         decide(request.user,e.organization_id,pk,"expense."+action,key,**v)
         return reverse("expense",args=[pk])
     return posted(request,title,form,save,reverse("expense",args=[pk]),confirm=title+" işlemi uygulansın mı?",
-                  facts=[("Gider",e.description),("Özgün tutar",f"{e.amount_original} {e.currency}")],
+                  facts=[("Gider",e.description),("Özgün tutar",format_tr_money(e.amount_original, e.currency))],
                   trail=[link(e.project.name,"project",e.project_id),link("Gider","expense",pk)])
 
 
@@ -160,7 +160,7 @@ def cost_report(request,pk):
     currency=request.studio.organization.base_currency
     money_fields=[("Bütçe","budget_base"),("Onaylı işçilik","labor"),("Onaylı dış gider","expenses"),
                   ("Gerçekleşen maliyet","actual"),("Kalan bütçe","remaining_budget"),("Kalan tahmini maliyet","remaining_estimate_base")]
-    facts=[(name,f"{row[key]:.2f} {currency}" if row[key] is not None else None) for name,key in money_fields]
+    facts=[(name,format_tr_money(row[key], currency) if row[key] is not None else None) for name,key in money_fields]
     facts.extend([("Onaylanmamış çalışma",row["pending_entries"]),("Onay bekleyen",row["awaiting_approval"]),("Eksik tarifeli kayıt",row["missing_rate_entries"])])
     return show(request,"Bütçe ve maliyet",facts=facts,actions=exports(p.organization_id,"costs",project=pk),
         related=[link("Proje giderleri","expenses",project=pk),link("Eksik tarifeli kayıtlar","times",project=pk,rate="missing")],

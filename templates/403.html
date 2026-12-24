@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Erişim izni gerekli{% endblock %}
-{% block content %}<main class="content">{% include "theme.html" %}<h1>Erişim izni gerekli</h1>
-<p>Bu işlem için seçili stüdyodaki yetkinizi kontrol edin.</p>
-<a class="btn secondary" href="{% url 'dashboard' %}">Genel bakışa dön</a></main>{% endblock %}
+{% block content %}<main class="error-page"><header class="error-page-bar">{% include "brand.html" %}{% include "theme.html" %}</header><section class="error-card"><span class="error-code">403</span><h1>Erişim izni gerekli</h1>
+<p class="muted">Bu işlem için seçili stüdyodaki yetkinizi kontrol edin.</p>
+<a class="btn secondary" href="{% url 'dashboard' %}">Genel bakışa dön</a></section></main>{% endblock %}

@@ -28,7 +28,7 @@ def label(value):
     return LABELS.get(value, state_label(value))
 
 def amount(value, currency):
-    return f"{number_format(value, decimal_pos=2)} {currency}" if value is not None else None
+    return f"{number_format(value, decimal_pos=2, use_l10n=True, force_grouping=True)} {currency}" if value is not None else None
 
 def projects(request, *, approval=False):
     member = request.studio

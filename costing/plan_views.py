@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 
 from core.task_views import project_picker
+from core.templatetags.studio import format_tr_date
 from core.work_queries import filtered, project_filter, project_for, projects
 from core.workspace import ListFilter, allow_open, day, form_data, link, listing, page_links, posted, screen, show, today
 from costing.finance_views import exports
@@ -50,7 +51,7 @@ def capacity(request):
     if request.studio.role!="member" and not f.errors:
         related+=exports(request.studio.organization_id,"capacity",week=week)
     return show(request,"Haftalık kapasite",filters=f,columns=cols,rows=rows,page=page_links(page) if page else None,
-                actions=actions,related=related,summary=f"{week:%d.%m.%Y} haftası · Görev tahminleri atama toplamına dahil edilmez.")
+                actions=actions,related=related,summary=f"{format_tr_date(week)} haftası · Görev tahminleri atama toplamına dahil edilmez.")
 
 
 @screen("team",READ)

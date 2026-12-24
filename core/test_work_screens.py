@@ -166,7 +166,7 @@ class WorkflowScreenTests(TestCase):
         self.ok(self.send("expense_action",e.pk,"approve"))
         e.refresh_from_db()
         self.assertEqual((e.status,e.amount_base),("approved",Decimal("25.00")))
-        self.assertContains(self.client.get(reverse("cost_report",args=[self.project])),"25.00 TRY")
+        self.assertContains(self.client.get(reverse("cost_report",args=[self.project])),"25,00 TRY")
         for fmt in ("csv","pdf"):
             res=self.client.get(reverse("export_report",args=[self.org,"costs",fmt]),{"project":self.project})
             self.assertIn(b"25.00" if fmt=="csv" else b"%PDF",res.content)

@@ -1,7 +1,7 @@
-{% extends "work/page.html" %}
+{% extends "work/page.html" %}{% load studio %}
 {% block workspace %}
 <nav class="pipeline-stages" aria-label="Satış aşamalarına göre fırsatlar">
-{% for stage in stages %}<a href="{{ stage.url }}"><span>{{ stage.label }}</span><strong>{{ stage.count }}</strong></a>{% endfor %}
+{% for stage in stages %}<a href="{{ stage.url }}" data-tone="{{ stage.label|semantic_tone:'opportunities|Aşama' }}"><span>{{ stage.label }}</span><strong class="mono">{{ stage.count }}</strong></a>{% endfor %}
 </nav>
 {{ block.super }}
 {% endblock %}

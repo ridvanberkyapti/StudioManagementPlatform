@@ -1,7 +1,7 @@
-{% load l10n %}
+{% load l10n studio %}
 <section id="team">
   <h2>Haftalık kapasite<a class="more" href="{% url 'team' %}?week={{ capacity_week|date:'Y-m-d' }}">Tümü {% include "icon.html" with i="arrow" %}</a></h2>
-  <div class="period"><span>{{ capacity_week|date:"d F Y" }} haftası</span>
+  <div class="period"><span class="mono">{{ capacity_week|fmt_date }} haftası</span>
     {% if last_week %}{% if week != capacity_week %}<a href="?capacity=current#team">Bu haftaya dön</a>{% else %}<a href="?capacity=latest#team">Son kayıtlı hafta</a>{% endif %}{% endif %}
   </div>
   {% if bars %}

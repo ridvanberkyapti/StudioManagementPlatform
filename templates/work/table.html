@@ -1,13 +1,37 @@
 {% extends "ui/table.html" %}{% load studio %}
-{% block columns %}{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}{% endblock %}
+{% block columns %}{% for column in columns %}<th scope="col"{% if column|is_numeric_column %} class="num"{% endif %}>{{ column }}</th>{% endfor %}{% endblock %}
 {% block rows %}
 {% for row in rows %}<tr>
-  {% for cell in row %}{% with column=columns|column_at:forloop.counter0 %}
-  <td>{% if cell.url %}
-    <a href="{{ cell.url }}">{% if page_name == "projects" and column == "Proje" %}<canvas class="cover" data-cover="{{ cell.url }}" aria-hidden="true"></canvas>{% endif %}{{ cell.label }}</a>
-  {% elif cell and column == "Durum" or cell and column == "Aşama" or cell and column == "Öncelik" %}
-    <span class="pill" data-state="{{ cell }}">{{ cell }}</span>
-  {% else %}{{ cell|default_if_none:"—" }}{% endif %}</td>
-  {% endwith %}{% endfor %}
+  {% for cell in row %}{% with column=columns|column_at:forloop.counter0 %}{% with hint=page_name|add:"|"|add:column %}
+  {% if cell.url %}
+    <td><a href="{{ cell.url }}"{% if column == "Proje seç" or page_name == "report_center" and column == "Proje" %} class="picker-link"{% endif %}>{% if page_name == "projects" and column == "Proje" %}<canvas class="cover" data-cover="{{ cell.url }}" aria-hidden="true"></canvas><span>{{ cell.label }}</span>{% elif page_name == "members" and column == "Ad soyad" %}<span class="member-cell"><i class="mini-avatar" aria-hidden="true">{{ cell.label|initial_letter }}</i><span>{{ cell.label }}</span></span>{% elif page_name == "audit" and column == "İşlem" %}<code class="event-chip">{{ cell.label }}</code>{% elif column|is_code_column %}<code class="code-chip">{{ cell.label }}</code>{% elif page_name == "times" and column == "Tarih" %}<span class="mono nowrap">{{ cell.label }}</span>{% elif column == "Proje seç" or page_name == "report_center" and column == "Proje" %}<span>{{ cell.label }}</span><span class="picker-cue" aria-hidden="true">{% if page_name == "costs" or page_name == "trade_reports" or page_name == "report_center" %}Raporu aç →{% else %}Seç →{% endif %}</span>{% else %}{{ cell.label }}{% endif %}</a></td>
+  {% elif column == "Doluluk (%)" %}
+    <td class="num">{% if cell != None %}<div class="util-bar" data-tone="{{ cell|pct_tone }}"><div class="util-track"><span style="width:{{ cell|clamp_pct }}%"></span></div><span class="mono">{{ cell }}%</span></div>{% else %}—{% endif %}</td>
+  {% elif cell != None and cell != "" and column|is_pill_column %}
+    <td><span class="pill" data-state="{{ cell }}" data-tone="{{ cell|semantic_tone:hint }}">{{ cell }}</span></td>
+  {% elif cell and column == "Platformlar" or cell and column == "Platform" %}
+    <td><span class="platform-tags">{% for p in cell|split_platforms %}<span class="tag-chip">{{ p }}</span>{% endfor %}</span></td>
+  {% elif cell and page_name == "audit" and column == "Kayıt türü" %}
+    <td><code class="event-chip">{{ cell }}</code></td>
+  {% elif cell and column|is_code_column %}
+    <td><code class="code-chip">{{ cell }}</code></td>
+  {% elif cell and column|is_category_column %}
+    <td><span class="tag-chip">{{ cell }}</span></td>
+  {% elif cell and column == "E-posta" %}
+    <td class="mono muted-cell">{{ cell }}</td>
+  {% elif cell == "Aksiyon bekliyor" and column == "Sonraki aksiyon" %}
+    <td><span class="pill" data-tone="warning">{{ cell }}</span></td>
+  {% elif cell != None and cell != "" and column|is_money_column %}
+    <td class="num mono nowrap{% if column == 'Açık alacak' and cell|is_positive_money %} amount-warn{% endif %}">{{ cell|fmt_money }}</td>
+  {% elif column == "Gecikmiş" or column == "Aksiyon eksik" or column == "Aşım (sa)" %}
+    <td class="num mono{% if cell|is_positive_num %} count-danger{% endif %}">{{ cell|default_if_none:"—" }}</td>
+  {% elif column|is_numeric_column %}
+    <td class="num mono">{{ cell|default_if_none:"—" }}</td>
+  {% elif cell|is_date_value %}
+    <td class="mono nowrap{% if cell|is_past_due:column and not row|is_row_closed %} late{% endif %}">{{ cell|fmt_date }}</td>
+  {% else %}
+    <td>{{ cell|default_if_none:"—" }}</td>
+  {% endif %}
+  {% endwith %}{% endwith %}{% endfor %}
 </tr>{% endfor %}
 {% endblock %}

@@ -15,52 +15,188 @@
     document.documentElement.classList.remove('mobile-open');
     toggle.setAttribute('aria-expanded', 'false');
   };
+
   document.addEventListener('click', event => {
     if (event.target.closest('dialog')) return;
     if (!sidebar.contains(event.target) && !toggle.contains(event.target)) closeMenu();
-    for (const menu of header.querySelectorAll('details[open]')) {
+    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open]')) {
       if (!menu.contains(event.target)) menu.open = false;
     }
   });
+
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (document.documentElement.classList.contains('mobile-open')) {
       closeMenu();
       toggle.focus();
     }
-    for (const menu of header.querySelectorAll('details[open]')) {
+    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open]')) {
       menu.open = false;
-      menu.querySelector('summary').focus();
+      menu.querySelector('summary')?.focus();
     }
   });
 
+  // Confirmation modal dialog
   const dialog = document.getElementById('confirmation');
-  const accept = dialog.querySelector('[data-accept]');
-  let pendingForm;
-  let opener;
-  document.addEventListener('submit', event => {
-    const form = event.target;
-    if (!form.hasAttribute('data-confirm') || form.dataset.confirmed) return;
-    event.preventDefault();
-    pendingForm = form;
-    opener = event.submitter;
-    dialog.querySelector('#confirm-question').textContent = form.dataset.confirm;
-    accept.textContent = form.dataset.confirmLabel || 'Onayla';
-    dialog.showModal();
-  });
-  dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    pendingForm = null;
-    opener?.focus();
-  });
-  accept.addEventListener('click', () => {
-    if (!pendingForm) return;
-    const form = pendingForm;
-    form.dataset.confirmed = 'true';
-    dialog.close();
-    form.requestSubmit(opener);
-    delete form.dataset.confirmed;
-  });
+  if (dialog) {
+    const accept = dialog.querySelector('[data-accept]');
+    let pendingForm;
+    let opener;
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      if (!form.hasAttribute('data-confirm') || form.dataset.confirmed) return;
+      event.preventDefault();
+      pendingForm = form;
+      opener = event.submitter;
+      dialog.querySelector('#confirm-question').textContent = form.dataset.confirm;
+      accept.textContent = form.dataset.confirmLabel || 'Onayla';
+      dialog.showModal();
+    });
+    dialog.querySelector('[data-cancel]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      pendingForm = null;
+      opener?.focus();
+    });
+    accept?.addEventListener('click', () => {
+      if (!pendingForm) return;
+      const form = pendingForm;
+      form.dataset.confirmed = 'true';
+      dialog.close();
+      form.requestSubmit(opener);
+      delete form.dataset.confirmed;
+    });
+  }
+
+  // Authorized Ctrl+K / Cmd+K Command Palette (indexes only current user's visible sidebar & actions)
+  const palette = document.getElementById('command-palette');
+  const cmdOpen = document.getElementById('cmd-open');
+  const cmdInput = document.getElementById('cmd-input');
+  const cmdResults = document.getElementById('cmd-results');
+  if (palette && cmdInput && cmdResults) {
+    // Light-dismiss fallback for browsers without native dialog closedby="any"
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, el) => {
+        const r = el.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      palette.addEventListener('pointerdown', e => { pressedOutside = outside(e, palette); });
+      palette.addEventListener('pointerup', e => { if (pressedOutside && outside(e, palette)) palette.close(); });
+    }
+
+    const fold = s => (s || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function collectItems() {
+      const seen = new Set();
+      const items = [];
+      for (const a of sidebar.querySelectorAll('nav a[href]')) {
+        const url = a.getAttribute('href');
+        const label = a.textContent.trim();
+        if (!url || !label || seen.has(url)) continue;
+        seen.add(url);
+        const group = a.closest('details')?.querySelector('summary')?.textContent.trim() || 'Çalışma alanı';
+        items.push({ label, group, url, search: fold(`${label} ${group}`) });
+      }
+      for (const a of document.querySelectorAll('.page-actions a.btn[href]')) {
+        const url = a.getAttribute('href');
+        const label = a.textContent.trim();
+        if (!url || !label || seen.has(url)) continue;
+        seen.add(url);
+        items.push({ label, group: 'Bu sayfa', url, search: fold(`${label} Bu sayfa`) });
+      }
+      return items;
+    }
+
+    let allItems = [];
+    let filtered = [];
+    let activeIdx = 0;
+
+    function renderResults() {
+      cmdResults.textContent = '';
+      if (!filtered.length) {
+        const empty = document.createElement('p');
+        empty.className = 'cmd-empty';
+        empty.textContent = 'Eşleşen ekran bulunamadı.';
+        cmdResults.appendChild(empty);
+        return;
+      }
+      filtered.forEach((item, idx) => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = 'cmd-item' + (idx === activeIdx ? ' is-active' : '');
+        a.setAttribute('role', 'option');
+        a.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+        const title = document.createElement('span');
+        title.textContent = item.label;
+        const meta = document.createElement('small');
+        meta.textContent = item.group;
+        a.append(title, meta);
+        a.addEventListener('pointerenter', () => {
+          activeIdx = idx;
+          syncActive();
+        });
+        cmdResults.appendChild(a);
+      });
+    }
+
+    function syncActive() {
+      const nodes = cmdResults.querySelectorAll('.cmd-item');
+      nodes.forEach((node, idx) => {
+        const active = idx === activeIdx;
+        node.classList.toggle('is-active', active);
+        node.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) node.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function openPalette() {
+      allItems = collectItems();
+      cmdInput.value = '';
+      filtered = allItems.slice(0, 14);
+      activeIdx = 0;
+      renderResults();
+      if (!palette.open) palette.showModal();
+      cmdInput.focus();
+    }
+
+    cmdOpen?.addEventListener('click', openPalette);
+    palette.querySelector('[data-cmd-close]')?.addEventListener('click', () => palette.close());
+
+    cmdInput.addEventListener('input', () => {
+      const q = fold(cmdInput.value.trim());
+      filtered = q ? allItems.filter(it => it.search.includes(q)).slice(0, 14) : allItems.slice(0, 14);
+      activeIdx = 0;
+      renderResults();
+    });
+
+    cmdInput.addEventListener('keydown', event => {
+      if (!filtered.length) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        activeIdx = (activeIdx + 1) % filtered.length;
+        syncActive();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+        syncActive();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const chosen = filtered[activeIdx];
+        if (chosen) {
+          palette.close();
+          window.location.assign(chosen.url);
+        }
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (palette.open) palette.close();
+        else openPalette();
+      }
+    });
+  }
 })();
 
 // Keep the original links for keyboard navigation, modifiers and secondary actions.
@@ -76,14 +212,13 @@ for (const row of document.querySelectorAll('.work-list tbody tr, .panels div.ro
   });
 }
 
-
-// A miniature, deterministic landscape identifies the same project across views.
+// Procedural miniature pixel landscapes in balanced studio/nature tones (Palet A — non-purple).
 const landscapes = [
-  ['#a49ce8', '#eedaff', '#8371c7', '#554a91', '#302d58'],
-  ['#8acdd7', '#fff3bd', '#65a9b9', '#347986', '#1e475c'],
-  ['#f2ac8d', '#ffecb2', '#d07979', '#8c4d6b', '#4a315b'],
-  ['#8db4e3', '#e2f6ff', '#6386b8', '#435b92', '#202f59'],
-  ['#b2d6a7', '#fff1b2', '#7eb692', '#478680', '#214b55']
+  ['#7FA9B8', '#FFF3C4', '#4B7B8C', '#2E5563', '#18323D'],
+  ['#D99B72', '#FFE8B6', '#B36E52', '#70443B', '#302022'],
+  ['#88B296', '#F4F1C9', '#4E856B', '#2F5E4E', '#18362D'],
+  ['#8AA1B8', '#E2F0FA', '#57708A', '#34475C', '#1A2433'],
+  ['#B8A88A', '#FFF2CC', '#8A785D', '#594D3D', '#2B251E'],
 ];
 for (const canvas of document.querySelectorAll('canvas[data-cover]')) {
   const id = canvas.dataset.cover.match(/[a-f0-9]{8}-/i)?.[0];

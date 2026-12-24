@@ -1,7 +1,7 @@
 {% extends "ui/table.html" %}
 {% block columns %}<th scope="col">Bileşen</th><th scope="col">Kullanım</th>{% endblock %}
 {% block rows %}
-<tr><td>Durum rozeti</td><td><span class="pill">Hazır</span></td></tr>
+<tr><td>Durum rozetleri</td><td><span class="platform-tags"><span class="pill" data-tone="positive">Hazır</span><span class="pill" data-tone="info">Sürüyor</span><span class="pill" data-tone="warning">İncelemede</span><span class="pill" data-tone="danger">Engelli</span><span class="pill" data-tone="neutral">Taslak</span></span></td></tr>
 <tr><td>Sayfalama ve sıralama</td><td><a href="{% url 'inbox' %}">Bildirim listesi</a></td></tr>
 <tr><td>Onay penceresi</td><td>Profil menüsünden çıkış</td></tr>
 {% endblock %}

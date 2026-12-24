@@ -140,7 +140,8 @@ def opp_detail(request,pk):
              ("İlgili oyun",scope[obj.project_id].name if obj.project_id in scope else None),
              ("Dönüşen proje",scope[obj.converted_project_id].name if obj.converted_project_id in scope else None)]
     if request.studio.role != "project_manager":
-        facts.append(("Tahmini ticari değer",f"{obj.estimated_value_original} {obj.currency}" if obj.estimated_value_original is not None else None))
+        from core.templatetags.studio import format_tr_money
+        facts.append(("Tahmini ticari değer",format_tr_money(obj.estimated_value_original, obj.currency) if obj.estimated_value_original is not None else None))
     if obj.stage=="lost":
         facts.append(("Kayıp gerekçesi",obj.lost_reason))
     if obj.stage=="paused":

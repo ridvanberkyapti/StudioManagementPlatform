@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% block title %}Hesap doğrulama{% endblock %}
-{% block content %}<main class="entry"><section class="login-form">{% include "brand.html" %}
-{% if invalid %}<h1>Bağlantı kullanılamıyor</h1><p>Bağlantının süresi dolmuş, bağlantı kullanılmış veya oturum değişmiş olabilir.</p><a href="{% url 'home' %}">Giriş ekranına dön</a>
-{% elif done %}<h1>Parolanız kaydedildi</h1><a href="{% url 'home' %}">Piksel’e giriş yap</a>
+{% block content %}<main class="error-page"><header class="error-page-bar">{% include "brand.html" %}{% include "theme.html" %}</header><section class="login-card login-form">
+{% if invalid %}<h1>Bağlantı kullanılamıyor</h1><p class="muted">Bağlantının süresi dolmuş, bağlantı kullanılmış veya oturum değişmiş olabilir.</p><a class="btn secondary" href="{% url 'home' %}">Giriş ekranına dön</a>
+{% elif done %}<h1>Parolanız kaydedildi</h1><p class="muted">Artık yeni parolanızla çalışma alanına giriş yapabilirsiniz.</p><a class="btn primary" href="{% url 'home' %}">Piksel’e giriş yap</a>
 {% else %}<h1>{% if activation %}Hesabınızı etkinleştirin{% else %}Yeni adresinizi doğrulayın{% endif %}</h1>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post">{% csrf_token %}<input type="hidden" id="account-token" name="token" value="{{ token }}">
 {% if activation %}<label for="new-password">Yeni parola <span aria-hidden="true">*</span></label><div class="field"><input id="new-password" type="password" name="new_password1" autocomplete="new-password" required></div>
-<label for="repeat-password">Yeni parola tekrar <span aria-hidden="true">*</span></label><div class="field"><input id="repeat-password" type="password" name="new_password2" autocomplete="new-password" required></div>{% else %}<p>Adres değişikliğini başlattığınız Piksel hesabıyla oturum açmış olmalısınız.</p>{% endif %}
+<label for="repeat-password">Yeni parola tekrar <span aria-hidden="true">*</span></label><div class="field"><input id="repeat-password" type="password" name="new_password2" autocomplete="new-password" required></div>{% else %}<p class="muted">Adres değişikliğini başlattığınız Piksel hesabıyla oturum açmış olmalısınız.</p>{% endif %}
 <button class="primary">Doğrula</button></form>
 <script>if (location.hash) { document.querySelector('#account-token').value = location.hash.slice(1); history.replaceState(null, '', location.pathname); }</script>
 {% endif %}</section></main>{% endblock %}

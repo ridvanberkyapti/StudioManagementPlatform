@@ -7,7 +7,8 @@ from django.urls import reverse
 from common.services import audit_history
 from core.models import Membership, Task
 from core.task_views import project_picker
-from core.templatetags.studio import state_label as label
+from django.utils.formats import number_format
+from core.templatetags.studio import format_tr_date, state_label as label
 from core.work_queries import TASK_ROLES, filtered, project_filter, project_for, projects, search
 from core.workspace import CommandForm, ListFilter, allow_open, choice, choices, day, form_data, link, listing, options, posted, screen, show, today
 from costing.models import TimeStatus
@@ -46,7 +47,7 @@ def times(request,review=False):
     if review:
         cols.append("Tarife")
     def row(t):
-        cells=[link(t["work_date"].strftime("%d.%m.%Y"),"time",t["pk"]),link(t["project__name"],"project",t["project_id"]),
+        cells=[link(format_tr_date(t["work_date"]),"time",t["pk"]),link(t["project__name"],"project",t["project_id"]),
                t["task__title"],t["member__user__full_name"],t["minutes"],t["note"],label(t["status"])]
         return cells+(["Mevcut" if t["has_rate"] else "Tarife eksik"] if review else [])
     actions=[]
@@ -54,8 +55,10 @@ def times(request,review=False):
         actions.append(link("Süre gir","time_pick"))
     if not review and request.studio.role!="member":
         actions.append(link("Onay merkezi","reviews"))
+    total_mins = number_format(total, decimal_pos=0, use_l10n=True, force_grouping=True)
+    total_hours = number_format(total / 60, decimal_pos=1, use_l10n=True, force_grouping=True)
     return listing(request,"Zaman onay merkezi" if review else "Çalışma kayıtları",rows,filters,
-                   v.get("sort") or "-work_date",cols,row,actions=actions,summary=f"Filtrelenen kayıtların toplamı · {total} dk")
+                   v.get("sort") or "-work_date",cols,row,actions=actions,summary=f"Filtrelenen kayıtların toplamı · {total_mins} dk ({total_hours} sa)")
 
 
 @screen("times",TASK_ROLES)

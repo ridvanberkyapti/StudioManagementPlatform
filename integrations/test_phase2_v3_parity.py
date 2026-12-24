@@ -513,10 +513,10 @@ class Phase2ParityTests(TestCase):
             name=self.org.name,
             base_currency=self.org.base_currency,
             timezone=self.org.timezone,
-            theme_preset="magna_mater",
+            theme_preset="magenta",
         )
         self.org.refresh_from_db()
-        self.assertEqual(self.org.theme_preset, "magna_mater")
+        self.assertEqual(self.org.theme_preset, "magenta")
 
         # Omitting theme_preset preserves current preset
         svc.save(
@@ -526,24 +526,26 @@ class Phase2ParityTests(TestCase):
             timezone=self.org.timezone,
         )
         self.org.refresh_from_db()
-        self.assertEqual(self.org.theme_preset, "magna_mater")
+        self.assertEqual(self.org.theme_preset, "magenta")
 
         self.login_member(self.admin)
-        dash_mm = self.client.get(reverse("dashboard"))
-        self.assertContains(dash_mm, "Magna Mater · Editorial")
-        self.assertContains(dash_mm, "GDA · Tech Hub")
-        self.assertContains(dash_mm, "Açık tema")
-        self.assertContains(dash_mm, "Koyu tema")
-        self.assertContains(self.client.get(reverse("studio")), "Magna Mater Editorial")
+        dash_accent = self.client.get(reverse("dashboard"))
+        self.assertContains(dash_accent, 'data-accent="magenta"')
+        self.assertNotContains(dash_accent, "Magna Mater · Editorial")
+        self.assertNotContains(dash_accent, "GDA · Tech Hub")
+        self.assertContains(dash_accent, "Açık tema")
+        self.assertContains(dash_accent, "Koyu tema")
+        self.assertContains(dash_accent, "Sistem tercihi")
+        self.assertContains(self.client.get(reverse("studio")), "Stüdyo vurgu rengi")
+        self.assertContains(self.client.get(reverse("studio")), "Magenta")
 
-        # Switching to another studio without magna_mater preset hides those exclusive themes
+        # Switching to another studio uses its own white-label accent preset
         other_member = Membership.objects.create(
             user=self.admin.user, organization=self.other_org, role="admin", active=True
         )
         self.login_member(other_member)
         dash_other = self.client.get(reverse("dashboard"))
-        self.assertNotContains(dash_other, "Magna Mater · Editorial")
-        self.assertNotContains(dash_other, "GDA · Tech Hub")
+        self.assertContains(dash_other, 'data-accent="piksel"')
         self.assertContains(dash_other, "Açık tema")
         self.assertContains(dash_other, "Koyu tema")
         self.login_member(self.admin)
