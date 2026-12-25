@@ -19,7 +19,7 @@
   document.addEventListener('click', event => {
     if (event.target.closest('dialog')) return;
     if (!sidebar.contains(event.target) && !toggle.contains(event.target)) closeMenu();
-    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open]')) {
+    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open], details.cover-drawer[open]')) {
       if (!menu.contains(event.target)) menu.open = false;
     }
   });
@@ -30,7 +30,7 @@
       closeMenu();
       toggle.focus();
     }
-    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open]')) {
+    for (const menu of document.querySelectorAll('.bar details[open], details.export-menu[open], details.cover-drawer[open]')) {
       menu.open = false;
       menu.querySelector('summary')?.focus();
     }

@@ -1,5 +1,5 @@
 from django import forms
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db.models import Case, Count, F, Q, When
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -34,14 +34,24 @@ def project_list(request):
         rows=rows.filter(Q(name__icontains=v["q"])|Q(code__icontains=v["q"]))
     rows=filtered(rows,v,{"kind":"kind","state":"state","manager":"manager_member_id","customer":"client_party_id",
                            "platform":"projectplatform__platform","start":"start_date__gte","end":"target_date__lte"})
-    rows=rows.select_related("client_party","manager_member__user").prefetch_related("projectplatform_set")
+    rows=rows.select_related("client_party","manager_member__user","cover").defer("cover__image_bytes").prefetch_related("projectplatform_set")
     columns=["Proje","Kod","Tür","Durum","Yönetici","Müşteri","Platformlar","Başlangıç","Hedef"]
     finance=request.workspace["show_costs"]
     if finance:
         rows=rows.annotate(visible_budget=Case(When(pk__in=financial_projects(request.user,request.studio.organization_id),then=F("budget_base"))))
         columns.append("Bütçe · "+request.studio.organization.base_currency)
+    from integrations.covers import resolve_project_cover
     def row(p):
-        cells=[link(p.name,"project",p.pk),p.code,label(p.kind),label(p.state),p.manager_member.user.full_name,
+        try:
+            cov = p.cover
+        except ObjectDoesNotExist:
+            cov = None
+        cover_url, cover_tone = resolve_project_cover(p.pk, p.code, cover_obj=cov)
+        proj_cell = link(p.name, "project", p.pk)
+        if cover_url:
+            proj_cell["cover_url"] = cover_url
+            proj_cell["cover_tone"] = cover_tone
+        cells=[proj_cell,p.code,label(p.kind),label(p.state),p.manager_member.user.full_name,
                p.client_party.name if p.client_party else None,", ".join(label(x.platform) for x in p.projectplatform_set.all()) or None,p.start_date,p.target_date]
         return cells+[p.visible_budget] if finance else cells
     return listing(request,"Projeler",rows,filters,v.get("sort") or "name",columns,row,
@@ -74,7 +84,16 @@ def project(request,pk):
         if role in TASK_ROLES:
             actions.append(link("Süre gir","time_create",pk))
     tabs, groups = project_team_links(request, p, financial=financial)
+    from integrations.covers import resolve_project_cover
+    from integrations.models import ProjectCover
+    cov = ProjectCover.objects.filter(project=p, organization_id=p.organization_id).defer("image_bytes").first()
+    cover_url, cover_tone = resolve_project_cover(p.pk, p.code, cover_obj=cov)
+    can_edit_cover = p.state != "archived" and role in ("admin", "project_manager")
     return show(request,p.name,facts=facts,actions=actions,project_key=p.pk,tabs=tabs,
+                project_cover_url=cover_url,project_cover_tone=cover_tone,
+                can_edit_cover=can_edit_cover,has_custom_cover=bool(cov),
+                cover_upload_url=reverse("project_cover_upload",args=[p.pk]),
+                cover_delete_url=reverse("project_cover_delete",args=[p.pk]),
                 project_tools=[group for group in groups if group["items"]],
                 trail=[link("Projeler","projects")],description="Arşivlenmiş proje · salt okunur" if p.state=="archived" else None)
 

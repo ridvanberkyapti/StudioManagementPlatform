@@ -6,7 +6,7 @@
   <div class="build-fb-head">
     <div>
       <h2 id="build-fb-heading">Build Hızlı Geri Bildirim Akışı</h2>
-      <p class="work-note">Bu sürüme ait oynanış, görsel/3D, arayüz ve performans gözlemlerini hızlıca kaydedin; kritik teknik engeller için resmi <a href="{% url 'bug_new' build_obj.pk %}">Hata bildir</a> akışını kullanın.</p>
+      <p class="work-note">Bu sürüme ait oynanış, görsel/3D, arayüz ve performans gözlemlerini hızlıca kaydedin; kritik teknik engeller için resmi {% if can_post_feedback %}<a href="{% url 'bug_new' build_obj.pk %}">Hata bildir</a>{% else %}Hata bildir{% endif %} akışını kullanın.</p>
     </div>
     <div class="build-fb-stats">
       <span class="pill" data-tone="{% if open_feedback_count %}info{% else %}positive{% endif %}">{{ open_feedback_count }} açık not</span>

@@ -92,7 +92,13 @@ def workspace_summary(user, org, *, current_only=False):
     distribution, total = project_distribution(projects)
     active = next((r["count"] for r in distribution if r["state"] == "active"), 0)
     inbox = Notification.objects.filter(recipient_member=member, organization_id=org).order_by("-created_at", "pk")
-    result = {"projects": projects[:12], "project_count": total, "tasks": tasks[:5],
+    dash_projects = list(projects[:12])
+    if dash_projects:
+        from integrations.covers import resolve_project_cover, uploaded_cover_versions
+        cover_map = uploaded_cover_versions(org, [p["id"] for p in dash_projects])
+        for p in dash_projects:
+            p["cover_url"], p["cover_tone"] = resolve_project_cover(p["id"], p["code"], cover_map)
+    result = {"projects": dash_projects, "project_count": total, "tasks": tasks[:5],
               "distribution": distribution, "active_count": active, "today": today,
               "task_count": tasks.count(), "overdue": tasks.filter(due_date__lt=today).count(),
               "blocked_overdue": tasks.filter(due_date__lt=today, status="blocked").count(),

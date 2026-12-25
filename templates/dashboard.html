@@ -9,7 +9,7 @@
       <h2>Güncel projeler<a class="more" href="{% url 'projects' %}">Tüm projeler {% include "icon.html" with i="arrow" %}</a></h2>
       {% for p in projects|slice:":5" %}
         <a class="project-line" href="{% url 'project' p.id %}">
-          <canvas class="cover" data-cover="{{ p.id }}" aria-hidden="true"></canvas>
+          {% if p.cover_url %}<img class="cover cover-{{ p.cover_tone|default:'auto' }}" src="{{ p.cover_url }}" alt="" loading="lazy">{% else %}<canvas class="cover" data-cover="{{ p.id }}" aria-hidden="true"></canvas>{% endif %}
           <span class="project-line-title"><strong>{{ p.name }}</strong><code class="code-chip">{{ p.code }}</code></span>
           <small class="project-line-kind">{{ p.kind|state_label }}</small>
           <span class="pill" data-state="{{ p.state }}" data-tone="{{ p.state|semantic_tone:'projects|Durum' }}">{{ p.state|state_label }}</span>

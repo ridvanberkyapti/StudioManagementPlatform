@@ -1,5 +1,6 @@
 """Per-studio Google Drive OAuth 2.0 (drive.file) integration and automatic game folder engine."""
 import json
+import re
 from datetime import timedelta
 from hmac import compare_digest
 from secrets import token_urlsafe
@@ -37,6 +38,7 @@ DRIVE_UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file openid email"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 HTTP_TIMEOUT = 15
+DRIVE_FILE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,128}$")
 
 
 class DriveError(RuntimeError):
@@ -220,18 +222,17 @@ def upload_to_drive(org_id, file_bytes: bytes, filename: str, mime: str, project
     folder_id, folder_path = ensure_drive_folder(conn, project, engine, category)
     access_token = get_valid_access_token(conn)
 
-    boundary = f"piksel_{uuid4().hex}"
-    metadata = json.dumps({"name": filename, "parents": [folder_id]}, ensure_ascii=False).encode("utf-8")
-    body = (
-        f"--{boundary}\r\n"
-        f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
-    ).encode("utf-8") + metadata + (
-        f"\r\n--{boundary}\r\n"
-        f"Content-Type: {mime or 'application/octet-stream'}\r\n\r\n"
-    ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
-
-    try:
-        resp = requests.post(
+    def _post_upload(target_folder_id: str) -> requests.Response:
+        boundary = f"piksel_{uuid4().hex}"
+        metadata = json.dumps({"name": filename, "parents": [target_folder_id]}, ensure_ascii=False).encode("utf-8")
+        body = (
+            f"--{boundary}\r\n"
+            f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
+        ).encode("utf-8") + metadata + (
+            f"\r\n--{boundary}\r\n"
+            f"Content-Type: {mime or 'application/octet-stream'}\r\n\r\n"
+        ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+        return requests.post(
             DRIVE_UPLOAD_URL,
             headers={
                 "Authorization": f"Bearer {access_token}",
@@ -241,6 +242,21 @@ def upload_to_drive(org_id, file_bytes: bytes, filename: str, mime: str, project
             data=body,
             timeout=60,
         )
+
+    try:
+        resp = _post_upload(folder_id)
+        if resp.status_code == 404:
+            # Cached folder may have been deleted manually in Drive — reset cache & recreate once.
+            fmap = dict(conn.folder_map_json or {})
+            project_part, engine_part, _ = build_drive_folder_segments(project, engine, category)
+            p_key = f"Piksel / {project_part}"
+            for stale_key in (folder_path, f"{p_key} / {engine_part}", p_key):
+                fmap.pop(stale_key, None)
+            conn.folder_map_json = fmap
+            conn.root_folder_id = ""
+            conn.save(update_fields=["root_folder_id", "folder_map_json", "updated_at"])
+            folder_id, folder_path = ensure_drive_folder(conn, project, engine, category)
+            resp = _post_upload(folder_id)
     except requests.RequestException as exc:
         raise DriveError("Google Drive dosya yüklemesi sırasında bağlantı hatası oluştu.") from exc
     if resp.status_code >= 400:
@@ -262,6 +278,8 @@ def upload_to_drive(org_id, file_bytes: bytes, filename: str, mime: str, project
 @sensitive_variables()
 def stream_drive_file(org_id, file_id: str) -> tuple[requests.Response, str, str]:
     """Fetch metadata and open a streaming response for an authorized studio member."""
+    if not file_id or not DRIVE_FILE_ID_RE.match(str(file_id)):
+        raise DriveError("Geçersiz Google Drive dosya kimliği.")
     conn = drive_connection_for(org_id)
     if not conn:
         raise DriveNotConnected("Stüdyo Google Drive bağlantısı kapalı.")

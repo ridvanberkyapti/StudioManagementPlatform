@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from assets.services import AssetLibrary, READERS
-from core.shell import shell_context
+from core.models import Membership
 from integrations.models import AssetMedia
 
 MAX_PREVIEW_BYTES = 512 * 1024        # 512 KiB
@@ -148,7 +148,7 @@ def validate_glb_bytes(data: bytes) -> None:
     if total_length < 20 or total_length > len(data):
         raise ValidationError("Bozuk veya eksik .glb dosyası.")
     chunk_len, chunk_type = struct.unpack("<I4s", data[12:20])
-    if chunk_type != b"JSON" or 20 + chunk_len > len(data):
+    if chunk_type != b"JSON" or 20 + chunk_len > total_length or 20 + chunk_len > len(data):
         raise ValidationError("Geçersiz glTF JSON bloğu.")
     try:
         header = json.loads(data[20:20 + chunk_len].decode("utf-8"))
@@ -156,6 +156,12 @@ def validate_glb_bytes(data: bytes) -> None:
         raise ValidationError("Bozuk glTF 2.0 JSON meta verisi.") from exc
     if not isinstance(header, dict) or not isinstance(header.get("asset"), dict):
         raise ValidationError("glTF 2.0 'asset' tanımı eksik.")
+    for section in ("buffers", "images"):
+        for item in header.get(section) or ():
+            if isinstance(item, dict):
+                uri = str(item.get("uri") or "").strip().lower()
+                if uri.startswith(("http://", "https://", "//")):
+                    raise ValidationError("Güvenlik nedeniyle harici http(s) bağlantısı içeren .glb dosyaları desteklenmez.")
 
 
 def validate_glb_upload(uploaded) -> tuple[bytes, str, int]:
@@ -584,11 +590,21 @@ def make_demo_preview_png(kind: str, width: int = 320, height: int = 210) -> byt
 # Authorized Media Serving & Private Google Drive Streaming Proxy
 # ---------------------------------------------------------------------------
 
-def _scoped_media(request, pk, *, defer: tuple[str, ...] = ()) -> AssetMedia:
+def resolve_active_membership_light(request) -> Membership | None:
+    """Fast membership resolver for media endpoints without full shell/sidebar/notification queries."""
     if not request.user.is_authenticated:
-        raise PermissionDenied
-    context = shell_context(request, "asset_catalog")
-    member = context["member"]
+        return None
+    base = Membership.objects.filter(user=request.user, active=True).select_related("organization")
+    selected = request.session.get("studio_org")
+    if selected:
+        chosen = base.filter(organization_id=selected).first()
+        if chosen:
+            return chosen
+    return base.order_by("organization__name", "id").first()
+
+
+def _scoped_media(request, pk, *, defer: tuple[str, ...] = ()) -> AssetMedia:
+    member = resolve_active_membership_light(request)
     if not member or member.role not in READERS:
         raise PermissionDenied
     qs = AssetMedia.objects.select_related("asset", "asset_version")

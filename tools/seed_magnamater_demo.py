@@ -354,7 +354,7 @@ def main():
             finance.user, org.pk, curselink.pk, expense_type="license", incurred_on=prev_monday,
             description="FMOD Ses Motoru Ticari Lisansı", currency="EUR",
             amount_original=Decimal("450.00"), fx_rate=Decimal("1.080000"), fx_date=prev_monday,
-            fx_source="ECB / TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-014",
+            fx_source="ECB / TCMB Gösterge (Demo)", document_ref="DEMO-INV-2026-014",
         )
         cost_decide(finance.user, org.pk, e1, "expense.approve", rid("exp:1"))
 
@@ -362,7 +362,7 @@ def main():
             finance.user, org.pk, curselink.pk, expense_type="external_service", incurred_on=prev_monday + timedelta(days=2),
             description="Steam Fragman ve Ses Tasarımı Dış Hizmeti", currency="USD",
             amount_original=Decimal("900.00"), fx_rate=Decimal("1.000000"), fx_date=prev_monday,
-            fx_source="Baz para birimi (USD)", document_ref="CLONE-INV-2026-019",
+            fx_source="Baz para birimi (USD)", document_ref="DEMO-INV-2026-019",
         )
         cost_decide(finance.user, org.pk, e2, "expense.approve", rid("exp:2"))
 
@@ -370,7 +370,7 @@ def main():
             finance.user, org.pk, nutrevolt.pk, expense_type="equipment", incurred_on=this_monday,
             description="Mobil test cihazı (orta segment Android)", currency="TRY",
             amount_original=Decimal("14500.00"), fx_rate=Decimal("0.028500"), fx_date=this_monday,
-            fx_source="TCMB Gösterge (Klon)", document_ref="CLONE-INV-2026-022",
+            fx_source="TCMB Gösterge (Demo)", document_ref="DEMO-INV-2026-022",
         )
         cost_decide(finance.user, org.pk, e3, "expense.approve", rid("exp:3"))
 
@@ -617,7 +617,7 @@ def main():
         b1 = comm_fin.new_bill(
             rid("bill:1"), d1, "M1 — Vertical Slice & Co-op Prototip Hak Edişi",
             Decimal("6000.00"), Decimal("1200.00"), contract_version_id=v2,
-            external_ref="CLONE-AR-2026-001", due_date=today + timedelta(days=10), **fx_eur,
+            external_ref="DEMO-AR-2026-001", due_date=today + timedelta(days=10), **fx_eur,
         )["id"]
         comm_fin.billing_status(rid("bills:1r"), b1, "ready")
         comm_fin.billing_status(rid("bills:1c"), b1, "recorded")
@@ -625,13 +625,13 @@ def main():
         comm_fin.new_bill(
             rid("bill:2"), d1, "Ek İş — Terk Edilmiş Hastane PvP Haritası",
             Decimal("3500.00"), Decimal("700.00"), change_quote_id=q_cr1,
-            external_ref="CLONE-AR-2026-002", due_date=today + timedelta(days=30), **fx_eur,
+            external_ref="DEMO-AR-2026-002", due_date=today + timedelta(days=30), **fx_eur,
         )
 
         cust_pay = CustomerPayments(finance.user, org.pk, p_kuzey.pk)
         pay1 = cust_pay.post_payment(
             rid("pay:1"), paid_on=prev_monday + timedelta(days=3), amount_original=Decimal("4000.00"),
-            external_ref="CLONE-BNK-2026-881", **fx_eur,
+            external_ref="DEMO-BNK-2026-881", **fx_eur,
         )["id"]
         # Partial allocation via sp_allocate_payment (leaves 1500 EUR unallocated & 4700 EUR open!)
         comm_fin.allocate(rid("alloc:1"), pay1, b1, Decimal("2500.00"))
@@ -656,7 +656,7 @@ def main():
             if status != "unknown":
                 lib.review_license(
                     vid, rid(f"lic:{tag_key}"), owner_party_id=owner_party.pk if owner_party else None,
-                    reuse_status=status, restrictions_text="Klon lisans metadata kaydı.",
+                    reuse_status=status, restrictions_text="Örnek lisans kaydı.",
                     client_permission_note=perm_note,
                 )
             lib.link(project.pk, vid, rid(f"alink:{tag_key}"), purpose=purpose, exception_reason=exc_reason)
@@ -719,7 +719,7 @@ def main():
         opp_won = crm.create(
             rid("opp:curse"), party_id=p_kuzey.pk, project_id=curselink.pk, contact_id=c_kuzey.pk,
             owner_member_id=sales.pk, type="codev_sale", title="CURSELINK Co-Dev & Publishing Anlaşması",
-            estimated_value_original=Decimal("18000.00"), currency="EUR",
+            estimated_value_original=Decimal("18000.00"), currency="USD",
         )
         for st in ("contacted", "materials_sent", "meeting", "proposal", "won"):
             crm.transition(opp_won, st, rid(f"opps:curse:{st}"))
@@ -774,7 +774,7 @@ def main():
 
         # Unassigned identified opportunity
         crm.create(
-            rid("opp:cmatch"), party_id=p_gda.pk, contact_id=c_gda.pk,
+            rid("opp:cmatch"), party_id=p_pixelwave.pk, contact_id=c_pixelwave.pk,
             type="publisher_deal", title="Cursed Match — Mobil Yayın Fırsatı",
             estimated_value_original=Decimal("12000.00"), currency="USD",
         )

@@ -12,10 +12,9 @@
 <label for="email">E-posta adresi <span aria-hidden="true">*</span></label><div class="field">{% include "icon.html" with i="mail" %}<input id="email" name="username" type="email" autocomplete="username" value="{{ form.username.value|default:'' }}" required placeholder="ad@studyo.com"></div>
 <label for="password">Parola <span aria-hidden="true">*</span></label><div class="field">{% include "icon.html" with i="lock" %}<input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Parolanı gir"><button type="button" id="reveal" aria-label="Parolayı göster" aria-pressed="false">{% include "icon.html" with i="eye" %}</button></div>
 <button type="submit" class="primary">Giriş yap {% include "icon.html" with i="arrow" %}</button></form>
-{% if google_enabled or github_enabled or discord_enabled %}<div class="oauth-divider"><span>veya</span></div><div class="oauth-login-group">
+{% if google_enabled or github_enabled %}<div class="oauth-divider"><span>veya</span></div><div class="oauth-login-group">
 {% if google_enabled %}<form method="post" action="{% url 'google_start' %}">{% csrf_token %}<button type="submit" class="btn secondary">Google ile giriş yap</button></form>{% endif %}
 {% if github_enabled %}<form method="post" action="{% url 'github_start' %}">{% csrf_token %}<button type="submit" class="btn secondary">GitHub ile giriş yap</button></form>{% endif %}
-{% if discord_enabled %}<form method="post" action="{% url 'discord_start' %}">{% csrf_token %}<button type="submit" class="btn secondary">Discord ile giriş yap</button></form>{% endif %}
 </div>{% endif %}
 </div>
 <footer>ESOGÜ · Bilgisayar Mühendisliği</footer></section></main>{% endblock %}

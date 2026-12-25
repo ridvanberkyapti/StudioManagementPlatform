@@ -32,17 +32,6 @@ PROVIDERS = {
         "api_base_url": "https://api.github.com/",
         "scope": "read:user user:email",
     },
-    "discord": {
-        "label": "Discord",
-        "client_id_setting": "DISCORD_CLIENT_ID",
-        "client_secret_setting": "DISCORD_CLIENT_SECRET",
-        "callback_setting": "DISCORD_CALLBACK_URL",
-        "callback_path": "/giris/discord/donus/",
-        "authorize_url": "https://discord.com/api/oauth2/authorize",
-        "access_token_url": "https://discord.com/api/oauth2/token",
-        "api_base_url": "https://discord.com/api/v10/",
-        "scope": "identify email",
-    },
 }
 
 
@@ -95,17 +84,6 @@ def _fetch_profile(provider, client, token):
         primary = next((e["email"] for e in verified if e.get("primary") is True), None)
         email = primary or (verified[0]["email"] if verified else None)
         extra = {"login": data.get("login", "")}
-        return uid_str, email, extra
-    if provider == "discord":
-        resp = client.get("users/@me", token=token)
-        resp.raise_for_status()
-        data = resp.json()
-        if data.get("verified") is not True:
-            return "", None, {}
-        uid = data.get("id")
-        uid_str = str(uid) if isinstance(uid, (str, int)) and str(uid) else ""
-        email = data.get("email")
-        extra = {"username": data.get("username", "")}
         return uid_str, email, extra
     return "", None, {}
 
@@ -188,7 +166,7 @@ def callback(request, provider):
 @require_POST
 def unlink(request):
     provider = request.POST.get("provider", "")
-    if provider not in ("google", "github", "discord"):
+    if provider not in ("google", "github"):
         raise Http404
     with transaction.atomic():
         user = get_user_model().objects.select_for_update().get(pk=request.user.pk, is_active=True)

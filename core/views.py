@@ -26,7 +26,6 @@ class StudioLogin(LoginView):
         return super().get_context_data(
             google_enabled=configured(),
             github_enabled=provider_configured("github"),
-            discord_enabled=provider_configured("discord"),
             **kwargs,
         )
 

@@ -11,9 +11,6 @@ class CallbackPrivacy(logging.Filter):
         elif "/giris/github/donus/" in message:
             record.msg = "GitHub giriş dönüşü"
             record.args = ()
-        elif "/giris/discord/donus/" in message:
-            record.msg = "Discord giriş dönüşü"
-            record.args = ()
         elif "/studyo/drive/donus/" in message:
             record.msg = "Google Drive bağlantı dönüşü"
             record.args = ()

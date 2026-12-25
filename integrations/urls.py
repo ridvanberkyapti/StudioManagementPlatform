@@ -1,5 +1,5 @@
 from django.urls import path
-from . import account_views, drive, game_pack, google, import_views, media, social, wireframes
+from . import account_views, covers, drive, game_pack, google, import_views, media, social, wireframes
 
 urlpatterns = [
     path("ayarlar/profil/", account_views.profile, name="edit_profile"),
@@ -11,11 +11,12 @@ urlpatterns = [
     path("giris/google/donus/", google.callback, name="google_callback"),
     path("giris/github/", social.start, {"provider": "github"}, name="github_start"),
     path("giris/github/donus/", social.callback, {"provider": "github"}, name="github_callback"),
-    path("giris/discord/", social.start, {"provider": "discord"}, name="discord_start"),
-    path("giris/discord/donus/", social.callback, {"provider": "discord"}, name="discord_callback"),
     path("studyo/drive/bagla/", drive.start, name="drive_connect"),
     path("studyo/drive/donus/", drive.callback, name="drive_callback"),
     path("studyo/drive/kaldir/", drive.disconnect, name="drive_disconnect"),
+    path("projeler/<uuid:pk>/kapak/", covers.serve_cover, name="project_cover_image"),
+    path("projeler/<uuid:pk>/kapak/yukle/", covers.upload_cover, name="project_cover_upload"),
+    path("projeler/<uuid:pk>/kapak/kaldir/", covers.delete_cover, name="project_cover_delete"),
     path("varlik-medya/<uuid:pk>/onizleme/", media.serve_preview, name="asset_media_preview"),
     path("varlik-medya/<uuid:pk>/model/", media.serve_model, name="asset_media_model"),
     path("varlik-medya/<uuid:pk>/dosya/", media.serve_file, name="asset_media_file"),

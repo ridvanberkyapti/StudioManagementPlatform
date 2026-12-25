@@ -67,10 +67,9 @@ def settings_page(request):
 
     google_ok = configured()
     github_ok = provider_configured("github")
-    discord_ok = provider_configured("discord")
-    provider_flags = {"google": google_ok, "github": github_ok, "discord": discord_ok}
+    provider_flags = {"google": google_ok, "github": github_ok}
     oauth_providers = []
-    for key, label in (("google", "Google"), ("github", "GitHub"), ("discord", "Discord")):
+    for key, label in (("google", "Google"), ("github", "GitHub")):
         sa = by_provider.get(key)
         is_linked = bool(sa) or (key == "google" and has_google_legacy)
         email = sa.provider_email if sa else (request.user.email if is_linked else "")
@@ -91,7 +90,6 @@ def settings_page(request):
         **request.workspace,
         "google_enabled": google_ok,
         "github_enabled": github_ok,
-        "discord_enabled": discord_ok,
         "social_accounts": linked,
         "oauth_providers": oauth_providers,
         "page_title": "Profil ve ayarlar",

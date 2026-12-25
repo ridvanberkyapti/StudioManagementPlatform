@@ -354,21 +354,18 @@ class Phase2ParityTests(TestCase):
     @override_settings(
         GITHUB_CLIENT_ID="gh-id", GITHUB_CLIENT_SECRET="gh-secret",
         GITHUB_CALLBACK_URL="http://localhost/giris/github/donus/",
-        DISCORD_CLIENT_ID="dc-id", DISCORD_CLIENT_SECRET="dc-secret",
-        DISCORD_CALLBACK_URL="http://localhost/giris/discord/donus/",
     )
-    def test_social_oauth_github_discord_and_unlink(self):
+    def test_social_oauth_github_and_unlink(self):
         pw = token_urlsafe(20)
         user = User.objects.create_user("gamer@example.invalid", "Gamer", pw)
         Membership.objects.create(user=user, organization=self.org, role="member", active=True)
 
-        # Disabled buttons hidden when unset
-        with override_settings(GITHUB_CLIENT_SECRET="", DISCORD_CLIENT_SECRET=""):
+        # Disabled buttons hidden when unset; Discord removed completely
+        with override_settings(GITHUB_CLIENT_SECRET=""):
             home = self.client.get("/")
             self.assertNotContains(home, "GitHub ile giriş yap")
-            self.assertNotContains(home, "Discord ile giriş yap")
+            self.assertNotContains(home, "Discord")
             self.assertEqual(self.client.post(reverse("github_start")).status_code, 404)
-            self.assertEqual(self.client.post(reverse("discord_start")).status_code, 404)
 
         def make_mock_client(provider, user_json, emails_json=None):
             client = oauth_client(provider)
@@ -402,14 +399,6 @@ class Phase2ParityTests(TestCase):
             st = parse_qs(urlsplit(self.client.post(reverse("github_start")).url).query)["state"][0]
             self.assertRedirects(self.client.get(reverse("github_callback"), {"state": st, "code": "c"}), reverse("dashboard"))
 
-        # Discord: unverified email rejected
-        dc_bad = make_mock_client("discord", {"id": "999", "username": "g", "email": "gamer@example.invalid", "verified": False})
-        with patch("integrations.social.oauth_client", return_value=dc_bad):
-            self.client.force_login(user)
-            st = parse_qs(urlsplit(self.client.post(reverse("discord_start"), {"mode": "link", "password": pw}).url).query)["state"][0]
-            self.assertEqual(self.client.get(reverse("discord_callback"), {"state": st, "code": "c"}).status_code, 403)
-            self.assertFalse(SocialAccount.objects.filter(user=user, provider="discord").exists())
-
         # Unlink refused if no usable password and last social account
         user.set_unusable_password()
         user.save(update_fields=["password"])
@@ -417,20 +406,11 @@ class Phase2ParityTests(TestCase):
         self.client.post(reverse("social_unlink"), {"provider": "github"})
         self.assertTrue(SocialAccount.objects.filter(user=user, provider="github").exists())
 
-        # Link Discord and then unlink GitHub succeeds (since Discord remains)
-        dc_ok = make_mock_client("discord", {"id": "999", "username": "g", "email": "gamer@example.invalid", "verified": True})
-        user.set_password(pw)
-        user.save(update_fields=["password"])
-        self.client.force_login(user)
-        with patch("integrations.social.oauth_client", return_value=dc_ok):
-            st = parse_qs(urlsplit(self.client.post(reverse("discord_start"), {"mode": "link", "password": pw}).url).query)["state"][0]
-            self.assertRedirects(self.client.get(reverse("discord_callback"), {"state": st, "code": "c"}), reverse("settings"))
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
-        self.client.force_login(user)
+        # Adding Google lets passwordless user unlink GitHub safely (Google remains)
+        SocialAccount.objects.create(user=user, provider="google", provider_uid="g-sub-999", provider_email=user.email)
         self.client.post(reverse("social_unlink"), {"provider": "github"})
         self.assertFalse(SocialAccount.objects.filter(user=user, provider="github").exists())
-        self.assertTrue(SocialAccount.objects.filter(user=user, provider="discord").exists())
+        self.assertTrue(SocialAccount.objects.filter(user=user, provider="google").exists())
 
     @override_settings(
         GOOGLE_CLIENT_ID="g-id", GOOGLE_CLIENT_SECRET="g-secret",
@@ -492,7 +472,7 @@ class Phase2ParityTests(TestCase):
                 self.assertTrue(eligible(rel_notice))
 
     @override_settings(
-        GOOGLE_CLIENT_SECRET="", GITHUB_CLIENT_SECRET="", DISCORD_CLIENT_SECRET=""
+        GOOGLE_CLIENT_SECRET="", GITHUB_CLIENT_SECRET=""
     )
     def test_studio_theme_preset_and_settings_oauth_card(self):
         from django.core.exceptions import ValidationError
@@ -550,12 +530,12 @@ class Phase2ParityTests(TestCase):
         self.assertContains(dash_other, "Koyu tema")
         self.login_member(self.admin)
 
-        # OAuth card is always visible on /ayarlar/ even without credentials
+        # OAuth card is always visible on /ayarlar/ with Google + GitHub only (no Discord)
         settings_page = self.client.get(reverse("settings"))
         self.assertContains(settings_page, "Sosyal Hesap Bağlantıları (OAuth 2.0)")
         self.assertContains(settings_page, "Google")
         self.assertContains(settings_page, "GitHub")
-        self.assertContains(settings_page, "Discord")
+        self.assertNotContains(settings_page, "Discord")
         self.assertContains(settings_page, "Yapılandırma bekleniyor")
         self.assertContains(settings_page, "/giris/github/donus/")
         # Login page still hides unconfigured buttons

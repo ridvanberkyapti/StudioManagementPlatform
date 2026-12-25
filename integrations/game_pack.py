@@ -30,7 +30,7 @@ from integrations.media import (
     sanitize_filename,
     validate_glb_bytes,
 )
-from integrations.models import AssetMedia, BuildFeedback
+from integrations.models import AssetMedia, BuildFeedback, ProjectCover
 from releases.models import Build
 from releases.services import ReleaseProject
 
@@ -206,6 +206,28 @@ def import_game_pack(
     if len(assets_in) > MAX_ASSETS_PER_PACK:
         raise ValidationError(f"Tek pakette en fazla {MAX_ASSETS_PER_PACK} varlık aktarılabilir.")
 
+    # Optional project cover (explicit project.cover_file or common appicon/cover preview in archive)
+    cover_bytes, cover_mime = None, ""
+    cover_candidates = []
+    if proj_data.get("cover_file"):
+        cover_candidates.append(str(proj_data["cover_file"]).strip())
+    cover_candidates.extend([
+        "medya/onizlemeler/arayuz-appicon.webp",
+        "medya/onizlemeler/arayuz-appicon.png",
+        "medya/onizlemeler/kapak.webp",
+        "medya/onizlemeler/kapak.png",
+        "medya/onizlemeler/cover.webp",
+        "medya/onizlemeler/cover.png",
+    ])
+    for cand in cover_candidates:
+        raw_cov = read_media(cand)
+        if raw_cov is not None and len(raw_cov) <= MAX_PREVIEW_BYTES:
+            try:
+                cover_bytes, cover_mime = _validate_preview_bytes(raw_cov, cand)
+                break
+            except ValidationError:
+                continue
+
     # Pre-validate and load all media blobs BEFORE opening DB transaction
     prepared_assets = []
     all_raw_tags = set()
@@ -364,6 +386,16 @@ def import_game_pack(
                 wf.transition(project.pk, next_state, f"{req_base}:st:{idx_st}")
             project.refresh_from_db()
             project_created = True
+
+        if cover_bytes and cover_mime:
+            ProjectCover.objects.update_or_create(
+                project=project,
+                defaults={
+                    "organization": org,
+                    "image_bytes": cover_bytes,
+                    "image_mime": cover_mime,
+                },
+            )
 
         # 3. Tasks (idempotent by title inside project)
         existing_task_titles = set(Task.objects.filter(project=project).values_list("title", flat=True))

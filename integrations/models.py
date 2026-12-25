@@ -14,7 +14,6 @@ class SocialAccount(models.Model):
     PROVIDERS = [
         ("google", "Google"),
         ("github", "GitHub"),
-        ("discord", "Discord"),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
@@ -124,3 +123,16 @@ class BuildFeedback(models.Model):
         indexes = [
             models.Index(fields=["organization", "build", "-created_at"], name="build_fb_org_build_idx"),
         ]
+
+
+class ProjectCover(models.Model):
+    """Persistent uploaded project cover art (PNG/JPEG/WebP <= 512 KiB) stored in PostgreSQL."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    organization = models.ForeignKey("core.Organization", on_delete=models.CASCADE, related_name="+")
+    project = models.OneToOneField("core.Project", on_delete=models.CASCADE, related_name="cover")
+    image_bytes = models.BinaryField()
+    image_mime = models.CharField(max_length=32)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "project_covers"

@@ -767,4 +767,96 @@ class StudioFeaturesTests(TestCase):
         self.assertEqual(resp_svg.status_code, 200)
         self.assertFalse(Project.objects.filter(organization_id=self.org, code="MM-BADSVG").exists())
 
+    # 8. Project Cover Art (Upload, Serve, Delete, Permissions, Static Magna Mater Covers)
+    def test_project_cover_upload_serve_delete_and_guards(self):
+        from integrations.covers import resolve_project_cover
+        from integrations.models import ProjectCover
+
+        # Static cover resolution for public Magna Mater game codes
+        url_curse, tone_curse = resolve_project_cover(self.project.pk, "MM-CURSE")
+        self.assertIn("covers/mm-curse.webp", url_curse)
+        self.assertEqual(tone_curse, "dark")
+        self.assertEqual(resolve_project_cover(self.project.pk, "UNKNOWN-99"), ("", ""))
+
+        # Member cannot upload cover (403)
+        self.login("member")
+        png = make_demo_preview_png("lantern")
+        self.assertEqual(
+            self.client.post(
+                reverse("project_cover_upload", args=[self.project.pk]),
+                {"workspace_id": str(self.org), "cover_image": SimpleUploadedFile("c.png", png)},
+            ).status_code,
+            403,
+        )
+
+        # Admin uploads valid PNG cover -> served with nosniff + rendered on dashboard/projects/detail
+        self.login("admin")
+        up = self.client.post(
+            reverse("project_cover_upload", args=[self.project.pk]),
+            {"workspace_id": str(self.org), "cover_image": SimpleUploadedFile("cover.png", png, content_type="image/png")},
+        )
+        self.assertEqual(up.status_code, 302)
+        self.assertTrue(ProjectCover.objects.filter(project=self.project).exists())
+
+        img_resp = self.client.get(reverse("project_cover_image", args=[self.project.pk]))
+        self.assertEqual(img_resp.status_code, 200)
+        self.assertEqual(img_resp["Content-Type"], "image/png")
+        self.assertEqual(img_resp["X-Content-Type-Options"], "nosniff")
+
+        self.assertContains(self.client.get(reverse("projects")), f"/projeler/{self.project.pk}/kapak/")
+        self.assertContains(self.client.get(reverse("project", args=[self.project.pk])), f"/projeler/{self.project.pk}/kapak/")
+
+        # Spoofed SVG rejected without overwriting existing cover
+        self.client.post(
+            reverse("project_cover_upload", args=[self.project.pk]),
+            {"workspace_id": str(self.org), "cover_image": SimpleUploadedFile("bad.png", b"<svg onload=alert(1)>")},
+        )
+        self.assertEqual(ProjectCover.objects.get(project=self.project).image_mime, "image/png")
+
+        # Delete custom cover works
+        self.assertEqual(
+            self.client.post(
+                reverse("project_cover_delete", args=[self.project.pk]),
+                {"workspace_id": str(self.org)},
+            ).status_code,
+            302,
+        )
+        self.assertFalse(ProjectCover.objects.filter(project=self.project).exists())
+        self.assertEqual(self.client.get(reverse("project_cover_image", args=[self.project.pk])).status_code, 404)
+
+    # 9. Deferred Hardening Regression Tests (Body limits, glTF external URI, Drive ID validation & 404 folder recovery)
+    def test_hardening_limits_glb_uri_and_drive_guards(self):
+        import json as _json
+        import struct as _struct
+        from django.core.exceptions import ValidationError
+        from integrations.drive import DriveError, stream_drive_file
+        from integrations.media import validate_glb_bytes
+
+        # (a) Oversized CONTENT_LENGTH blocked with 413 before CSRF on upload endpoints
+        self.login("admin")
+        for path, too_big in (
+            ("/varliklar/yukle/", str(30 * 1024 * 1024)),
+            (f"/projeler/{self.project.pk}/kapak/yukle/", str(2 * 1024 * 1024)),
+        ):
+            r = self.client.post(path, data=b"", content_type="multipart/form-data", CONTENT_LENGTH=too_big)
+            self.assertEqual(r.status_code, 413, path)
+
+        # (b) glTF external http(s) URI inside .glb rejected
+        payload = _json.dumps({
+            "asset": {"version": "2.0"},
+            "images": [{"uri": "https://evil.example.invalid/track.png"}],
+        }).encode("utf-8")
+        while len(payload) % 4:
+            payload += b" "
+        glb = _struct.pack("<4sIII4s", b"glTF", 2, 20 + len(payload), len(payload), b"JSON") + payload
+        with self.assertRaises(ValidationError):
+            validate_glb_bytes(glb)
+
+        # (c) Invalid Drive file_id rejected before network call
+        with self.assertRaises(DriveError):
+            stream_drive_file(self.org, "../etc/passwd")
+        with self.assertRaises(DriveError):
+            stream_drive_file(self.org, "a?fields=*")
+
+
 

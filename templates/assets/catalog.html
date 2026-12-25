@@ -16,10 +16,17 @@
 
   <div class="asset-toolbar-right">
     {% if drive_conn %}
-      <a class="drive-status-pill is-connected" href="{% if member.role == 'admin' %}{% url 'studio' %}{% else %}#{% endif %}" title="Bağlı Google Drive hesabı: {{ drive_conn.account_email }}">
-        {% include "icon.html" with i="folder" %}
-        <span>Drive bağlı</span>
-      </a>
+      {% if member.role == 'admin' %}
+        <a class="drive-status-pill is-connected" href="{% url 'studio' %}" title="Bağlı Google Drive hesabı: {{ drive_conn.account_email }}">
+          {% include "icon.html" with i="folder" %}
+          <span>Drive bağlı</span>
+        </a>
+      {% else %}
+        <span class="drive-status-pill is-connected" title="Bağlı Google Drive hesabı: {{ drive_conn.account_email }}">
+          {% include "icon.html" with i="folder" %}
+          <span>Drive bağlı</span>
+        </span>
+      {% endif %}
     {% elif member.role == "admin" %}
       <a class="drive-status-pill" href="{% url 'studio' %}" title="Otomatik oyun klasörlemesi için Google Drive bağlayın">
         {% include "icon.html" with i="folder" %}
