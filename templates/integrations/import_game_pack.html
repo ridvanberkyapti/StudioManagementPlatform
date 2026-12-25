@@ -1,0 +1,34 @@
+{% extends "work/page.html" %}
+{% block workspace %}
+<section class="surface quick-upload-banner">
+  <div>
+    <strong>Tek ZIP ile tam oyun aktarımı (Proje + 2D/3D Varlıklar + Görevler + Build)</strong>
+    <p class="work-note">AI şablonuyla hazırlanmış <code>oyun_paketi.json</code> ve <code>medya/</code> klasörünü içeren <code>.zip</code> dosyasını yükleyin (en fazla <strong>45 MB</strong>, maks. 300 varlık). Aktarım atomiktir ve aynı paket tekrar yüklendiğinde mevcut kayıtları çoğaltmaz.</p>
+  </div>
+  <span class="pill" data-tone="info">Atomik &amp; Tekrar Güvenli</span>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="surface work-form">
+  {% csrf_token %}
+  <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+  {% if error %}{% include "ui/feedback.html" with level="error" text=error %}{% endif %}
+
+  <div class="form-field">
+    <label for="game-pack-zip">Oyun paketi arşivi (.zip) <span aria-hidden="true">*</span></label>
+    <p id="gp-help" class="work-note">İçerik: <code>oyun_paketi.json</code>, <code>medya/onizlemeler/*.png|jpg|webp</code> (≤ 512 KB), <code>medya/modeller/*.glb</code> (≤ 4 MB). Tüm görseller ve 3D modeller magic-byte doğrulamasından geçer.</p>
+    <input id="game-pack-zip" name="file" type="file" accept=".zip,application/zip" required aria-describedby="gp-help">
+  </div>
+
+  <div class="form-field">
+    <label>
+      <input type="checkbox" name="mark_all_allowed">
+      <span>Paketteki tüm varlıkları stüdyonun kendi üretimi (<strong>İzinli</strong>) olarak işaretle</span>
+    </label>
+  </div>
+
+  <div class="dialog-actions">
+    <a class="btn secondary" href="{% url 'import_hub' %}">Vazgeç</a>
+    <button class="btn primary" type="submit">{% include "icon.html" with i="upload" %}<span>Oyun paketini içe aktar</span></button>
+  </div>
+</form>
+{% endblock %}

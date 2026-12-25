@@ -10,9 +10,9 @@
     </div>
     <div class="asset-showcase-actions">
       {% if media and media.drive_file_url %}
-        <a class="btn secondary" href="{{ media.drive_file_url }}" target="_blank" rel="noopener noreferrer">Drive'da aç</a>
+        <a class="btn {% if not drive_conn %}primary{% else %}secondary{% endif %}" href="{{ media.drive_file_url }}" target="_blank" rel="noopener noreferrer">Drive'da aç</a>
       {% endif %}
-      {% if media and media.drive_file_id %}
+      {% if media and media.drive_file_id and drive_conn %}
         <a class="btn primary" href="{% url 'asset_media_drive_download' media.pk %}">{% include "icon.html" with i="download" %}<span>Yetkili indir</span></a>
       {% elif media and media.model_size %}
         <a class="btn secondary" href="{% url 'asset_media_file' media.pk %}">{% include "icon.html" with i="download" %}<span>.glb indir</span></a>

@@ -76,8 +76,8 @@ def shell_context(request, page):
     groups = []
     if member:
         route = request.resolver_match.url_name
-        if route in ("parties", "crm_followups", "crm_pipeline", "asset_risks", "import_hub", "import_entity"):
-            page = "import_hub" if route in ("import_hub", "import_entity") else route
+        if route in ("parties", "crm_followups", "crm_pipeline", "asset_risks", "import_hub", "import_entity", "import_game_pack"):
+            page = "import_hub" if route in ("import_hub", "import_entity", "import_game_pack") else route
         visible = {}
         for label, icon, section, roles in MODULES:
             if member.role not in roles:

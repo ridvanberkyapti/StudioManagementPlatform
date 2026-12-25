@@ -1,6 +1,15 @@
 {% extends "work/page.html" %}
 {% block workspace %}
 {% if mode == "hub" %}
+{% if member.role == "admin" %}
+<section class="surface quick-upload-banner">
+  <div>
+    <strong>Oyun Paketi (.zip) İçe Aktar — AI Şablonu ile Tek Tıkta Proje Kurulumu</strong>
+    <p class="work-note">Bir oyunun <code>oyun_paketi.json</code>, 2D önizlemeler (<code>.png/.webp</code>), 3D <code>.glb</code> modeller, görevler ve build bağlantılarını tek ZIP dosyasıyla aktarın.</p>
+  </div>
+  <a class="btn primary" href="{% url 'import_game_pack' %}">Oyun paketi (.zip) yükle</a>
+</section>
+{% endif %}
 <p class="work-note">En fazla 200 kayıt ve 512 KiB sınırıyla JSON, CSV, XML (XXE/DTD korumalı) veya tek sayfalı formülsüz Excel (.xlsx) yükleyin. Tüm aktarımlar 2 aşamalı önizleme ve atomik kayıtla çalışır.</p>
 <div class="import-grid">
   {% for item in entities %}

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import account_views, drive, google, import_views, media, social, wireframes
+from . import account_views, drive, game_pack, google, import_views, media, social, wireframes
 
 urlpatterns = [
     path("ayarlar/profil/", account_views.profile, name="edit_profile"),
@@ -25,6 +25,7 @@ urlpatterns = [
     path("wireframe-sablonlari/indir/<slug:genre>/<slug:screen_id>/<slug:platform>.svg", wireframes.download_svg, name="wireframe_download_svg"),
     path("firmalar/aktar/", import_views.import_parties, name="import_parties"),
     path("veri-aktar/", import_views.import_hub, name="import_hub"),
+    path("veri-aktar/oyun-paketi/", game_pack.import_game_pack_view, name="import_game_pack"),
     path("veri-aktar/<slug:entity>/", import_views.import_entity, name="import_entity"),
     path("veri-aktar/<slug:entity>/sablon.<slug:fmt>", import_views.import_template, name="import_template"),
 ]

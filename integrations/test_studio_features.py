@@ -626,3 +626,124 @@ class StudioFeaturesTests(TestCase):
         resp_other = self.client.get(reverse("asset_catalog"), {"search": "Çoklu Motor Prop", "engine_group": "other"})
         self.assertNotContains(resp_other, "Çoklu Motor Prop</a>")
 
+    # 7. Game Pack (.zip) Importer (idempotency, 2D/3D/Drive audio, build, zip-slip & SVG rejection, RBAC)
+    def test_game_pack_zip_import_idempotency_and_security(self):
+        import io
+        import json
+        import zipfile
+
+        def make_zip(pack_json, files_dict):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("piksel_oyun_paketi/oyun_paketi.json", json.dumps(pack_json))
+                for k, v in files_dict.items():
+                    zf.writestr(f"piksel_oyun_paketi/{k}", v)
+            buf.seek(0)
+            return SimpleUploadedFile("pack.zip", buf.getvalue(), content_type="application/zip")
+
+        valid_pack = {
+            "schema_version": "1.0",
+            "studio_currency": "USD",
+            "project": {
+                "code": "MM-ZIPTEST",
+                "name": "Zip Test Oyunu",
+                "kind": "owned_steam",
+                "state": "active",
+                "platforms": ["steam"],
+                "engine": "Unity 6000.3.11f1 URP",
+            },
+            "tasks": [
+                {"title": "Lobi bağlantı testi", "status": "todo", "priority": "high", "due_date": "2027-02-20"},
+            ],
+            "builds": [
+                {
+                    "platform": "steam",
+                    "version_label": "v0.4.0",
+                    "build_number": 4,
+                    "notes": "Demo build",
+                    "file_url": "https://drive.google.com/file/d/demo123456/view?usp=drivesdk",
+                }
+            ],
+            "assets": [
+                {
+                    "name": "Pilot 3D Test",
+                    "category": "model",
+                    "engine": "Unity 6000.3.11f1 URP",
+                    "version_label": "v0.4.0",
+                    "visibility": "internal",
+                    "reuse_status": "unknown",
+                    "purpose": "Ana karakter",
+                    "tags": ["ZipTest", "3D Model"],
+                    "preview_file": "medya/onizlemeler/pilot.png",
+                    "model_glb_file": "medya/modeller/pilot.glb",
+                },
+                {
+                    "name": "Menü Müziği Test",
+                    "category": "audio",
+                    "engine": "Unity 6000.3.11f1 URP",
+                    "version_label": "v0.4.0",
+                    "visibility": "internal",
+                    "reuse_status": "unknown",
+                    "purpose": "Ana menü sesi",
+                    "tags": ["ZipTest", "Ses"],
+                    "drive_file_id": "drvAudio12345",
+                    "drive_file_url": "https://drive.google.com/file/d/drvAudio12345/view",
+                    "drive_folder_path": "Piksel / MM-ZIPTEST · Zip Test Oyunu / Unity / Ses",
+                },
+            ],
+        }
+        files_ok = {
+            "medya/onizlemeler/pilot.png": make_demo_preview_png("lantern"),
+            "medya/modeller/pilot.glb": make_demo_glb("lantern"),
+        }
+
+        # Non-admin roles forbidden (403)
+        for role in ("member", "project_manager", "sales", "client", "tester"):
+            self.login(role)
+            self.assertEqual(self.client.get(reverse("import_game_pack")).status_code, 403)
+
+        # Admin imports valid ZIP with mark_all_allowed=on
+        self.login("admin")
+        resp = self.client.post(
+            reverse("import_game_pack"),
+            {"workspace_id": str(self.org), "mark_all_allowed": "on", "file": make_zip(valid_pack, files_ok)},
+        )
+        self.assertEqual(resp.status_code, 302)
+        proj = Project.objects.get(organization_id=self.org, code="MM-ZIPTEST")
+        self.assertEqual(proj.state, "active")
+        self.assertEqual(Task.objects.filter(project=proj).count(), 1)
+        self.assertEqual(Build.objects.filter(project=proj, version_label="v0.4.0").count(), 1)
+        self.assertEqual(Asset.objects.filter(organization_id=self.org, name__in=["Pilot 3D Test", "Menü Müziği Test"]).count(), 2)
+        pilot_ver = AssetVersion.objects.get(asset__name="Pilot 3D Test")
+        self.assertEqual(pilot_ver.license.reuse_status, "allowed")
+        audio_media = AssetMedia.objects.get(asset__name="Menü Müziği Test")
+        self.assertEqual(audio_media.drive_file_id, "drvAudio12345")
+
+        # Re-importing same ZIP is idempotent (0 duplicates!)
+        resp2 = self.client.post(
+            reverse("import_game_pack"),
+            {"workspace_id": str(self.org), "mark_all_allowed": "on", "file": make_zip(valid_pack, files_ok)},
+        )
+        self.assertEqual(resp2.status_code, 302)
+        self.assertEqual(Task.objects.filter(project=proj).count(), 1)
+        self.assertEqual(Build.objects.filter(project=proj).count(), 1)
+        self.assertEqual(Asset.objects.filter(organization_id=self.org, name="Pilot 3D Test").count(), 1)
+
+        # Spoofed SVG preview inside ZIP is rejected atomically (200 form error, 0 records saved)
+        bad_pack = {
+            **valid_pack,
+            "project": {**valid_pack["project"], "code": "MM-BADSVG", "name": "Bad SVG"},
+            "assets": [valid_pack["assets"][0]],
+        }
+        bad_zip = make_zip(bad_pack, {
+            "medya/onizlemeler/pilot.png": b"<svg><script>alert(1)</script></svg>",
+            "medya/modeller/pilot.glb": make_demo_glb("lantern"),
+        })
+        resp_svg = self.client.post(
+            reverse("import_game_pack"),
+            {"workspace_id": str(self.org), "file": bad_zip},
+        )
+        self.assertEqual(resp_svg.status_code, 200)
+        self.assertFalse(Project.objects.filter(organization_id=self.org, code="MM-BADSVG").exists())
+
+

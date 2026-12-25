@@ -99,7 +99,11 @@
                   <a class="asset-action-link" href="{% url 'asset_version' card.latest_version.pk %}">{% if card.has_model %}3D İncele{% else %}Sürüm{% endif %}</a>
                 {% endif %}
                 {% if card.has_drive and card.media.drive_file_url %}
-                  <a class="asset-action-link" href="{% url 'asset_media_drive_download' card.media.pk %}">İndir</a>
+                  {% if drive_conn %}
+                    <a class="asset-action-link" href="{% url 'asset_media_drive_download' card.media.pk %}">İndir</a>
+                  {% else %}
+                    <a class="asset-action-link" href="{{ card.media.drive_file_url }}" target="_blank" rel="noopener noreferrer">Drive</a>
+                  {% endif %}
                 {% endif %}
               </div>
             </div>
