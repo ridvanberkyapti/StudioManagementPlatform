@@ -122,7 +122,7 @@ NUMERIC_COLUMNS = {
     "Önceki süre (dk)", "Yeni süre (dk)", "Atama (sa)",
 }
 
-DUE_DATE_COLUMNS = {"Takip", "Takip tarihi", "Hedef", "Vade"}
+DUE_DATE_COLUMNS = {"Takip", "Takip tarihi", "Hedef", "Hedef tarih", "Vade"}
 
 EXPORT_LABELS = {"CSV indir", "PDF indir", "XLSX indir", "JSON indir", "XML indir"}
 

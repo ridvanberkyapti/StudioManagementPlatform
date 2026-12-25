@@ -1,4 +1,5 @@
-{% extends "shell.html" %}{% load studio %}
+{% extends "shell.html" %}{% load static studio %}
+{% block assets %}{{ block.super }}<script defer src="{% static 'wireframe_studio.js' %}?v=6"></script>{% endblock %}
 {% block heading %}{{ page_title }}{% endblock %}
 {% block breadcrumb %}<nav class="crumbs" aria-label="Sayfa yolu"><a href="{% url 'dashboard' %}">Genel bakış</a><span>/</span><span aria-current="page">{{ page_title }}</span></nav>{% endblock %}
 {% block workspace %}
@@ -6,8 +7,8 @@
 <section class="wf-controls surface">
   <div class="wf-controls-top">
     <div>
-      <strong>Oyun türüne göre hazır UI şablonları</strong>
-      <p class="work-note">Mobil (9:16) ve Steam/PC (16:9) için Interface In Game / Game UI Database yaklaşımıyla hazırlanan başlangıç ekran taslaklarını inceleyin ve seçtiklerinizi tek tıkla proje görevlerine dönüştürün.</p>
+      <strong>Figma uyumlu, düzenlenebilir ve dışa aktarılabilir oyun UI şablonları</strong>
+      <p class="work-note">Her ekran katmanlı SVG olarak <strong>Figma'ya tek tıkla kopyalanır (Ctrl+V)</strong>, <strong>.svg / .png / .json</strong> indirilir veya yerleşik stüdyoda Figma gibi bölünüp düzenlenir. Seçtiklerinizi hedef tarihle (deadline) proje görevi olarak da aktarabilirsiniz.</p>
     </div>
     <div class="view-switch" role="group" aria-label="Hedef platform">
       {% for code, label in platforms %}
@@ -26,6 +27,7 @@
 
   <div class="wf-genre-meta">
     <span class="tag-chip">{{ active_genre.reference }}</span>
+    <span class="tag-chip mono">{{ artboard.width }}×{{ artboard.height }}</span>
     <span class="wf-genre-summary">{{ active_genre.summary }}</span>
   </div>
 </section>
@@ -46,14 +48,25 @@
             {% endif %}
             <span>{{ scr.title }}</span>
           </label>
-          <code class="code-chip">{{ scr.estimate_minutes }} dk</code>
+          <span class="tag-chip mono">{{ scr.layer_count }} katman</span>
         </div>
-        <div class="wf-preview-frame">{{ scr.svg }}</div>
+
+        <button type="button" class="wf-preview-frame wf-preview-trigger" data-wf-open="{{ scr.id }}" aria-label="{{ scr.title }} şablonunu düzenle">
+          {{ scr.svg }}
+          <span class="wf-preview-overlay">Düzenle &amp; Böl (Figma Stüdyo)</span>
+        </button>
+
         <ul class="wf-checklist">
           {% for item in scr.checklist %}
             <li>{{ item }}</li>
           {% endfor %}
         </ul>
+
+        <div class="wf-card-actions">
+          <button type="button" class="btn primary btn-xs" data-wf-open="{{ scr.id }}">Düzenle &amp; Böl</button>
+          <button type="button" class="btn secondary btn-xs" data-wf-copy="{{ scr.id }}">Figma'ya kopyala</button>
+          <a class="btn secondary btn-xs" href="{{ scr.download_url }}">SVG indir</a>
+        </div>
       </article>
     {% endfor %}
   </section>
@@ -69,13 +82,118 @@
             {% endfor %}
           </select>
         </div>
+        <div class="wf-export-field wf-export-date">
+          <label for="wf-due-date">Hedef tarih / Deadline (opsiyonel)</label>
+          <input id="wf-due-date" type="date" name="due_date">
+        </div>
         <button class="btn primary" type="submit">{% include "icon.html" with i="task" %}<span>Seçili ekranları projeye görev olarak aktar</span></button>
       {% else %}
         <p class="work-note">Görev aktarımı için açık bir proje bulunamadı.</p>
       {% endif %}
     </section>
   {% else %}
-    <p class="work-note">Şablonları inceleyebilirsiniz. Ekranları projeye görev olarak aktarma yetkisi proje yöneticisi ve yöneticilere aittir.</p>
+    <p class="work-note">Şablonları düzenleyebilir, Figma'ya kopyalayabilir ve SVG/PNG olarak indirebilirsiniz. Proje görevi olarak aktarma yetkisi proje yöneticisi ve yöneticilere aittir.</p>
   {% endif %}
 </form>
+
+{{ blueprints|json_script:"wf-blueprints" }}
+{{ palettes|json_script:"wf-palettes" }}
+
+<dialog id="wf-studio-dialog" class="wf-studio-dialog" closedby="any" aria-labelledby="wf-studio-title">
+  <header class="wf-studio-bar">
+    <div class="wf-studio-bar-title">
+      <h2 id="wf-studio-title">Wireframe Stüdyosu</h2>
+      <span id="wf-studio-artboard" class="code-chip"></span>
+      <span id="wf-studio-status" class="wf-studio-status" aria-live="polite"></span>
+    </div>
+    <div class="wf-studio-bar-actions">
+      <label class="wf-inline-ctrl">
+        <span>Tema</span>
+        <select id="wf-export-theme" aria-label="Dışa aktarım teması">
+          <option value="light">Açık</option>
+          <option value="dark">Koyu</option>
+        </select>
+      </label>
+      <label class="wf-inline-ctrl wf-snap-ctrl">
+        <input id="wf-snap-toggle" type="checkbox" checked>
+        <span>Izgara (8px)</span>
+      </label>
+      <button type="button" class="btn primary btn-xs" data-wf-action="copy-figma">Figma'ya kopyala (Ctrl+V)</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="download-svg">.svg indir</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="download-png">.png indir</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="download-json">.json</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="import-json">JSON yükle</button>
+      <input id="wf-json-import" type="file" accept=".json,application/json" hidden>
+      <button type="button" class="icon-button" data-wf-action="close" aria-label="Stüdyoyu kapat">{% include "icon.html" with i="x" %}</button>
+    </div>
+  </header>
+
+  <div class="wf-studio-tools" role="toolbar" aria-label="Katman araçları">
+    <div class="wf-tool-group">
+      <span class="wf-tool-label">Ekle:</span>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="add-panel">+ Panel</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="add-button">+ Buton</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="add-bar">+ HUD Bar</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="add-card">+ Kart</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="add-badge">+ Rozet</button>
+    </div>
+    <div class="wf-tool-group">
+      <span class="wf-tool-label">Figma Böl:</span>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="split-h">Yatay böl (2 satır)</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="split-v">Dikey böl (2 sütun)</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="duplicate">Çoğalt</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="delete">Sil</button>
+      <button type="button" class="btn secondary btn-xs" data-wf-action="reset">Sıfırla</button>
+    </div>
+  </div>
+
+  <div class="wf-studio-body">
+    <aside class="wf-studio-layers" aria-label="Katmanlar">
+      <div class="wf-pane-head">
+        <h3>Katmanlar</h3>
+        <div class="wf-pane-head-btns">
+          <button type="button" class="btn secondary btn-xs" data-wf-action="layer-up" title="Üste al">↑</button>
+          <button type="button" class="btn secondary btn-xs" data-wf-action="layer-down" title="Alta al">↓</button>
+        </div>
+      </div>
+      <div id="wf-layers-list" class="wf-layers-list"></div>
+    </aside>
+
+    <div class="wf-studio-canvas-wrap">
+      <svg id="wf-editor-svg" class="wf-editor-svg" role="application" aria-label="Düzenlenebilir wireframe tuvali"></svg>
+      <p class="wf-canvas-hint">Sürükle: taşı · Sağ alt mavi tutamaç: boyutlandır · Ok tuşları: hassas kaydır · <strong>Figma'ya kopyala → Figma'da Ctrl+V</strong></p>
+    </div>
+
+    <aside class="wf-studio-inspector" aria-label="Seçili katman özellikleri">
+      <h3>Özellikler</h3>
+      <p id="wf-inspector-empty" class="work-note" hidden>Düzenlemek veya bölmek için tuvalden bir çerçeve seçin.</p>
+      <div id="wf-inspector-fields" class="wf-inspector-fields">
+        <label><span>Figma Katman Adı</span><input id="wf-prop-name" type="text" maxlength="64"></label>
+        <label><span>İçerik Metni (Satır için Enter)</span><textarea id="wf-prop-label" rows="2" maxlength="120"></textarea></label>
+        <label><span>Renk Tonu</span>
+          <select id="wf-prop-tone">
+            <option value="neutral">Nötr Yüzey</option>
+            <option value="panel">İkincil Panel</option>
+            <option value="accent">Ana Aksiyon (CTA)</option>
+            <option value="emerald">Zümrüt (Hazır / Pozitif)</option>
+            <option value="sky">Gökyüzü (Bilgi / Seçili)</option>
+            <option value="amber">Amber (Ödül / Uyarı)</option>
+            <option value="danger">Mercan (Kritik / Çıkış)</option>
+          </select>
+        </label>
+        <div class="wf-num-grid">
+          <label><span>X</span><input id="wf-prop-x" type="number" step="8"></label>
+          <label><span>Y</span><input id="wf-prop-y" type="number" step="8"></label>
+          <label><span>Genişlik</span><input id="wf-prop-w" type="number" step="8" min="64"></label>
+          <label><span>Yükseklik</span><input id="wf-prop-h" type="number" step="8" min="48"></label>
+          <label><span>Köşe (R)</span><input id="wf-prop-rx" type="number" step="4" min="0" max="200"></label>
+        </div>
+        <div class="wf-inspector-split">
+          <button type="button" class="btn secondary btn-xs" data-wf-action="split-h">Yatay böl</button>
+          <button type="button" class="btn secondary btn-xs" data-wf-action="split-v">Dikey böl</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</dialog>
 {% endblock %}

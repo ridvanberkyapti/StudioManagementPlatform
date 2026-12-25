@@ -286,15 +286,15 @@ def main():
         ProjectMember.objects.create(organization=org, project=curselink, member=viewer, project_role="client_viewer")
         ProjectMember.objects.create(organization=org, project=pickcup, member=other_client, project_role="client_approver")
 
-        # --- Tasks across projects ---
+        # --- Tasks across projects (Deadline-driven, no arbitrary minute estimates) ---
         t_curse_done = wf.save_task(
             curselink.pk, rid("t:c1"), title="Co-op lobi ve bağlantı kopma düzeltmesi",
-            owner_member_id=dev.pk, status=TaskStatus.DONE, priority=Priority.HIGH, estimate_minutes=480,
+            owner_member_id=dev.pk, status=TaskStatus.DONE, priority=Priority.HIGH,
             due_date=today - timedelta(days=5),
         )
         t_curse_prog = wf.save_task(
             curselink.pk, rid("t:c2"), title="Fener ışığı ağ senkronizasyonu (PvP)",
-            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.URGENT, estimate_minutes=360,
+            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.URGENT,
             due_date=today + timedelta(days=2),
         )
         wf.save_task(
@@ -305,27 +305,28 @@ def main():
         )
         wf.save_task(
             curselink.pk, rid("t:c4"), title="Türkçe / İngilizce korku arayüz lokalizasyonu",
-            owner_member_id=dev.pk, status=TaskStatus.TODO, priority=Priority.NORMAL, estimate_minutes=240,
+            owner_member_id=dev.pk, status=TaskStatus.TODO, priority=Priority.NORMAL,
             due_date=today + timedelta(days=10),
         )
         t_nutr = wf.save_task(
             nutrevolt.pk, rid("t:n1"), title="Sezon 1 karakter ekonomisi ve LiveOps dengeleme",
-            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.HIGH, estimate_minutes=420,
+            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.HIGH,
             due_date=today + timedelta(days=4),
         )
         t_uppr = wf.save_task(
             uppercart.pk, rid("t:u1"), title="Oynanabilir dikey kesit (Vertical Slice) sahnesi",
-            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.NORMAL, estimate_minutes=600,
+            owner_member_id=dev.pk, status=TaskStatus.IN_PROGRESS, priority=Priority.NORMAL,
             due_date=today + timedelta(days=14),
         )
         wf.save_task(
             fullcourt.pk, rid("t:f1"), title="Kariyer kontrat masası diyalog ağacı",
-            owner_member_id=pm.pk, status=TaskStatus.TODO, priority=Priority.NORMAL, estimate_minutes=300,
+            owner_member_id=pm.pk, status=TaskStatus.TODO, priority=Priority.NORMAL,
             due_date=today + timedelta(days=7),
         )
         wf.save_task(
             gridrush.pk, rid("t:g1"), title="İstanbul Boğaz rotası drift fiziği prototipi",
-            owner_member_id=dev.pk, status=TaskStatus.TODO, priority=Priority.LOW, estimate_minutes=480,
+            owner_member_id=dev.pk, status=TaskStatus.TODO, priority=Priority.LOW,
+            due_date=today + timedelta(days=21),
         )
 
         # --- Costing: Rates, Time Entries (triggers costing_approve_time), Expenses, Capacity ---

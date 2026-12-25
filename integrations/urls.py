@@ -22,6 +22,7 @@ urlpatterns = [
     path("varlik-medya/<uuid:pk>/drive-indir/", media.serve_drive_download, name="asset_media_drive_download"),
     path("wireframe-sablonlari/", wireframes.panel, name="wireframe_templates"),
     path("wireframe-sablonlari/aktar/", wireframes.export_tasks, name="wireframe_export_tasks"),
+    path("wireframe-sablonlari/indir/<slug:genre>/<slug:screen_id>/<slug:platform>.svg", wireframes.download_svg, name="wireframe_download_svg"),
     path("firmalar/aktar/", import_views.import_parties, name="import_parties"),
     path("veri-aktar/", import_views.import_hub, name="import_hub"),
     path("veri-aktar/<slug:entity>/", import_views.import_entity, name="import_entity"),

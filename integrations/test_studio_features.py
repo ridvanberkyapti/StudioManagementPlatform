@@ -261,13 +261,32 @@ class StudioFeaturesTests(TestCase):
             self.assertNotIn("secret-refresh-xyz", blob)
             self.assertNotIn("secret-access-abc", blob)
 
-    # 4. Game UI Wireframe Panel & One-Click Task Export (incl. archived & role guards)
+    # 4. Game UI Wireframe Studio, Figma SVG Export & Deadline-Only Task Export (incl. archived & role guards)
     def test_wireframe_panel_export_tasks_and_guards(self):
+        from datetime import date
+
         self.login("admin")
         page = self.client.get(reverse("wireframe_templates"), {"platform": "steam", "genre": "coop_horror"})
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, "Co-op Lobi &amp; Hazır Ekranı")
         self.assertContains(page, 'class="wf-svg wf-steam"')
+        self.assertContains(page, 'id="wf-studio-dialog"')
+        # Minute estimates removed per stakeholder feedback
+        self.assertNotContains(page, "240 dk")
+
+        # Direct Figma-ready SVG download returns standalone layered SVG with zero CSS variables
+        svg_resp = self.client.get(reverse("wireframe_download_svg", args=["coop_horror", "lobby", "steam"]))
+        self.assertEqual(svg_resp.status_code, 200)
+        self.assertEqual(svg_resp["Content-Type"], "image/svg+xml; charset=utf-8")
+        self.assertEqual(svg_resp["X-Content-Type-Options"], "nosniff")
+        svg_text = svg_resp.content.decode("utf-8")
+        self.assertIn('width="1920" height="1080"', svg_text)
+        self.assertIn('id="CTA_Start"', svg_text)
+        self.assertNotIn("var(--", svg_text)
+
+        # Tasks list & form emphasize deadline instead of estimate_minutes
+        tasks_page = self.client.get(reverse("tasks"))
+        self.assertNotContains(tasks_page, "Tahmin (dk)")
 
         before_count = Task.objects.filter(project=self.project).count()
         post_resp = self.client.post(
@@ -277,16 +296,21 @@ class StudioFeaturesTests(TestCase):
                 "platform": "steam",
                 "genre": "coop_horror",
                 "project_id": str(self.project.pk),
-                "screens": ["lobby", "hud"],
+                "due_date": "2027-02-10",
+                "screens": ["lobby", "hud", "lobby"],
             },
         )
         self.assertEqual(post_resp.status_code, 302)
         self.assertEqual(Task.objects.filter(project=self.project).count(), before_count + 2)
-        self.assertTrue(Task.objects.filter(project=self.project, title__icontains="[UI Wireframe · Steam/PC]").exists())
+        created = Task.objects.filter(project=self.project, title__icontains="[UI Wireframe · Steam/PC]").first()
+        self.assertIsNotNone(created)
+        self.assertEqual(created.due_date, date(2027, 2, 10))
+        self.assertIsNone(created.estimate_minutes)
 
-        # Member can view wireframes but cannot export tasks (403)
+        # Member can view wireframes & download SVG but cannot export tasks (403)
         self.login("member")
         self.assertEqual(self.client.get(reverse("wireframe_templates")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("wireframe_download_svg", args=["coop_horror", "lobby", "mobile"])).status_code, 200)
         self.assertEqual(
             self.client.post(
                 reverse("wireframe_export_tasks"),
@@ -295,10 +319,11 @@ class StudioFeaturesTests(TestCase):
             403,
         )
 
-        # Client & Tester cannot view wireframes (403)
+        # Client & Tester cannot view wireframes or download SVGs (403)
         for ext_role in ("client", "tester"):
             self.login(ext_role)
             self.assertEqual(self.client.get(reverse("wireframe_templates")).status_code, 403)
+            self.assertEqual(self.client.get(reverse("wireframe_download_svg", args=["coop_horror", "lobby", "mobile"])).status_code, 403)
 
         # Archived project rejects wireframe export (403)
         self.login("admin")

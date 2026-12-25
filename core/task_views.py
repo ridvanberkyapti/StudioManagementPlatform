@@ -28,17 +28,17 @@ def tasks(request):
         if v["queue"]=="late":
             rows=rows.filter(due_date__lt=today(request))
     rows=rows.select_related("project","owner_member__user")
-    return listing(request,"Görevler",rows,f,v.get("sort") or "due_date",["Görev","Proje","Sorumlu","Durum","Öncelik","Hedef","Tahmin (dk)"],
+    return listing(request,"Görevler",rows,f,v.get("sort") or "due_date",["Görev","Proje","Sorumlu","Durum","Öncelik","Hedef tarih"],
         lambda t:[link(t.title,"task",t.pk),link(t.project.code,"project",t.project_id),
-        t.owner_member.user.full_name if t.owner_member else None,label(t.status),label(t.priority),t.due_date,t.estimate_minutes],
+        t.owner_member.user.full_name if t.owner_member else None,label(t.status),label(t.priority),t.due_date],
         actions=[link("Görev oluştur","task_pick")] if request.studio.role!="member" else [])
 
 
 @screen("tasks",TASK_ROLES)
 def task(request,pk):
     t=get_object_or_404(accessible_tasks(request.user,request.studio.organization_id).select_related("project","owner_member__user"),pk=pk)
-    facts=[("Proje",t.project.name),("Durum",label(t.status)),("Öncelik",label(t.priority)),("Hedef",t.due_date),
-           ("Sorumlu",t.owner_member.user.full_name if t.owner_member else None),("Tahmin (dk)",t.estimate_minutes),("Engel",t.blocked_reason or None)]
+    facts=[("Proje",t.project.name),("Durum",label(t.status)),("Öncelik",label(t.priority)),("Hedef tarih",t.due_date),
+           ("Sorumlu",t.owner_member.user.full_name if t.owner_member else None),("Engel",t.blocked_reason or None)]
     if request.studio.role in ("admin","project_manager"):
         facts.extend([("Teslimat",t.deliverable.title if t.deliverable_id else None),("Ek iş",t.change_request.title if t.change_request_id else None)])
     return show(request,t.title,facts=facts,trail=[link("Görevler","tasks"),link(t.project.name,"project",t.project_id)],
@@ -54,7 +54,7 @@ def task_form(request,project_id=None,pk=None):
     if not t and request.studio.role=="member":
         from django.core.exceptions import PermissionDenied
         raise PermissionDenied
-    initial={k:getattr(t,k) for k in ("title","status","priority","due_date","estimate_minutes","owner_member_id","deliverable_id","change_request_id","blocked_reason")} if t else {"status":"todo","priority":"normal"}
+    initial={k:getattr(t,k) for k in ("title","status","priority","due_date","owner_member_id","deliverable_id","change_request_id","blocked_reason")} if t else {"status":"todo","priority":"normal"}
     form=TaskForm(form_data(request),p,request.studio.role,initial=initial)
     def save(key,values):
         result=ProjectWorkflow(request.user,org).save_task(p.pk,key,task_id=pk,**values)

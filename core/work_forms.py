@@ -103,14 +103,13 @@ class TaskForm(CommandForm):
     title = forms.CharField(label="Görev adı",max_length=255)
     status = choice("Durum",choices(TaskStatus))
     priority = choice("Öncelik",choices(Priority))
-    due_date = day("Hedef tarih",False)
-    estimate_minutes = forms.IntegerField(label="Tahmin (dk)",min_value=0,required=False)
+    due_date = day("Hedef tarih (Deadline)",False)
     blocked_reason = forms.CharField(label="Engel açıklaması",widget=forms.Textarea(attrs={"rows":2}),required=False)
 
     def __init__(self,data,project,role,**kwargs):
         super().__init__(data,**kwargs)
         if role=="member":
-            for key in ("title","priority","estimate_minutes","due_date"):
+            for key in ("title","priority","due_date"):
                 del self.fields[key]
         else:
             self.fields["owner_member_id"]=choice("Sorumlu",options(team(project),"user__full_name"),required=False)
