@@ -284,6 +284,27 @@ class StudioFeaturesTests(TestCase):
         self.assertIn('id="CTA_Start"', svg_text)
         self.assertNotIn("var(--", svg_text)
 
+        # Modal backdrop titles (pause & result) sit in top header band above child elements (zero text collision)
+        import re
+        pause_svg = self.client.get(reverse("wireframe_download_svg", args=["coop_horror", "pause", "mobile"])).content.decode("utf-8")
+        m_title = re.search(r'id="Modal_Backdrop".*?<text[^>]+y="(\d+)"', pause_svg, re.S)
+        m_child = re.search(r'id="Setting_Graphics".*?<rect[^>]+y="(\d+)"', pause_svg, re.S)
+        self.assertIsNotNone(m_title)
+        self.assertIsNotNone(m_child)
+        self.assertLess(int(m_title.group(1)), int(m_child.group(1)) - 40)
+
+        res_svg = self.client.get(reverse("wireframe_download_svg", args=["arcade_casual", "result", "mobile"])).content.decode("utf-8")
+        r_title = re.search(r'id="Result_Card".*?<text[^>]+y="(\d+)"', res_svg, re.S)
+        r_child = re.search(r'id="Stars_Badge".*?<rect[^>]+y="(\d+)"', res_svg, re.S)
+        self.assertIsNotNone(r_title)
+        self.assertIsNotNone(r_child)
+        self.assertLess(int(r_title.group(1)), int(r_child.group(1)) - 20)
+
+        # Dashboard renders all 4 crisp 2-tone pixel KPI symbols
+        dash = self.client.get(reverse("dashboard"))
+        for sym in ("#i-px-folder", "#i-px-task", "#i-px-clock", "#i-px-coin"):
+            self.assertContains(dash, sym)
+
         # Tasks list & form emphasize deadline instead of estimate_minutes
         tasks_page = self.client.get(reverse("tasks"))
         self.assertNotContains(tasks_page, "Tahmin (dk)")

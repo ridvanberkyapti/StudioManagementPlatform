@@ -74,7 +74,11 @@ Varsayılan mor kimlik (`#6953C4` / `#A99AF5`) tamamen kaldırılır.
 
 - **Giriş ekranı izometrik ada ([core/static/studio.js](core/static/studio.js) → `drawWorld`):** Mor gökyüzü ve mor kule çatısı kaldırılır; derin grafit gece gökyüzü (`#14161D` / `#1D202A`), sıcak kiremit-amber kule çatısı (`#E07A47` / `#B5582C`), zümrüt çam/bayrak (`#10B981` / `#2E6B56`) ve sıcak taş dokularına çekilir.
 - **Proje mini kapakları ([core/static/workspace.js](core/static/workspace.js) → `landscapes`):** Lila/mor palet azaltılır; 5 dengeli doğa/stüdyo paleti (çam-gökyüzü, gün batımı-kiremit, kuzey deniz-slate, çöl-amber, derin gece-zümrüt) kullanılır.
-- **Dashboard KPI kartları ([templates/dashboard/metrics.html](templates/dashboard/metrics.html)):** Sabit renkli `collectibles.svg` sprite’ları kaldırılır; yerine temaya tam uyumlu, ince çizgili (`1.8px`) vektörel ikon kutuları (`.kpi-icon`) ve her kartta 1 satırlık bağlam alt bilgisi (`.kpi-meta`) eklenir.
+- **Dashboard KPI kartları ([templates/dashboard/metrics.html](templates/dashboard/metrics.html) + [templates/symbols.html](templates/symbols.html)):** Eski sabit renkli `collectibles.svg` sprite’ları yerine `32×32` `.kpi-icon` kutusu içinde `shape-rendering="crispEdges"` ile `16×16` keskin piksel ızgarasında çizilmiş **2-tonlu piksel ikonlar** (`i-px-folder`, `i-px-task`, `i-px-clock`, `i-px-coin`) ve 1 satırlık bağlam alt bilgisi (`.kpi-meta`) kullanılır. Her ikon gövdesinde `currentColor` (Açık/Koyu ve tüm White-Label temalarla uyumlu), vurgu pikselinde ise 4-renkli Piksel logosunun karşılık gelen rengini taşır:
+  - **Aktif projeler (`i-px-folder`):** Piksel klasör (`currentColor`) + **Zümrüt (`#10B981`)** sekme ve aktif nokta
+  - **Açık görevler (`i-px-task`):** Piksel kontrol kutusu (`currentColor`) + **Gökyüzü (`#38BDF8`)** piksel tik işareti
+  - **Bekleyen onaylar (`i-px-clock`):** Piksel kum saati (`currentColor`) + **Amber (`#F59E0B`)** kum detayı
+  - **Gerçekleşen maliyet (`i-px-coin`):** Piksel jeton yığını (`currentColor`) + **Turuncu (`#F97316`)** parıltı çekirdeği
 
 ### 3.3 Tipografi ve Veri Biçimlendirme
 

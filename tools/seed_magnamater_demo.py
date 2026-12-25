@@ -108,7 +108,7 @@ def main():
         )
         second_org = Organization.objects.create(
             id=demo_id("4c/foreign"),
-            name="Kıyı Oyun Stüdyosu",
+            name="Poyraz Oyun Stüdyosu",
             base_currency="EUR",
             timezone="Europe/Istanbul",
             theme_preset=ThemePreset.PIKSEL,
@@ -791,13 +791,13 @@ def main():
         # --- Second Studio (Multi-tenant & Per-Studio Theme Separation Demo) ---
         admin2 = Membership.objects.create(organization=second_org, user=users["admin"], role="admin")
         Membership.objects.create(organization=second_org, user=users["finance"], role="admin")
-        Party.objects.create(organization=second_org, name="Kıyı Yayıncılık", kind="client")
+        Party.objects.create(organization=second_org, name="Poyraz Yayıncılık", kind="client")
         wf2 = ProjectWorkflow(admin2.user, second_org.pk)
         kproj_id = wf2.create_project(
-            rid("kiyi:p1"), code="KIYI-01", name="Fener Adası",
+            rid("poyraz:p1"), code="POYR-01", name="Fener Adası",
             kind=ProjectKind.OWNED_STEAM, manager_id=admin2.pk, platforms=[Platform.STEAM],
         )
-        wf2.transition(kproj_id, "planned", rid("kiyi:p1:planned"))
+        wf2.transition(kproj_id, "planned", rid("poyraz:p1:planned"))
 
     # Trigger CRM follow-up notifications for today/overdue items
     call_command("notify_followups", expected_database=db_name)

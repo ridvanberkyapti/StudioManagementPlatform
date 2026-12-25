@@ -202,14 +202,24 @@
       }
     });
   }
-  // Smoothly focus and open header theme selector from "Tema tercihini değiştir" link
+  // Smoothly focus, highlight and open header theme selector from "Tema tercihini değiştir" link
   document.addEventListener('click', event => {
     const trigger = event.target.closest('a[href="#theme"]');
     if (!trigger) return;
     const select = document.getElementById('theme');
     if (!select) return;
     event.preventDefault();
+    const wrap = select.closest('.theme');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     select.focus({ preventScroll: true });
+    if (wrap) {
+      wrap.classList.remove('is-highlighted');
+      void wrap.offsetWidth;
+      wrap.classList.add('is-highlighted');
+      clearTimeout(wrap._hlTimer);
+      wrap._hlTimer = setTimeout(() => wrap.classList.remove('is-highlighted'), 1800);
+    }
     try { select.showPicker?.(); } catch {}
   });
 })();

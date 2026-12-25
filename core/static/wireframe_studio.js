@@ -85,14 +85,19 @@
     for (const l of bp.layers) {
       const [fill, stroke, ink] = pal[l.tone] || pal.neutral;
       const lines = String(l.label || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const isTopLabel = l.label_align === 'top' || l.kind === 'backdrop';
       const maxLen = Math.max(8, ...lines.map(s => s.length));
-      const fontSize = Math.max(24, Math.min(40, Math.floor(Math.min((l.w / maxLen) * 1.45, l.h * 0.34))));
+      const fontSize = isTopLabel
+        ? Math.max(24, Math.min(36, Math.floor((l.w / maxLen) * 1.35)))
+        : Math.max(24, Math.min(40, Math.floor(Math.min((l.w / maxLen) * 1.45, l.h * 0.34))));
       out.push(`    <g id="${safeId(l.name)}">`);
       out.push(`      <rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="${l.rx || 16}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`);
       if (lines.length) {
         const cx = Math.round(l.x + l.w / 2);
         const lh = fontSize * 1.25;
-        const sy = l.y + l.h / 2 - ((lines.length - 1) * lh) / 2 + fontSize * 0.35;
+        const sy = isTopLabel
+          ? l.y + 36 + fontSize * 0.85
+          : l.y + l.h / 2 - ((lines.length - 1) * lh) / 2 + fontSize * 0.35;
         lines.forEach((ln, idx) => {
           out.push(
             `      <text x="${cx}" y="${Math.round(sy + idx * lh)}" fill="${ink}" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="${fontSize}" font-weight="700" text-anchor="middle">${escXml(ln)}</text>`
@@ -219,11 +224,16 @@
       }));
       const lines = String(l.label || '').split('\n').map(s => s.trim()).filter(Boolean);
       if (lines.length) {
+        const isTopLabel = l.label_align === 'top' || l.kind === 'backdrop';
         const maxLen = Math.max(8, ...lines.map(s => s.length));
-        const fontSize = Math.max(24, Math.min(40, Math.floor(Math.min((l.w / maxLen) * 1.45, l.h * 0.34))));
+        const fontSize = isTopLabel
+          ? Math.max(24, Math.min(36, Math.floor((l.w / maxLen) * 1.35)))
+          : Math.max(24, Math.min(40, Math.floor(Math.min((l.w / maxLen) * 1.45, l.h * 0.34))));
         const cx = Math.round(l.x + l.w / 2);
         const lh = fontSize * 1.25;
-        const sy = l.y + l.h / 2 - ((lines.length - 1) * lh) / 2 + fontSize * 0.35;
+        const sy = isTopLabel
+          ? l.y + 36 + fontSize * 0.85
+          : l.y + l.h / 2 - ((lines.length - 1) * lh) / 2 + fontSize * 0.35;
         lines.forEach((ln, idx) => {
           const t = el('text', {
             x: cx, y: Math.round(sy + idx * lh), fill: ink,
@@ -531,6 +541,7 @@
           name: String(l.name || `Katman_${i + 1}`).slice(0, 64),
           kind: String(l.kind || 'panel'),
           label: String(l.label || '').slice(0, 120),
+          label_align: l.label_align === 'top' || l.kind === 'backdrop' ? 'top' : 'center',
           x: Math.max(0, parseInt(l.x, 10) || 0),
           y: Math.max(0, parseInt(l.y, 10) || 0),
           w: Math.max(48, parseInt(l.w, 10) || 200),

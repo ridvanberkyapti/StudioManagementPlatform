@@ -2,63 +2,63 @@
 <div class="stats">
   {% if show_projects %}
     <a href="{% url 'projects' %}?state=active">
-      <div class="kpi-top"><span>Aktif projeler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="folder" %}</i></div>
+      <div class="kpi-top"><span>Aktif projeler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-folder" %}</i></div>
       <strong>{{ active_count }}</strong>
       <small class="kpi-meta">{{ project_count }} toplam projeden {{ active_count }} aktif</small>
     </a>
   {% endif %}
   {% if show_tasks %}
     <a href="{% url 'tasks' %}?queue=open">
-      <div class="kpi-top"><span>Açık görevler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="task" %}</i></div>
+      <div class="kpi-top"><span>Açık görevler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-task" %}</i></div>
       <strong>{{ task_count }}</strong>
       <small class="kpi-meta{% if overdue %} late{% endif %}">{% if overdue %}{{ overdue }} geciken{% if blocked_overdue %} · {{ blocked_overdue }} engelli{% endif %}{% else %}Geciken görev bulunmuyor{% endif %}</small>
     </a>
   {% endif %}
   {% if review_count != None %}
     <a href="{% url 'reviews' %}">
-      <div class="kpi-top"><span>Bekleyen onaylar</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="clock" %}</i></div>
+      <div class="kpi-top"><span>Bekleyen onaylar</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-clock" %}</i></div>
       <strong>{{ review_count }}</strong>
       <small class="kpi-meta">{% if missing %}{{ missing }} eksik tarifeli çalışma kaydı{% else %}Onay kuyruğu kontrol altında{% endif %}</small>
     </a>
   {% elif member.role == "finance" %}
     <a href="{% url 'reviews' %}">
-      <div class="kpi-top"><span>Onay bekleyen çalışma kaydı</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="clock" %}</i></div>
+      <div class="kpi-top"><span>Onay bekleyen çalışma kaydı</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-clock" %}</i></div>
       <strong>{{ pending_time }}</strong>
       <small class="kpi-meta">{% if missing %}{{ missing }} eksik tarifeli kayıt{% else %}Tüm tarifeler tanımlı{% endif %}</small>
     </a>
   {% elif member.role == "member" %}
     <a href="{% url 'times' %}?status=returned">
-      <div class="kpi-top"><span>İade edilen kayıtlar</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="clock" %}</i></div>
+      <div class="kpi-top"><span>İade edilen kayıtlar</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-clock" %}</i></div>
       <strong>{{ returned }}</strong>
       <small class="kpi-meta">Düzenlenip yeniden gönderilebilir</small>
     </a>
   {% elif member.role == "client" %}
     <a href="{% url 'portal' %}">
-      <div class="kpi-top"><span>Onayınızı bekleyen işlemler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="clock" %}</i></div>
+      <div class="kpi-top"><span>Onayınızı bekleyen işlemler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-clock" %}</i></div>
       <strong>{{ pending_decisions }}</strong>
       <small class="kpi-meta">Sözleşme, teslimat ve teklif kararları</small>
     </a>
   {% elif member.role == "tester" %}
     <a href="{% url 'tester_portal' %}">
-      <div class="kpi-top"><span>Test davetlerim</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="task" %}</i></div>
+      <div class="kpi-top"><span>Test davetlerim</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-task" %}</i></div>
       <strong>{{ invitation_count }}</strong>
       <small class="kpi-meta">Atanmış playtest oturumları</small>
     </a>
   {% elif member.role == "sales" %}
     <a href="{% url 'crm_followups' %}">
-      <div class="kpi-top"><span>Bugünkü takipler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="calendar" %}</i></div>
+      <div class="kpi-top"><span>Bugünkü takipler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-task" %}</i></div>
       <strong>{{ follow_today }}</strong>
       <small class="kpi-meta">Bugün aksiyon bekleyen fırsatlar</small>
     </a>
     <a href="{% url 'crm_followups' %}">
-      <div class="kpi-top"><span>Geciken takipler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="alert" %}</i></div>
+      <div class="kpi-top"><span>Geciken takipler</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-clock" %}</i></div>
       <strong>{{ follow_late }}</strong>
       <small class="kpi-meta{% if follow_late %} late{% endif %}">{% if follow_late %}Öncelikli dönüş gerekiyor{% else %}Geciken takip yok{% endif %}</small>
     </a>
   {% endif %}
   {% if show_costs %}
     <a href="{% url 'costs' %}">
-      <div class="kpi-top"><span>Gerçekleşen maliyet</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="wallet" %}</i></div>
+      <div class="kpi-top"><span>Gerçekleşen maliyet</span><i class="kpi-icon" aria-hidden="true">{% include "icon.html" with i="px-coin" %}</i></div>
       <strong class="mono">{% if actual_cost != None %}{{ actual_cost|fmt_money }} <small>{{ member.organization.base_currency }}</small>{% else %}—{% endif %}</strong>
       <small class="kpi-meta">Onaylı işçilik ve dış gider toplamı</small>
     </a>

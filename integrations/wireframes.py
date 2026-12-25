@@ -352,12 +352,26 @@ SVG_PALETTES = {
 }
 
 
-def _layer(idx: int, name: str, label: str, x: int, y: int, w: int, h: int, *, rx: int = 20, tone: str = "neutral", kind: str = "panel") -> dict:
+def _layer(
+    idx: int,
+    name: str,
+    label: str,
+    x: int,
+    y: int,
+    w: int,
+    h: int,
+    *,
+    rx: int = 20,
+    tone: str = "neutral",
+    kind: str = "panel",
+    label_align: str = "center",
+) -> dict:
     return {
         "id": f"L{idx}",
         "name": name,
         "kind": kind,
         "label": label,
+        "label_align": label_align,
         "x": int(x),
         "y": int(y),
         "w": int(w),
@@ -375,8 +389,22 @@ def build_screen_blueprint(genre_slug: str, screen_def: dict, platform: str) -> 
     layout = screen_def["layout"]
     layers: list[dict] = []
 
-    def add(name, label, x, y, w, h, *, rx=20, tone="neutral", kind="panel"):
-        layers.append(_layer(len(layers) + 1, name, label, x, y, w, h, rx=rx, tone=tone, kind=kind))
+    def add(name, label, x, y, w, h, *, rx=20, tone="neutral", kind="panel", label_align="center"):
+        layers.append(
+            _layer(
+                len(layers) + 1,
+                name,
+                label,
+                x,
+                y,
+                w,
+                h,
+                rx=rx,
+                tone=tone,
+                kind=kind,
+                label_align=label_align,
+            )
+        )
 
     if is_mobile:
         mx, top, iw = 64, 120, W - 128  # 952px inner width
@@ -414,7 +442,7 @@ def build_screen_blueprint(genre_slug: str, screen_def: dict, platform: str) -> 
             add("CTA_Equip", "KUŞAN / KULLAN", mx, H - 248, iw, 128, rx=24, tone="accent", kind="button")
 
         elif layout == "pause":
-            add("Modal_Backdrop", "DURAKLATMA & AYARLAR", mx, top + 160, iw, 1440, rx=32, tone="panel")
+            add("Modal_Backdrop", "DURAKLATMA & AYARLAR", mx, top + 160, iw, 1440, rx=32, tone="panel", kind="backdrop", label_align="top")
             add("Setting_Graphics", "GRAFİK KALİTESİ · YÜKSEK", mx + 48, top + 340, iw - 96, 152, tone="sky", kind="slider")
             add("Setting_Audio", "ANA SES & MİKROFON EŞİĞİ", mx + 48, top + 528, iw - 96, 152, tone="neutral", kind="slider")
             add("Setting_Sensitivity", "KAMERA HASSASİYETİ · 65%", mx + 48, top + 716, iw - 96, 152, tone="neutral", kind="slider")
@@ -443,7 +471,7 @@ def build_screen_blueprint(genre_slug: str, screen_def: dict, platform: str) -> 
             add("CTA_Buy", "SATIN AL / KUŞAN", mx, H - 248, iw, 128, rx=24, tone="accent", kind="button")
 
         elif layout == "result":
-            add("Result_Card", "TUR TAMAMLANDI", mx, top + 160, iw, 1360, rx=32, tone="panel")
+            add("Result_Card", "TUR TAMAMLANDI", mx, top + 160, iw, 1360, rx=32, tone="panel", kind="backdrop", label_align="top")
             add("Stars_Badge", "★ ★ ★  YENİ REKOR!", mx + 96, top + 280, iw - 192, 160, rx=24, tone="amber", kind="badge")
             add("Score_Summary", "TOPLAM SKOR: 28.400", mx + 64, top + 488, iw - 128, 224, tone="neutral")
             add("Reward_Box", "+450 ALTIN  ·  +1 SANDIK", mx + 64, top + 752, iw - 128, 224, tone="emerald")
@@ -537,7 +565,7 @@ def build_screen_blueprint(genre_slug: str, screen_def: dict, platform: str) -> 
 
         elif layout == "pause":
             mw, mx_m = 1040, (W - 1040) // 2
-            add("Pause_Modal", "DURAKLATMA & AYARLAR (720p – 4K DUYARLI)", mx_m, top + 40, mw, 872, rx=28, tone="panel")
+            add("Pause_Modal", "DURAKLATMA & AYARLAR (720p – 4K DUYARLI)", mx_m, top + 40, mw, 872, rx=28, tone="panel", kind="backdrop", label_align="top")
             add("Opt_Resolution", "ÇÖZÜNÜRLÜK & TAM EKRAN · 1920×1080", mx_m + 56, top + 176, mw - 112, 112, tone="sky", kind="slider")
             add("Opt_Audio", "ANA SES / MİKROFON GİRİŞ TESTİ", mx_m + 56, top + 312, mw - 112, 112, tone="neutral", kind="slider")
             add("Opt_Controls", "TUŞ ATAMALARI & FARE HASSASİYETİ", mx_m + 56, top + 448, mw - 112, 112, tone="neutral", kind="slider")
@@ -567,7 +595,7 @@ def build_screen_blueprint(genre_slug: str, screen_def: dict, platform: str) -> 
 
         elif layout == "result":
             mw, mx_m = 1120, (W - 1120) // 2
-            add("Result_Panel", "KOŞU / BÖLÜM ÖZETİ", mx_m, top + 48, mw, 864, rx=28, tone="panel")
+            add("Result_Panel", "KOŞU / BÖLÜM ÖZETİ", mx_m, top + 48, mw, 864, rx=28, tone="panel", kind="backdrop", label_align="top")
             add("Stars_Row", "★ ★ ★  ZAFER!", mx_m + 240, top + 144, mw - 480, 120, rx=24, tone="amber", kind="badge")
             add("Stats_Left", "SKOR: 42.800 · SÜRE: 18:45", mx_m + 56, top + 304, 488, 280, tone="neutral")
             add("Rewards_Right", "KAZANILAN ÖDÜLLER & AÇILANLAR", mx_m + 576, top + 304, 488, 280, tone="emerald")
@@ -663,13 +691,21 @@ def render_figma_svg(blueprint: dict, *, theme: str = "light", compact_preview: 
         x, y, w, h, rx = layer["x"], layer["y"], layer["w"], layer["h"], layer.get("rx", 20)
         gid = _safe_svg_id(layer["name"])
         lines = [ln.strip() for ln in str(layer.get("label", "")).split("\n") if ln.strip()]
-        font_size = max(24, min(40, int(min(w / max(8, max((len(l) for l in lines), default=8)) * 1.45, h * 0.34))))
+        is_top_label = layer.get("label_align") == "top" or layer.get("kind") == "backdrop"
+        max_len = max(8, max((len(l) for l in lines), default=8))
+        if is_top_label:
+            font_size = max(24, min(36, int((w / max_len) * 1.35)))
+        else:
+            font_size = max(24, min(40, int(min((w / max_len) * 1.45, h * 0.34))))
         parts.append(f'    <g id="{gid}">')
         parts.append(f'      <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="4"/>')
         if lines:
             cx = x + w / 2
             line_h = font_size * 1.25
-            start_y = y + h / 2 - (len(lines) - 1) * line_h / 2 + font_size * 0.35
+            if is_top_label:
+                start_y = y + 36 + font_size * 0.85
+            else:
+                start_y = y + h / 2 - (len(lines) - 1) * line_h / 2 + font_size * 0.35
             for idx, ln in enumerate(lines):
                 ly = start_y + idx * line_h
                 parts.append(
