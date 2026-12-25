@@ -4,6 +4,7 @@ from assets import screens
 urlpatterns = [
     path("varliklar/", screens.catalog, name="asset_catalog"),
     path("varliklar/yukle/", screens.quick_upload, name="asset_quick_upload"),
+    path("varliklar/drive-toplu-aktar/", screens.bulk_drive_sync, name="asset_bulk_drive_sync"),
     path("varliklar/lisans-riskleri/", screens.risks, name="asset_risks"),
     path("varliklar/yeni/", screens.asset_form, name="asset_new"),
     path("varliklar/<uuid:pk>/", screens.detail, name="asset"),

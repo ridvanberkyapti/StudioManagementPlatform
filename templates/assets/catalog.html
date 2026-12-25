@@ -17,6 +17,16 @@
   <div class="asset-toolbar-right">
     {% if drive_conn %}
       {% if member.role == 'admin' %}
+        {% if unsynced_drive_count %}
+          <form method="post" action="{% url 'asset_bulk_drive_sync' %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="workspace_id" value="{{ member.organization_id }}">
+            {% if active_project_filter %}<input type="hidden" name="project" value="{{ active_project_filter }}">{% endif %}
+            <button type="submit" class="btn secondary btn-xs" title="Henüz Drive'a aktarılmamış varlıkları otomatik klasörleyerek toplu aktarır">
+              {% include "icon.html" with i="upload" %}<span>Drive'a toplu aktar ({{ bulk_drive_batch }}/{{ unsynced_drive_count }})</span>
+            </button>
+          </form>
+        {% endif %}
         <a class="drive-status-pill is-connected" href="{% url 'studio' %}" title="Bağlı Google Drive hesabı: {{ drive_conn.account_email }}">
           {% include "icon.html" with i="folder" %}
           <span>Drive bağlı</span>

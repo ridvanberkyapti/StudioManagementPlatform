@@ -44,8 +44,8 @@ def issue(user, member, purpose, destination):
             backend = get_connection(settings.ACCOUNT_EMAIL_BACKEND)
             send_mail(subject, "İşleme devam etmek için kişisel bağlantınızı açın.\n" + url,
                       settings.DEFAULT_FROM_EMAIL, [destination], connection=backend)
-        except Exception:
-            logging.getLogger(__name__).warning("Hesap doğrulama iletisi teslim edilemedi.")
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Hesap doğrulama iletisi teslim edilemedi (%s).", type(exc).__name__)
     transaction.on_commit(deliver)
 
 

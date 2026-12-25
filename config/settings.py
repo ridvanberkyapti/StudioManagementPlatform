@@ -145,10 +145,17 @@ GITHUB_CALLBACK_URL = os.getenv("GITHUB_CALLBACK_URL", "")
 ACCOUNT_PUBLIC_ORIGIN = os.getenv("ACCOUNT_PUBLIC_ORIGIN") or (
     f"https://{RENDER_EXTERNAL_HOSTNAME}" if RENDER_EXTERNAL_HOSTNAME else "http://127.0.0.1:8000"
 )
-ACCOUNT_EMAIL_BACKEND = os.getenv("ACCOUNT_EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+_DEFAULT_EMAIL_BACKEND = (
+    "integrations.http_mail.HttpEmailBackend"
+    if (BREVO_API_KEY or RESEND_API_KEY)
+    else "django.core.mail.backends.locmem.EmailBackend"
+)
+ACCOUNT_EMAIL_BACKEND = os.getenv("ACCOUNT_EMAIL_BACKEND") or _DEFAULT_EMAIL_BACKEND
 ACCOUNT_CONFIRM_SECONDS = 3600
 NOTICE_EMAIL_ENABLED = os.getenv("NOTICE_EMAIL_ENABLED", "").lower() == "true"
-EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND") or _DEFAULT_EMAIL_BACKEND
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "piksel@example.invalid")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))

@@ -9,7 +9,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpResponse, StreamingHttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
@@ -672,14 +672,18 @@ def serve_file(request, pk):
 
 @require_GET
 def serve_drive_download(request, pk):
-    """Stream private Google Drive file through Django without exposing public Drive links or OAuth tokens."""
-    from integrations.drive import DriveError, stream_drive_file
+    """Stream private Google Drive file through Django; fall back cleanly to Drive view URL on external 404."""
+    from integrations.drive import DriveError, DriveFileInaccessible, stream_drive_file
 
     media = _scoped_media(request, pk, defer=("preview_bytes", "model_bytes"))
     if not media.drive_file_id:
         raise Http404
     try:
         upstream, filename, mime = stream_drive_file(request.studio.organization_id, media.drive_file_id)
+    except DriveFileInaccessible:
+        if media.drive_file_url and media.drive_file_url.startswith("https://drive.google.com/"):
+            return redirect(media.drive_file_url)
+        return HttpResponse("Dosya Google Drive'da açılamadı.", status=404, content_type="text/plain; charset=utf-8")
     except DriveError as exc:
         return HttpResponse(str(exc), status=502, content_type="text/plain; charset=utf-8")
 

@@ -49,6 +49,10 @@ class DriveNotConnected(DriveError):
     """Studio has not connected a Google Drive account yet."""
 
 
+class DriveFileInaccessible(DriveError):
+    """Drive file exists externally outside this OAuth client's drive.file scope (HTTP 404)."""
+
+
 def drive_configured() -> bool:
     endpoint = urlsplit(settings.GOOGLE_DRIVE_CALLBACK_URL)
     local = endpoint.scheme == "http" and endpoint.hostname in {"localhost", "127.0.0.1"}
@@ -311,6 +315,9 @@ def stream_drive_file(org_id, file_id: str) -> tuple[requests.Response, str, str
         )
     except requests.RequestException as exc:
         raise DriveError("Google Drive dosyasina erisilemedi.") from exc
+    if media_resp.status_code == 404:
+        media_resp.close()
+        raise DriveFileInaccessible("Dosya bu Drive bağlantısı kapsamında doğrudan akıtılamadı.")
     if media_resp.status_code >= 400:
         media_resp.close()
         raise DriveError("Dosya Google Drive'dan indirilemedi.")

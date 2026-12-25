@@ -40,6 +40,28 @@ ENGINE_CHOICES = [
     ("Diğer", "Diğer"),
 ]
 MEDIA_DEFERRED = ("preview_bytes", "model_bytes")
+BULK_DRIVE_BATCH_LIMIT = 12
+
+
+def _unsynced_drive_media_qs(organization_id, project_id=None):
+    qs = (
+        AssetMedia.objects.filter(
+            organization_id=organization_id,
+            drive_file_id="",
+            asset__archived_at__isnull=True,
+            asset_version__isnull=False,
+        )
+        .filter(Q(model_size__gt=0) | ~Q(preview_mime=""))
+        .exclude(asset_version__file__archived_at__isnull=False)
+        .exclude(asset_version__file__project__state="archived")
+        .select_related("asset", "asset_version", "asset_version__file__project")
+    )
+    if project_id:
+        qs = qs.filter(
+            Q(asset_version__file__project_id=project_id)
+            | Q(asset_version__projectasset__project_id=project_id)
+        ).distinct()
+    return qs
 
 
 def library(request):
@@ -306,6 +328,12 @@ def catalog(request):
         actions.append(link("Lisans riskleri", "asset_risks"))
 
     drive_conn = drive_connection_for(request.studio.organization_id)
+    active_project_id = filters.values.get("project") if not filters.errors else None
+    unsynced_drive_count = (
+        _unsynced_drive_media_qs(request.studio.organization_id, active_project_id).count()
+        if (drive_conn and request.studio.role == "admin")
+        else 0
+    )
     return render(
         request,
         "assets/catalog.html",
@@ -325,6 +353,9 @@ def catalog(request):
             "engine_group": engine_group,
             "drive_conn": drive_conn,
             "drive_ready": drive_configured(),
+            "unsynced_drive_count": unsynced_drive_count,
+            "bulk_drive_batch": min(unsynced_drive_count, BULK_DRIVE_BATCH_LIMIT),
+            "active_project_filter": str(active_project_id) if active_project_id else "",
         },
     )
 
@@ -866,6 +897,91 @@ def version_drive_sync(request, pk):
         err = " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
         messages.error(request, err)
     return redirect("asset_version", pk=pk)
+
+
+@screen("asset_catalog", ("admin",), write=True)
+def bulk_drive_sync(request):
+    """Batch-upload up to 12 unsynced asset media items to Google Drive with automatic game/engine/category folders."""
+    if request.method != "POST":
+        return redirect("asset_catalog")
+    project_id = (request.POST.get("project") or "").strip() or None
+    return_url = f"{reverse('asset_catalog')}?project={project_id}" if project_id else reverse("asset_catalog")
+
+    drive_conn = drive_connection_for(request.studio.organization_id)
+    if not drive_conn:
+        messages.error(request, "Önce Stüdyo Ayarları'ndan Google Drive hesabını bağlayın.")
+        return redirect(return_url)
+
+    qs = _unsynced_drive_media_qs(request.studio.organization_id, project_id).order_by("asset__name", "id")
+    total_before = qs.count()
+    if total_before == 0:
+        messages.info(request, "Google Drive'a aktarılmayı bekleyen yeni varlık bulunmuyor.")
+        return redirect(return_url)
+
+    batch = list(qs[:BULK_DRIVE_BATCH_LIMIT])
+    synced = 0
+    failed = 0
+    first_error = ""
+
+    for media in batch:
+        v = media.asset_version
+        if media.model_bytes:
+            data = bytes(media.model_bytes)
+            filename = media.model_filename or f"{sanitize_filename(media.asset.name, 'model')}.glb"
+            mime = "model/gltf-binary"
+        elif media.preview_bytes and media.preview_mime:
+            data = bytes(media.preview_bytes)
+            ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(media.preview_mime, ".bin")
+            filename = f"{sanitize_filename(media.asset.name, 'varlik')}{ext}"
+            mime = media.preview_mime
+        else:
+            continue
+
+        proj_obj = v.file.project if (v and v.file and v.file.project_id) else None
+        if proj_obj is None and v:
+            pa = ProjectAsset.objects.filter(asset_version=v).select_related("project").first()
+            proj_obj = pa.project if pa else None
+        try:
+            res = upload_to_drive(
+                request.studio.organization_id,
+                data,
+                filename,
+                mime,
+                proj_obj,
+                v.engine if v else "",
+                media.asset.category,
+            )
+            media.drive_file_id = res["file_id"]
+            media.drive_file_url = res["file_url"]
+            media.drive_folder_path = res["folder_path"]
+            media.save(update_fields=["drive_file_id", "drive_file_url", "drive_folder_path", "updated_at"])
+            synced += 1
+        except DriveError as exc:
+            failed += 1
+            if not first_error:
+                first_error = str(exc)
+
+    remaining = max(0, total_before - synced)
+    if synced:
+        AuditEvent.objects.create(
+            organization_id=request.studio.organization_id,
+            actor_member=request.studio,
+            action="assets.bulk_drive_sync",
+            entity_type="asset_media",
+            entity_id=drive_conn.pk,
+            after_json={"synced": synced, "failed": failed, "remaining": remaining, "project_id": project_id or ""},
+            request_id=f"bulk-drive:{uuid4().hex}",
+        )
+    if synced and remaining > 0:
+        messages.success(
+            request,
+            f"{synced} varlık Google Drive'a otomatik klasörlenerek aktarıldı (kalan: {remaining}). Devam etmek için tekrar tıklayın.",
+        )
+    elif synced:
+        messages.success(request, f"{synced} varlık Google Drive'a aktarıldı. Tüm uygun varlıklar artık senkronize.")
+    if failed:
+        messages.warning(request, f"{failed} varlık aktarılamadı: {first_error}")
+    return redirect(return_url)
 
 
 def can_review(request, v):

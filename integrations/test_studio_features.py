@@ -858,5 +858,114 @@ class StudioFeaturesTests(TestCase):
         with self.assertRaises(DriveError):
             stream_drive_file(self.org, "a?fields=*")
 
+    # 10. Bulk Drive Sync, External Drive 404 Fallback & Render HTTPS Email Backend
+    def test_bulk_drive_sync_fallback_and_https_mail_backend(self):
+        from django.core.mail import EmailMessage
+        from integrations.crypto import encrypt_secret
+        from integrations.drive import DriveFileInaccessible
+        from integrations.http_mail import HttpEmailBackend
+
+        # (a) Bulk Drive sync requires admin (403 for member)
+        self.login("member")
+        self.assertEqual(
+            self.client.post(reverse("asset_bulk_drive_sync"), {"workspace_id": str(self.org)}).status_code,
+            403,
+        )
+
+        # (b) Admin connects Drive and bulk-syncs unsynced AssetMedia (skipping already-synced items)
+        admin = self.login("admin")
+        StudioDriveConnection.objects.update_or_create(
+            organization_id=self.org,
+            defaults={
+                "connected_by": admin,
+                "account_email": "bulk@example.invalid",
+                "root_folder_id": "root-1",
+                "root_folder_url": "https://drive.google.com/drive/folders/root-1",
+                "encrypted_refresh_token": encrypt_secret("ref"),
+                "encrypted_access_token": encrypt_secret("acc"),
+                "token_expires_at": timezone.now() + timedelta(hours=1),
+                "folder_map_json": {"Piksel": "root-1"},
+            },
+        )
+        from assets.models import AssetLicense
+        bfile = File.objects.create(
+            organization_id=self.org,
+            project=self.project,
+            owner_member=admin,
+            name="bulk_prop.glb",
+            kind="archive",
+            visibility="internal",
+            version_ref="v1.0",
+            external_url="https://assets.example.invalid/bulk/v1.0",
+        )
+        bulk_asset = Asset.objects.create(
+            organization_id=self.org,
+            name="Toplu Drive Prop",
+            category="model",
+            visibility="internal",
+        )
+        bulk_ver = AssetVersion.objects.create(
+            organization_id=self.org,
+            asset=bulk_asset,
+            author_member=admin,
+            version_label="v1.0",
+            file=bfile,
+            engine="Unity",
+        )
+        AssetLicense.objects.create(organization_id=self.org, asset_version=bulk_ver)
+
+        m_unsynced, _ = AssetMedia.objects.update_or_create(
+            asset_version=bulk_ver,
+            defaults={
+                "organization_id": self.org,
+                "asset": bulk_asset,
+                "model_bytes": make_demo_glb("lantern"),
+                "model_filename": "bulk_prop.glb",
+                "model_size": len(make_demo_glb("lantern")),
+                "drive_file_id": "",
+                "drive_file_url": "",
+            },
+        )
+        cat_page = self.client.get(reverse("asset_catalog"))
+        self.assertContains(cat_page, "Drive'a toplu aktar")
+
+        with patch(
+            "assets.screens.upload_to_drive",
+            return_value={
+                "file_id": "drvBulk999",
+                "file_url": "https://drive.google.com/file/d/drvBulk999/view",
+                "folder_path": "Piksel / PROJ · Oyun / Unity / 3D Model",
+            },
+        ) as mock_up:
+            resp = self.client.post(reverse("asset_bulk_drive_sync"), {"workspace_id": str(self.org)})
+            self.assertEqual(resp.status_code, 302)
+            self.assertEqual(mock_up.call_count, 1)
+        m_unsynced.refresh_from_db()
+        self.assertEqual(m_unsynced.drive_file_id, "drvBulk999")
+
+        # Second bulk call finds 0 remaining and calls upload_to_drive 0 times (idempotent)
+        with patch("assets.screens.upload_to_drive") as mock_up2:
+            self.client.post(reverse("asset_bulk_drive_sync"), {"workspace_id": str(self.org)})
+            self.assertEqual(mock_up2.call_count, 0)
+
+        # (c) External Drive 404 on serve_drive_download redirects cleanly to drive_file_url instead of 502
+        with patch("integrations.drive.stream_drive_file", side_effect=DriveFileInaccessible("external 404")):
+            dl = self.client.get(reverse("asset_media_drive_download", args=[m_unsynced.pk]))
+            self.assertEqual(dl.status_code, 302)
+            self.assertEqual(dl["Location"], "https://drive.google.com/file/d/drvBulk999/view")
+
+        # (d) HttpEmailBackend supports both Brevo & Resend over HTTPS
+        ok_resp = MagicMock(status_code=201)
+        msg = EmailMessage("Piksel Test", "Merhaba", "Piksel <demo@example.invalid>", ["user@example.invalid"])
+        with override_settings(BREVO_API_KEY="b-key", RESEND_API_KEY=""):
+            with patch("integrations.http_mail.requests.post", return_value=ok_resp) as post_mock:
+                self.assertEqual(HttpEmailBackend().send_messages([msg]), 1)
+                self.assertIn("api.brevo.com", post_mock.call_args[0][0])
+        with override_settings(BREVO_API_KEY="", RESEND_API_KEY="r-key"):
+            with patch("integrations.http_mail.requests.post", return_value=ok_resp) as post_mock:
+                self.assertEqual(HttpEmailBackend().send_messages([msg]), 1)
+                self.assertIn("api.resend.com", post_mock.call_args[0][0])
+
+
 
 
