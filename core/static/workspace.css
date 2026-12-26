@@ -1993,13 +1993,23 @@ img.cover.cover-auto {
   color: var(--quiet);
 }
 
+.import-card-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.import-cta {
+  width: 100%;
+  justify-content: center;
+}
+
 .template-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 .template-grid .btn {

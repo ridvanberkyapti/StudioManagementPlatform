@@ -19,10 +19,13 @@
       <div class="import-meta"><span>Zorunlu:</span> <code>{{ item.required }}</code></div>
       <div class="import-meta"><span>İsteğe bağlı:</span> <code>{{ item.optional }}</code></div>
     </div>
-    <div class="template-grid">
-      {% for tpl in item.templates %}
-      <a class="btn secondary" href="{{ tpl.url }}">{{ tpl.fmt }} şablon</a>
-      {% endfor %}
+    <div class="import-card-actions">
+      <a class="btn primary import-cta" href="{{ item.url }}">Dosya yükle / İçe aktar →</a>
+      <div class="template-grid">
+        {% for tpl in item.templates %}
+        <a class="btn secondary" href="{{ tpl.url }}">{{ tpl.fmt }} şablon</a>
+        {% endfor %}
+      </div>
     </div>
   </article>
   {% endfor %}
